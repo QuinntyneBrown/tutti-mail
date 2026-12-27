@@ -227,6 +227,10 @@
 .row--cursor .row__actions {
   display: flex;
 }
+// A short row has no room under the actions, so they sit beside the star and never half-cover it.
+.app--compact .row__actions {
+  right: 2.5rem;
+}
 .row--gone {
   height: 0 !important;
   opacity: 0;

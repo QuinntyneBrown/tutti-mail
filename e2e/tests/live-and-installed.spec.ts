@@ -1,0 +1,88 @@
+// Two tabs stay in step, notifications wait to be asked for, and the app installs (TM-042 to TM-044).
+import { MailPage } from '../pages/mail.page';
+import { expect, test } from '../support/guard';
+import { Client, member, owner, signedIn } from '../support/mail';
+
+test('mail and actions show in every open tab without reloading', async ({ browser }) => {
+  const person = await member(browser, 'Tabs');
+  const { context, page } = await signedIn(browser, person);
+  const second = await context.newPage();
+  const [one, two] = [new MailPage(page), new MailPage(second)];
+  await one.open();
+  await two.open();
+  await expect(second.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+
+  const sender = await Client.signIn(browser, owner());
+  await sender.send([person.address], 'Just arrived', 'x');
+  await expect(one.row('Just arrived')).toBeVisible();
+  await expect(two.row('Just arrived')).toBeVisible();
+
+  await page.keyboard.press('j');
+  await page.keyboard.press('e');
+  await expect(two.row('Just arrived')).toHaveCount(0);
+
+  await page.getByRole('button', { name: /^Account/ }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await expect(second.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await context.close();
+});
+
+test('notifications are asked for only when turned on', async ({ browser }) => {
+  const person = await member(browser, 'Notify');
+  const { context, page } = await signedIn(browser, person);
+  // Stands in for the browser's own prompt, which a test cannot click.
+  await context.addInitScript(() => {
+    const log: string[] = ((window as any).asked = []);
+    class Fake {
+      static permission: NotificationPermission = 'default';
+      static async requestPermission() {
+        log.push('asked');
+        return (Fake.permission = 'granted');
+      }
+      constructor(title: string, options: NotificationOptions) {
+        log.push(`${title}: ${options.body}`);
+      }
+      close() {}
+    }
+    (window as any).Notification = Fake;
+  });
+  const asked = () => page.evaluate(() => (window as any).asked as string[]);
+  await page.goto('/inbox');
+  await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+  await page.getByRole('link', { name: 'Settings' }).first().click();
+  await page.getByRole('link', { name: 'Notifications' }).click();
+  expect(await asked()).toEqual([]);
+  const toggle = page.getByRole('switch', { name: 'Tell me about new mail' });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  expect(await asked()).toEqual(['asked']);
+
+  // A tab that is not being looked at says what arrived.
+  await page.evaluate(() => (document.hasFocus = () => false));
+  const sender = await Client.signIn(browser, owner());
+  await sender.send([person.address], 'Look here', 'x');
+  await expect.poll(asked).toContain(`${owner().name}: Look here`);
+  await context.close();
+});
+
+test('the app can be installed and opens without the server', async ({ browser }) => {
+  const person = await member(browser, 'Install');
+  const { context, page } = await signedIn(browser, person);
+  await page.goto('/inbox');
+  const manifest = await (await context.request.get((await page.locator('link[rel=manifest]').getAttribute('href'))!)).json();
+  expect(manifest).toMatchObject({ name: 'Tutti Mail', display: 'standalone', start_url: '/inbox' });
+  expect(manifest.icons.map((i: any) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']));
+  for (const icon of manifest.icons) expect((await context.request.get(`/${icon.src.replace(/^\//, '')}`)).ok(), icon.src).toBe(true);
+
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(async () => (await caches.keys()).some((name) => name.includes('assets')))).toBe(true);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  // Mail itself is never kept by the worker: only the app.
+  expect(await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).map((r) => r.url)))).flat().filter((u) => u.includes('/api/')))).toEqual([]);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('img, svg, h1, p').first()).toBeVisible();
+  await expect(page.getByText(/Can’t reach/).first()).toBeVisible();
+  await context.close();
+});

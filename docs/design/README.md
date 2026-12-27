@@ -149,6 +149,11 @@ component), the Cc and Bcc fields (more `composer__field`s), Add a person and Ch
 of `field`s), a minimised composer, and a draft conflict (a danger banner in the composer: "This draft was
 changed on another device." with **Keep mine as a new draft** and **Load the other**).
 
+Where the built app differs from the mocks on purpose: labels are chosen in a dialog, so the same one works
+from a key, the toolbar and the palette; the composer also has underline, numbered list and insert image;
+the message box shows the focus ring; a compact row is 65 px high and its hover actions sit beside the star.
+`node e2e/visual/screens.mjs <folder>` (after `npm test`) captures every screen beside its mock.
+
 ## States
 
 | State | What shows |

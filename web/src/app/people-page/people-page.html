@@ -14,7 +14,7 @@
 </section>
 <section class="card">
   <header class="card__head"><h2>Recent activity</h2><p>Sign-ins and changes. Never mail content.</p></header>
-  <ul class="table table--log">
+  <ul class="table table--log" tabindex="0" aria-label="Recent activity">
     @for (entry of log(); track $index) {
       <li class="table__row">
         <code>{{ time(entry) }}</code>

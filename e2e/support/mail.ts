@@ -28,6 +28,7 @@ export class Client {
     readonly request: APIRequestContext,
     private readonly csrf: string,
     readonly person: Person,
+    readonly close: () => Promise<void>,
   ) {}
 
   static async signIn(browser: Browser, person: Person): Promise<Client> {
@@ -36,7 +37,7 @@ export class Client {
       data: { address: person.address, password: person.password },
     });
     expect(answer.status(), await answer.text()).toBe(200);
-    return new Client(context.request, (await answer.json()).csrfToken, person);
+    return new Client(context.request, (await answer.json()).csrfToken, person, () => context.close());
   }
 
   async call<T = any>(method: 'get' | 'post' | 'put' | 'patch' | 'delete', url: string, body?: unknown): Promise<T> {
@@ -72,7 +73,7 @@ export async function member(browser: Browser, name = 'Robin'): Promise<Person> 
   const localPart = `${name.toLowerCase().replace(/\W+/g, '.')}.${++count}${randomBytes(2).toString('hex')}`;
   const person = { localPart, name, address: `${localPart}@home.arpa`, password: newPassword() };
   await admin.call('post', '/api/v1/accounts', { localPart, displayName: name, password: person.password });
-  await admin.request.dispose();
+  await admin.close();
   return person;
 }
 

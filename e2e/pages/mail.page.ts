@@ -29,7 +29,8 @@ export class MailPage {
   }
 
   composer() {
-    return this.page.getByRole('dialog', { name: /message|Re:|Fwd:/i });
+    // Named for the subject once there is one.
+    return this.page.locator('dialog.composer');
   }
 
   toast() {

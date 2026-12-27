@@ -2,7 +2,7 @@
   <span [appAvatar]="message().from"></span>
   @if (open()) {
     <div class="message__who">
-      <b>{{ name() }}</b> <small>{{ message().from.address }}</small>
+      <b>{{ name() }}</b>&ngsp;<small>{{ message().from.address }}</small>
       @if (message().sentByApp; as app) {
         <span [appVia]="app"></span>
       }
