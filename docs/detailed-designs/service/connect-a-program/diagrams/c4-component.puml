@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Connect a program
+
+Container_Boundary(client, "tutti-mail program") {
+  Component(cli, "Program", "C#", "Parses commands, refuses token arguments")
+  Component(stdio, "StdioServer", "C#", "Signs in, then serves tools")
+}
+Container_Boundary(shared, "Shared libraries") {
+  Component(tools, "MailTools", "C#", "Names and runs the mail tools")
+  Component(api, "MailApi", "C#", "Reads settings and verifies the certificate")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(mcp, "McpEndpoint", "C#", "Stateless /mcp")
+  Component(http, "Mail API", "C#", "Enforces token scopes")
+}
+Rel(cli, stdio, "Runs for mcp")
+Rel(cli, api, "Runs commands")
+Rel(stdio, tools, "Calls")
+Rel(mcp, tools, "Calls")
+Rel(tools, api, "Uses")
+Rel(api, http, "Sends bearer requests", "HTTPS")
+@enduml

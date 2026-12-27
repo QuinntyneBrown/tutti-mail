@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Connect a program
+
+Person(user, "Server operator", "Chooses how a job connects")
+System_Ext(job, "Program on the home network", "Tutti job or script")
+System(mail, "Tutti Mail", "Serves connection help and mail tools")
+Rel(user, mail, "Reads Connection help", "HTTPS")
+Rel(user, job, "Gives it an app token")
+Rel(job, mail, "Uses mail tools", "Verified HTTPS")
+@enduml

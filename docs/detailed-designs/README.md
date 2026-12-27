@@ -6,6 +6,7 @@ Each feature links [requirements](../specs/L2.md) to the implementation and show
 | --- | --- | --- |
 | Service | [Reach the local mail service](service/reach-local-mail/README.md) | L2-001, L2-002, L2-004, L2-061 |
 | Service | [Verify the server identity](service/verify-server-identity/README.md) | L2-003, L2-067 |
+| Service | [Connect a program](service/connect-a-program/README.md) | L2-053, L2-054 |
 | Accounts | [Create the first owner](accounts/create-owner/README.md) | L2-005 |
 | Accounts | [Manage household members](accounts/manage-members/README.md) | L2-006, L2-007, L2-009 |
 | Accounts | [Sign in to web mail](accounts/sign-in/README.md) | L2-010, L2-011, L2-013 |

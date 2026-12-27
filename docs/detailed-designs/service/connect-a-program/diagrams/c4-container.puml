@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Containers — Connect a program
+
+Person(user, "Server operator")
+System_Ext(job, "Tutti job")
+System_Boundary(system, "Tutti Mail") {
+  Container(web, "Web app", "Angular", "Connection help")
+  Container(cli, "tutti-mail", ".NET", "Commands and stdio MCP on the client computer")
+  Container(server, "TuttiMail.Server", ".NET", "Public API, /mcp and public certificate")
+}
+Rel(user, web, "Reads settings")
+Rel(web, server, "GET setup and ca.crt", "HTTPS")
+Rel(job, cli, "Starts", "stdio")
+Rel(cli, server, "API with bearer token", "HTTPS")
+Rel(job, server, "MCP with bearer token", "HTTPS")
+@enduml

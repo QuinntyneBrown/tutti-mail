@@ -15,13 +15,12 @@ export function entry(id, state) {
   const draw = (content) => gate(content, setup ? 'Mail that never leaves home.' : 'The household’s post, on your own shelf.');
   if (state === 'loading') return draw(`<h1>${title}</h1>${loading(title, setup ? 8 : 4)}`);
   if (state === 'forbidden') return draw(`<h1>Finish setup on M5</h1><p class="lead">Create the first account on the computer that runs the mail server.</p>
-    <ol class="steps"><li>Sit at M5.</li><li>Open a browser there.</li><li>Go to <code>https://localhost:8443</code>.</li></ol>${link('signin','Back to sign in')}`);
+    <ol class="steps"><li>Sit at M5.</li><li>Open a browser there.</li><li>Go to <code>https://localhost:8443</code>.</li></ol>`);
   if (state === 'forgot') return draw(`<h1>Forgot your password?</h1><p>Ask the owner of M5 to reset it in People. Sign in with the new password, then change it in Profile.</p>${link('signin','Back to sign in')}`);
-  if (state === 'success') return draw((setup ? `<h1>Your mail server is ready</h1><p>Keep these details for your other devices.</p>
+  if (state === 'success') return draw(`<h1>Your mail server is ready</h1><p>Keep these details for your other devices.</p>
     <dl class="facts"><div><dt>Address</dt><dd><code>https://M5.local:8443</code>${btn('copy','Copy address')}</dd></div>
     <div><dt>Outgoing mail (SMTP)</dt><dd><code>M5.local · 587, STARTTLS</code></dd></div>
-    <div><dt>Certificate SHA-256</dt><dd><code>9F:3A:1C:…:7B:E2</code>${btn('copy', 'Copy fingerprint')}</dd></div></dl>`
-    : '<h1>Signed in</h1><p>Your inbox is ready on M5.</p>') + link('inbox','Open my inbox', setup ? 'empty' : 'default','primary'));
+    <div><dt>Certificate SHA-256</dt><dd><code>9F:3A:1C:…:7B:E2</code>${btn('copy', 'Copy fingerprint')}</dd></div></dl>${link('inbox','Open my inbox','empty','primary')}`);
   const invalid = state === 'invalid';
   const busy = state === 'submitting';
   const problem = setup ? 'Use at least 10 characters.' : 'Enter your password.';
@@ -39,7 +38,7 @@ export function entry(id, state) {
   const password = field('Password','',{type:'password',error:invalid ? problem : '',help:setup ? problem : ''});
   return draw(`${setup ? '<p class="overline">First run on M5</p>' : ''}<h1>${title}</h1>
     <p class="lead">${setup ? 'Create the owner account first. Add your household afterwards.' : 'Sign in to mail on M5.'}</p>
-    ${status[state] || ''}${form(fields + password + action, href(id,'success'),busy)}
+    ${status[state] || ''}${form(fields + password + action, setup ? href('setup','success') : href('inbox','default'),busy)}
     ${setup ? '' : `<a href="${href('signin','forgot')}">Forgot your password?</a>`}`);
 }
 
@@ -48,8 +47,8 @@ function connection(state) {
     default: `<ol class="steps"><li>Create a token for Tutti. ${link('new-token','New token')}</li><li>Add this program.<pre class="code"><code>tutti-mail mcp</code>${btn('copy','Copy command')}</pre></li>
       <li>Set the sign-in variables.<pre class="code"><code>TMAIL_URL=https://M5.local:8443
 TMAIL_TOKEN=&lt;your token&gt;</code>${btn('copy','Copy variables')}</pre></li><li>Choose Test connection.</li></ol>`,
-    address: '<p>Use <code>https://M5.local:8443/mcp</code> with an HTTP bearer sign-in. Choose Test connection to see the tools.</p>',
-    alerts: '<p>In workflow alerts, set the SMTP host to M5.local and port to 587. Use STARTTLS, the account address and an app token with mail.send.</p>',
+    address: `<ol class="steps"><li>Create a token for Tutti. ${link('new-token','New token')}</li><li>Add an address.<pre class="code"><code>https://M5.local:8443/mcp</code>${btn('copy','Copy address')}</pre></li><li>Give it a sign-in with one value: the token.</li><li>Choose Test connection.</li></ol>`,
+    alerts: `<ol class="steps"><li>Create a token for Tutti. ${link('new-token','New token')}</li><li>Set the SMTP server.<pre class="code"><code>M5.local : 587, STARTTLS</code>${btn('copy','Copy server')}</pre></li><li>The username is the account’s address. The password is a token with Send.</li><li>Tutti’s computer must trust this home’s certificate, below.</li></ol>`,
     install: '<p>Open Tutti Mail on your home network. Choose Install in your browser menu or Add to Home Screen on your phone.</p>',
   };
   const tabs = ['Program','Address','Workflow alerts','Install'].map((label,i) => {

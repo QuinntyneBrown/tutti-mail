@@ -96,6 +96,18 @@ test('every row has a known Magic Patterns frame or an open item', () => {
   fails(edit(`| \`${frame}\` | [mock]`, '| `aaaaaaaaaaaaaaaaaaaaaa` | [mock]'), /unknown frame/);
 });
 
+test('a row with no open item lists exactly the states of its mock', () => {
+  const manifest = JSON.stringify({ screens: [
+    { id: 'inbox', kind: 'page', states: ['default', 'error'], requirements: ['L2-001', 'TM-001'] },
+    { id: 'about', kind: 'page', states: ['default'], requirements: ['L2-002', 'TM-001'] },
+  ] });
+  const row = (states) => ({ 'docs/mocks/manifest.json': manifest, ...edit(`\`${frame}\` | [mock]`, `\`${frame}\` ${states} | [mock]`) });
+  assert.deepEqual(run(row('`state=default,error`')).errors, []);
+  fails(row('`state=default`'), /inbox.*missing state error/);
+  fails(row('`state=default,error,done`'), /inbox.*state done is not in the mock/);
+  fails(row(''), /inbox.*missing state/);
+});
+
 test('the design guide records the project link and every frame ID', () => {
   fails({ 'docs/design/README.md': '# D\n' }, /design\/README\.md/);
 });

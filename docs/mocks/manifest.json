@@ -17,10 +17,11 @@
       "kind": "page",
       "title": "Sign in",
       "route": "/signin",
-      "requirements": ["L2-010", "L2-011", "L2-013", "TM-012", "TM-013"],
-      "states": ["default", "loading", "error", "invalid", "submitting", "success", "limited", "expired", "forgot", "signed-out"],
+      "requirements": ["L2-010", "L2-011", "L2-013", "L2-071", "TM-012", "TM-013"],
+      "states": ["default", "loading", "error", "invalid", "submitting", "limited", "expired", "forgot", "signed-out"],
       "not_applicable": {
-        "empty": "A sign-in form is always available."
+        "empty": "A sign-in form is always available.",
+        "success": "Signing in opens the Inbox (L2-010)."
       }
     },
     {

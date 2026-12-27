@@ -1,0 +1,36 @@
+@startuml
+title UML sequence behaviour — Use the tools over HTTPS
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+participant "Tutti job" as job
+box "Backend — Tutti Mail API" #D1FADF
+  participant "McpEndpoint" as mcp
+  participant "Mail API" as api
+end box
+
+job -> mcp : POST /mcp with bearer token
+alt Cookie only, or no valid token
+mcp --> job : 401 [L2-054]
+else Valid token
+mcp -> api : Tool call with the caller's token
+api --> mcp : Result within the token's scopes
+mcp --> job : Tool result
+end
+job -> mcp : GET /mcp with bearer token
+mcp --> job : 405
+@enduml
