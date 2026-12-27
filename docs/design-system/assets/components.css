@@ -255,6 +255,11 @@ code, kbd, pre { font-family: var(--font-family-mono); }
 .message__body ul:not(.files) { margin: 0 0 var(--space-3); padding-left: var(--space-5); list-style: disc; }
 .message__sign { color: var(--color-fg-muted); }
 .message--earlier .message__body { font-size: var(--font-size-md); color: var(--color-fg-muted); padding-top: var(--space-2); }
+/* Earlier messages in a long conversation start closed; the summary line opens one. */
+.message--collapsed summary { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-height-lg); cursor: pointer; }
+.message--collapsed summary span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--color-fg-subtle); }
+.message--collapsed summary time { color: var(--color-fg-subtle); font-size: var(--font-size-xs); }
+.message--collapsed p { padding: var(--space-2) 0 var(--space-3); color: var(--color-fg-muted); }
 .quick { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-left: var(--space-12); }
 
 .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-240)), 1fr)); gap: var(--space-2); margin-top: var(--space-4); font-size: var(--font-size-sm); line-height: var(--line-height-tight); }

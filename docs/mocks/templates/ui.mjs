@@ -12,7 +12,7 @@ export const btn = (icon, label, extra = '') => `<button class="icon-button" typ
 export const button = (text, kind = 'secondary', icon = '', extra = '') => `<button class="button button--${kind}" type="button" ${extra}>${icon ? I(icon) : ''}<span>${text}</span></button>`;
 export const avatar = (p, cls = '') => `<span class="avatar avatar--${p.tone} ${cls}" aria-hidden="true">${p.name.split(' ').map((w) => w[0]).join('')}</span>`;
 export const tag = (id) => `<span class="tag tag--${D.labels[id][1]}">${D.labels[id][0]}</span>`;
-export const viaMark = (app) => `<span class="via" title="Sent by a program with the token “${app}”"><svg class="via__glyph" viewBox="0 0 16 16" aria-hidden="true">${[[8, 2.5], [13.2, 6.3], [11.2, 12.4], [4.8, 12.4], [2.8, 6.3]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.9"/>`).join('')}</svg><span class="via__text">${app}</span></span>`;
+export const viaMark = (app) => `<span class="via" title="Sent by a program with the token “${app}”"><svg class="via__glyph" viewBox="0 0 16 16" aria-hidden="true">${[[8, 2.5], [13.2, 6.3], [11.2, 12.4], [4.8, 12.4], [2.8, 6.3]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.9"/>`).join('')}</svg><span class="sr-only">Sent by a program: </span><span class="via__text">${app}</span></span>`;
 export const kbd = (k) => `<kbd class="kbd">${k}</kbd>`;
 
 function iconPath(name) {

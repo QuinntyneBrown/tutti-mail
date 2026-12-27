@@ -41,7 +41,7 @@ export const topbar = (state, query = '') => `
 <header class="topbar">
   <span class="topbar__menu">${btn('menu', 'Open mailboxes', 'data-action="drawer"')}</span>
   <form class="search ${state === 'suggest' ? 'search--open' : ''}" role="search" action="${href('search')}">
-    ${I('search')}<input class="search__input" type="search" aria-label="Search mail" placeholder="Search mail" value="${query}">
+    ${I('search')}<input class="search__input" type="search" aria-label="Search mail" placeholder="Search mail" maxlength="500" value="${query}">
     ${query ? `<a class="icon-button icon-button--sm" href="${href('inbox')}" aria-label="Clear search">${I('x')}</a>` : `<button type="button" class="search__hint" data-action="palette" aria-label="Open command palette">${kbd('⌘')}${kbd('K')}</button>`}
     ${state === 'suggest' ? suggestions() : ''}
   </form>
@@ -54,8 +54,12 @@ export const topbar = (state, query = '') => `
 const suggestions = () => `
   <div class="suggest" role="listbox" aria-label="Suggestions">
     <div class="suggest__chips">${['from:', 'has:attachment', 'is:unread', 'label:', 'after:'].map((o) => `<span class="chip">${o}</span>`).join('')}</div>
+    <p class="suggest__heading">Narrow by</p>
+    <div tabindex="0" class="suggest__item" role="option">${I('filter')}<span>subject:</span></div>
     <p class="suggest__heading">People</p>
     <div tabindex="0" class="suggest__item suggest__item--active" role="option" aria-selected="true">${avatar(D.people.sam, 'avatar--sm')}<span><b>Sam</b> Okafor</span><small>sam@home.arpa</small></div>
+    <p class="suggest__heading">Labels</p>
+    ${['House', 'Receipts', 'School'].map((name) => `<div tabindex="0" class="suggest__item" role="option">${I('tag')}<span>${name}</span></div>`).join('\n    ')}
     <p class="suggest__heading">Subjects</p>
     <div tabindex="0" class="suggest__item" role="option">${I('mail')}<span>Furnace filter and the thermostat schedule</span><small>06:05</small></div>
     <div tabindex="0" class="suggest__item" role="option">${I('mail')}<span>Bike tune-up slots</span><small>Wed</small></div>
@@ -136,9 +140,9 @@ const inboxZero = () => `
 const skeleton = () => `<ul class="rows" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<li class="row row--skeleton"><div class="row__body"><span></span><span class="bone bone--avatar"></span><span class="row__link"><span class="bone"></span><span class="bone"></span><span class="bone bone--faint"></span></span></div></li>`).join('')}</ul><p class="sr-only" role="status">Loading mail</p>`;
 
 export const files = (removable, state) => `<ul class="files">${D.files.map(([n, s, icon], i) => `<li class="file ${state === 'attach' && i === 2 ? 'file--uploading' : ''}"><span class="file__icon file__icon--${icon}">${I(icon)}</span><span class="file__text" title="${n}"><b>${n}</b><small>${state === 'attach' && i === 2 ? 'Uploading… 60%' : state === 'upload-failed' && i === 2 ? 'Upload failed' : s}</small></span>${btn(removable ? 'x' : 'download', (removable ? 'Remove ' : 'Download ') + n)}${state === 'attach' && i === 2 ? '<span class="file__progress" role="progressbar" aria-valuenow="60" aria-label="Uploading"></span>' : ''}</li>`).join('')}</ul>`;
-const message = (p, time, body, extra = '') => `
+const message = (p, time, body, extra = '', app = '') => `
   <article class="message ${extra}">
-    <header class="message__head">${avatar(p)}<div class="message__who"><b>${p.name}</b> <small>${p.address}</small><div class="message__to">${p === D.me ? 'to Sam' : 'to me'}</div></div><time class="message__time">${time}</time>${btn('reply', 'Reply')}${btn('ellipsis-vertical', 'More')}</header>
+    <header class="message__head">${avatar(p)}<div class="message__who"><b>${p.name}</b> <small>${p.address}</small>${app ? viaMark(app) : ''}<div class="message__to">${p === D.me ? 'to Sam' : 'to me'}</div></div><time class="message__time">${time}</time>${btn('reply', 'Reply')}${btn('ellipsis-vertical', 'More')}</header>
     <div class="message__body">${body}</div>
   </article>`;
 function pane(screen, state, count) {
@@ -160,14 +164,17 @@ function pane(screen, state, count) {
         ${message(D.people.sam, 'Today, 06:05', `<p>Morning. I swapped the filter. The old one was due, to put it kindly.</p><p>I also changed the thermostat so weekends start an hour later. The new schedule is attached, with a photo of the filter size for next time.</p><ul><li>Weekdays: 20° from 06:00</li><li>Weekends: 20° from 07:00</li><li>Nights: 17°</li></ul><p>Shout if the mornings are too cold.</p><p class="message__sign">Sam</p>${state === 'partial' ? notice('warning', 'Attachments didn’t load.', link('conversation', 'Retry')) : files(false)}`)}`;
   let status = '';
   if (reading && state === 'offline') status = offline(screen);
-  if (state === 'collapsed') body = `<details class="message"><summary>Sam · Friday · What size is the old filter?</summary><p>Can you check the label on the side?</p></details>` + body;
+  if (state === 'collapsed') body = [['Sam', 'Friday', 'What size is the old filter?', 'Can you check the label on the side?'],
+    ['Quinntyne', 'Yesterday', 'Can you check the filter when you are down there?', 'Can you check the filter when you are down there? The hallway has felt dusty.']]
+    .map(([who, when, line, text]) => `<details class="message message--collapsed"><summary><b>${who}</b><span>${line}</span><time>${when}</time></summary><p>${text}</p></details>`).join('')
+    + body.slice(body.lastIndexOf('<article'));
   if (state === 'archived') status = notice('success', 'Archived in All mail.', link('inbox', 'Move to inbox'));
   if (state === 'edge') subject = `Thermostat and ventilation schedule for alternating weekends and winter holidays ${tag('house')} ${tag('garden')} ${tag('receipts')}`;
   if (state === 'attachments') body = message(D.people.sam, 'Today, 06:05', `<p>Here are the new schedule, filter size and energy log.</p>${files(false)}`);
   if (state === 'blocked') status = notice('info', 'External images are blocked to keep your activity private.');
   if (state === 'program') {
     subject = all[0].subject;
-    body = message(D.people.tutti, 'Today, 07:12', `${viaMark('tutti-jobs')}<p>${all[0].snippet}</p>`);
+    body = message(D.people.tutti, 'Today, 07:12', `<p>${all[0].snippet}</p>`, '', 'tutti-jobs');
   }
   return `<section class="pane" aria-label="Conversation">
     <div class="pane__bar"><a class="icon-button pane__back" href="${href('inbox')}" aria-label="Back to list">${I('arrow-left')}</a>${btn('archive', 'Archive (E)')}${btn('trash-2', 'Bin (#)')}${btn('mail', 'Mark unread (U)')}${btn('tag', 'Label (L)')}<span class="toolbar__spacer"></span><span class="pane__position">${state === 'program' ? '1' : '3'} of 12</span>${btn('chevron-left', 'Newer (K)')}${btn('chevron-right', 'Older (J)')}</div>
@@ -188,7 +195,7 @@ function toolbar(id, state, title, count) {
     ${btn('square-minus', 'Clear selection')}<h1 class="toolbar__title">${count} selected</h1>
     <span class="toolbar__spacer"></span>${selectionActions(id)}</div>`;
   const number = ['loading','error','empty','no-results','zero'].includes(state) ? '' :
-    id === 'inbox' ? '3 unread' : id === 'search' ? (state === 'long' ? '1,284' : count) + ' results' : state === 'long' ? '1,284' : count;
+    ['inbox', 'conversation'].includes(id) ? '3 unread' : id === 'search' ? (state === 'long' ? '1,284' : count) + ' results' : state === 'long' ? '1,284' : count;
   const emptying = !['bin', 'spam'].includes(id) || !number ? ''
     : state === 'confirm' ? link(id, 'Delete for good', 'empty', 'danger') + link(id, 'Keep', 'default', 'ghost')
     : link(id, `Empty ${id}`, 'confirm', 'ghost');

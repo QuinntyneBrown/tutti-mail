@@ -63,3 +63,21 @@ test('TM-025: each folder offers its own actions, and Bin and Spam confirm befor
     assert.match(read(`pages/${folder}/failed.html`), /Not everything could be deleted/, folder);
   }
 });
+
+// Traces to: L2-035, L2-036
+test('TM-029: the search box keeps its limit and suggests operators, people, labels and subjects', () => {
+  const html = read('pages/search/suggest.html');
+  assert.match(html, /class="search__input"[^>]*maxlength="500"/);
+  for (const heading of ['Narrow by', 'People', 'Labels', 'Subjects']) assert.match(html, new RegExp(`suggest__heading">${heading}<`), heading);
+});
+
+// Traces to: L2-040, L2-044
+test('TM-027: the reader marks program mail for screen readers, closes earlier messages and offers the original', () => {
+  const program = read('pages/conversation/program.html');
+  assert.match(program, /class="message__head">(?:(?!<\/header>)[\s\S])*Sent by a program: (?:(?!<\/header>)[\s\S])*tutti-jobs/);
+  const collapsed = read('pages/conversation/collapsed.html').match(/<div class="thread__messages">([\s\S]*?)<div class="quick">/)[1];
+  assert.equal(collapsed.match(/<details class="message/g)?.length, 2, 'both earlier messages start closed');
+  assert.equal(collapsed.match(/<article\b/g)?.length, 1, 'only the latest message is open');
+  const more = read('dialogs/more/default.html').match(/role="dialog"[\s\S]*?<\/form>/)[0];
+  for (const action of ['Reply', 'Reply all', 'Forward', 'Label', 'Download original']) assert.match(more, new RegExp(`>${action}<`), action);
+});

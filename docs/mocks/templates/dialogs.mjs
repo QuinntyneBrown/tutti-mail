@@ -125,7 +125,7 @@ function panel(id,state) {
         <a class="suggest__item" href="${href('search')}">${I('search')}Search all mail for “arch”</a>`}`;
   }
   if (id === 'account-menu') return link('rename','Rename Morgan') + link('reset-password','Reset password') + link('disable','Disable account') + link('delete-account','Delete account','default','quiet-danger');
-  if (id === 'more') return link('compose','Reply','reply') + link('compose','Forward','forward') + link('apply-label','Label') + link('spam','Report spam') + button('Download original','secondary','download');
+  if (id === 'more') return link('compose','Reply','reply') + link('compose','Reply all','reply') + link('compose','Forward','forward') + button('Star','secondary','star') + link('apply-label','Label') + link('spam','Report spam') + button('Download original','secondary','download');
 }
 
 export function dialog({ id, title, state, opens_from: parent }) {

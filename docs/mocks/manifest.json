@@ -94,7 +94,7 @@
       "title": "Search mail",
       "route": "/search?q=",
       "requirements": ["L2-035", "L2-036", "L2-039", "TM-029", "TM-046", "TM-025", "TM-030"],
-      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected", "no-results"]
+      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected", "no-results", "suggest"]
     },
     {
       "id": "conversation",

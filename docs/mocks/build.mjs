@@ -55,7 +55,7 @@ function content(example) {
     return skip + (state === 'default' ? html.replace('<input ', '<input autofocus ') : html);
   }
   const mail = !!VIEWS[id];
-  const query = id === 'search' ? (state === 'no-results' ? 'boiler warranty' : state === 'empty' ? '' : 'from:sam') : state === 'suggest' ? 'sa' : '';
+  const query = id === 'search' ? (state === 'no-results' ? 'boiler warranty' : state === 'empty' ? '' : state === 'suggest' ? 's' : 'from:sam') : state === 'suggest' ? 's' : '';
   const classes = ['app'];
   if (!mail) classes.push('app--page');
   if (id === 'conversation') classes.push('app--reading');

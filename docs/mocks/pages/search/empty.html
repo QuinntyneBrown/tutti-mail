@@ -31,7 +31,7 @@
 <header class="topbar">
   <span class="topbar__menu"><button class="icon-button" type="button" aria-label="Open mailboxes" title="Open mailboxes" data-action="drawer"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></button></span>
   <form class="search " role="search" action="../../pages/search/default.html">
-    <svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg><input class="search__input" type="search" aria-label="Search mail" placeholder="Search mail" value="">
+    <svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg><input class="search__input" type="search" aria-label="Search mail" placeholder="Search mail" maxlength="500" value="">
     <button type="button" class="search__hint" data-action="palette" aria-label="Open command palette"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></button>
 
   </form>
@@ -70,6 +70,7 @@
     <li><a href="edge.html">edge</a></li>
     <li><a href="selected.html">selected</a></li>
     <li><a href="no-results.html">no-results</a></li>
+    <li><a href="suggest.html">suggest</a></li>
   </ul>
 
   <button type="button" data-theme-toggle aria-pressed="false">Dark</button>

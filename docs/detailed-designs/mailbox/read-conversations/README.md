@@ -6,7 +6,8 @@ A conversation collects a chain of replies for one account. Each message can con
 
 ## Description
 
-`Threads.open` loads the thread oldest first. The app marks unread entries read. Earlier read messages in long threads start collapsed. Marking the open row unread returns to the list. `MessageView` shows download links, the original message action and an accessible program indicator when an app token supplied a name.
+`Threads.open` loads the thread oldest first. The app marks unread entries read. Earlier read messages in long threads start collapsed. Marking the open row unread returns to the list. A load that takes longer than 150 ms shows placeholders;
+a failed load shows the reason and Try again. `MessageView` shows download links, the original message action and an accessible program indicator when an app token supplied a name.
 
 `Mailbox.Frame` retrieves the account's message. `HtmlCleaner.Clean` removes active markup and external resources. It replaces permitted embedded images with image data and reports blocked content. It accepts absolute web and mail links, shows their destinations and isolates the new window.
 
