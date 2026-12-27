@@ -138,6 +138,7 @@ Messages are grouped by `Message-ID`, `In-Reply-To` and `References`, separately
 
 ### TM-029 Search (P, T)
 1. Words and `"quoted phrases"` match sender, recipients, subject and body text. Terms are combined with AND.
+   A term of symbols or emoji alone (`%`, `🎉`) is looked for as written, never ignored.
 2. Operators: `from:`, `to:`, `subject:`, `has:attachment`, `is:unread`, `is:read`, `is:starred`,
    `label:`, `in:`, `before:YYYY-MM-DD` (earlier than that day), `after:YYYY-MM-DD` (that day or later),
    in the account's time zone.

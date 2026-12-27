@@ -239,6 +239,25 @@ public sealed class MailTests
         Assert.Equal(Bot, Assert.Single(people).Str("address"));
     }
 
+    [Fact] // TM-029: a term of symbols alone is still a term, not an excuse to show everything
+    public async Task Search_for_symbols_alone_finds_only_mail_that_holds_them()
+    {
+        await using var room = await OpenAsync();
+        await Send(room.Member, Me, "Party 🎉", "bring cake");
+        await Send(room.Member, Me, "Discount", "now 20 % off");
+        await Send(room.Member, Me, "Plain", "nothing special - really");
+
+        Assert.Equal(["Party 🎉"], await Subjects(room.Owner, "🎉"));
+        Assert.Equal(["Discount"], await Subjects(room.Owner, "%"));
+        Assert.Equal(["Discount"], await Subjects(room.Owner, "off %"));
+        Assert.Equal(["Party 🎉"], await Subjects(room.Owner, "subject:🎉"));
+        Assert.Empty(await Subjects(room.Owner, "?!"));
+        Assert.Empty(await Subjects(room.Owner, "from:🎉"));
+        Assert.Empty(await Subjects(room.Owner, "_"));
+        // Nothing typed, or only an unfinished quote, asks for nothing in particular.
+        Assert.Equal(3, (await Subjects(room.Owner, "\"")).Length);
+    }
+
     [Fact] // TM-029, paging
     public async Task Lists_are_paged_without_gaps()
     {

@@ -78,9 +78,17 @@ public sealed class Filter
         Words(match, null, name is null ? text : $"{name}:{text}", quoted);
     }
 
-    private static void Words(List<string> match, string? column, string text, bool phrase)
+    private void Words(List<string> match, string? column, string text, bool phrase)
     {
-        if (!text.Any(char.IsLetterOrDigit)) return;
+        if (!text.Any(char.IsLetterOrDigit))
+        {
+            // The index holds only letters and digits. Symbols and emoji are looked for in the text itself.
+            if (text.Length == 0) return;
+            var value = Value(text);
+            string[] columns = column is null ? ["from_text", "recipients", "subject", "body"] : [column];
+            Conditions.Add($"e.num IN (SELECT rowid FROM search WHERE {string.Join(" OR ", columns.Select(c => $"instr({c}, {value}) > 0"))})");
+            return;
+        }
         var term = "\"" + text.Replace("\"", "\"\"") + "\"" + (phrase ? "" : " *");
         match.Add(column is null ? term : $"{column} : {term}");
     }
