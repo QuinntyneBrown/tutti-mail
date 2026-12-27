@@ -11,7 +11,8 @@
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
-    "test": "node scripts/test.mjs"
+    "test": "node scripts/test.mjs",
+    "test:system": "node e2e/system.mjs"
   },
   "devDependencies": {
     "@readme/openapi-parser": "^12.0.3",

@@ -27,6 +27,6 @@ const run = (...args) =>
   }).status ?? 1;
 
 // Downloads the browser the first time; otherwise returns at once.
-const status = run('install', 'chromium') || run('test', ...process.argv.slice(2));
+const status = run('install', process.env.E2E_BROWSER || 'chromium') || run('test', ...process.argv.slice(2));
 rmSync(data, { recursive: true, force: true });
 process.exit(status);

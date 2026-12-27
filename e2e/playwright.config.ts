@@ -7,6 +7,10 @@ const smtpPort = process.env['E2E_SMTP_PORT'] ?? '5188';
 const data = process.env['E2E_DATA'];
 if (!data) throw new Error('Run the browser tests with: npm test');
 const url = `https://localhost:${port}`;
+// Chromium by default; `E2E_BROWSER=webkit` or `firefox` runs the same journeys there.
+const browser = process.env['E2E_BROWSER'] || 'chromium';
+const device = { chromium: devices['Desktop Chrome'], webkit: devices['Desktop Safari'], firefox: devices['Desktop Firefox'] }[browser];
+if (!device) throw new Error(`E2E_BROWSER must be chromium, webkit or firefox, not ${browser}`);
 
 export default defineConfig({
   testDir: './tests',
@@ -20,11 +24,11 @@ export default defineConfig({
     baseURL: url,
     trace: 'retain-on-failure',
     ignoreHTTPSErrors: true,
-    launchOptions: { args: ['--ignore-certificate-errors'] },
+    launchOptions: browser === 'chromium' ? { args: ['--ignore-certificate-errors'] } : {},
   },
   projects: [
-    { name: 'setup', testMatch: /walking-path\.spec\.ts/, use: devices['Desktop Chrome'] },
-    { name: 'chromium', testIgnore: /walking-path\.spec\.ts/, dependencies: ['setup'], use: devices['Desktop Chrome'] },
+    { name: 'setup', testMatch: /walking-path\.spec\.ts/, use: device },
+    { name: browser, testIgnore: /walking-path\.spec\.ts/, dependencies: ['setup'], use: device },
   ],
   // The release build of the server and the web app: `npm test` builds both first.
   webServer: {
