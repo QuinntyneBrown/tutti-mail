@@ -1,0 +1,7 @@
+@let pending = loading() && loadingLabel();
+<span class="button__content" [class.button__content--hidden]="pending">
+  <ng-content />
+</span>
+@if (pending) {
+  <span class="button__pending">{{ pending }}</span>
+}

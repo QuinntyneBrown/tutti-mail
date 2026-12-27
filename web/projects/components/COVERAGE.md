@@ -48,7 +48,7 @@ reached by hovering or tabbing.
 
 | Component | Variants | States | Keyboard | Tests | Story | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| button | Primary, Secondary, Ghost, Link, Danger, Leading icon, Trailing icon, Icon only, Block | loading, pressed, expanded | Enter or Space fires once. Tab advances to the next action. | – | – | open |
+| button | Primary, Secondary, Ghost, Link, Danger, Leading icon, Trailing icon, Icon only, Block | loading, pressed, expanded | Enter or Space fires once. Tab advances to the next action. | `src/lib/button/button.spec.ts` (9) | [stories](gallery/src/stories/button/button.stories.html) | done |
 | button-group | Segmented, Toolbar | pressed | Tab reaches each button. Space toggles the reading density. | – | – | open |
 | link | Inline, Standalone, External | visited | Enter follows the link. The browser owns history and visited styling. | – | – | open |
 | menu | Icons, Shortcuts, Sections, Danger, Checkable | open, checked | Enter opens. Arrows and type-ahead move through items. Escape returns to More. | – | – | open |
@@ -114,7 +114,9 @@ reached by hovering or tabbing.
 
 ## Open items
 
-- The 53 components above that are marked open.
+- The components above that are marked open.
+- A loading button does not announce itself: the page puts the pending action in its own status region, as the
+  form specimens do. Revisit when `spinner` is built.
 - `@angular/forms` is not yet a dependency. The first form control adds it (a peer in the library's
   `package.json`, a dependency in `web/package.json`).
 - Using the library in `web/src/app` is separate work. The app still has its own components and icon.
@@ -130,3 +132,10 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
    and WCAG 2.1.4 need them to be able to be turned off, and they must not fire while typing (L2-048).
    Reading: a component handles such keys only while it has focus, or leaves them to the host through outputs.
    It never adds a document-wide single-key listener of its own.
+3. **Phone height of primary buttons.** `components.css` asks for 44 px for `.button--primary` and
+   `--danger` under 48 rem, but the later `.control--md` on every specimen overrides it, so the guide shows
+   36 px with a fine pointer. Reading: 44 px on phones, at every size.
+4. **A pressed button differs by a faint fill only**, which fails WCAG 1.4.1 as the sole cue. Reading: the same
+   fill with a 2 px accent edge (and an outline in forced colours).
+5. **A loading button is `disabled` in the specimens**, which drops keyboard focus, against the spinner's rule
+   to keep focus stable. Reading: `aria-disabled` and `aria-busy`, with clicks and submits blocked.

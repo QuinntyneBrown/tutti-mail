@@ -1,0 +1,48 @@
+@switch (story()) {
+  @case ('sizes') {
+    <div class="row">
+      <button tmButton="primary" size="sm">Send</button>
+      <button tmButton="primary">Send</button>
+      <button tmButton="primary" size="lg">Send</button>
+    </div>
+  }
+  @case ('state-pressed') {
+    <div class="row">
+      <button tmButton [pressed]="pressed()" (click)="pressed.set(!pressed())">Unread</button>
+      <button tmButton [pressed]="!pressed()">All</button>
+    </div>
+  }
+  @case ('state-expanded') {
+    <div class="row">
+      <button tmButton [expanded]="expanded()" (click)="expanded.set(!expanded())">More</button>
+    </div>
+  }
+  @case ('state-loading') {
+    <div class="row">
+      <button tmButton="primary" loading loadingLabel="Sending…">Send</button>
+      <button tmButton loading loadingLabel="Saving…">Save the draft</button>
+      <button tmButton="ghost" loading aria-label="Write"><svg tmIcon="pencil"></svg></button>
+    </div>
+  }
+  @default {
+    <!-- Hover, focus and active are reached with the pointer and the keyboard. -->
+    <div class="row">
+      @for (example of shown(); track example.name) {
+        <button
+          [tmButton]="example.variant"
+          [block]="example.block ?? false"
+          [disabled]="state() === 'disabled'"
+          [attr.aria-label]="example.label ?? null"
+        >
+          @if (example.leading) {
+            <svg [tmIcon]="example.leading"></svg>
+          }
+          {{ example.text }}
+          @if (example.trailing) {
+            <svg [tmIcon]="example.trailing"></svg>
+          }
+        </button>
+      }
+    </div>
+  }
+}

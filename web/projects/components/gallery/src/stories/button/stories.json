@@ -1,0 +1,7 @@
+{
+  "variants": [
+    "primary", "secondary", "ghost", "link", "danger", "leading-icon", "trailing-icon", "icon-only", "block",
+    "sizes", "all"
+  ],
+  "states": ["default", "hover", "focus", "active", "disabled", "loading", "pressed", "expanded"]
+}

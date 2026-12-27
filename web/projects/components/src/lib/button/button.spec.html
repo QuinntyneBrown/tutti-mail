@@ -1,0 +1,20 @@
+<button
+  [tmButton]="variant()"
+  id="subject"
+  [size]="size()"
+  [block]="block()"
+  [disabled]="disabled()"
+  [loading]="loading()"
+  [loadingLabel]="loadingLabel()"
+  [pressed]="pressed()"
+  [expanded]="expanded()"
+  (click)="clicks = clicks + 1"
+>
+  Send
+</button>
+<form (submit)="submit($event)">
+  <button tmButton="primary" id="submit" type="submit" [loading]="loading()">Save</button>
+</form>
+<button tmButton="primary" id="leading"><svg tmIcon="pencil"></svg> Write</button>
+<button tmButton="primary" id="trailing">Next <svg tmIcon="chevron-right"></svg></button>
+<button tmButton="ghost" id="icon-only" aria-label="Write"><svg tmIcon="pencil"></svg></button>
