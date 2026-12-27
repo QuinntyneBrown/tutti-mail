@@ -180,8 +180,10 @@ public sealed class Mailbox(Database db, TimeProvider time, EventHub events, Ser
         });
     }
 
+    // The + signs keep SQLite from walking all of an account's mail in date order to find one conversation,
+    // which made a page of the list take seconds with much mail (TM-046).
     private static List<Entry> Thread(Sql sql, string accountId, string conversation) => sql.Query(
-        $"SELECT {Columns} {Source} WHERE e.account_id = @0 AND e.conversation_id = @1 ORDER BY e.received, e.num", Map, accountId, conversation);
+        $"SELECT {Columns} {Source} WHERE e.account_id = @0 AND e.conversation_id = @1 ORDER BY +e.received, +e.num", Map, accountId, conversation);
 
     private static ConversationSummary Summarise(Sql sql, string accountId, string id, long latest, bool hidden)
     {
