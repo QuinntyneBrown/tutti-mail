@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout — Foundations · Tutti Mail design system</title>
+<meta name="description" content="Margins separate content from the window. Gutters separate columns. The mail shell reserves a 248 px sidebar and a 416 px list on desktop. Settings centre a bounded column. Setup centres a form beside the brand panel.">
+<link rel="icon" href="../../design/brand/favicon.svg">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="ds-shell">
+<nav class="ds-nav" aria-label="Design system">
+<div class="ds-nav__brand"><a href="../index.html"><img alt="" src="../../design/brand/mark.svg" width="32" height="32">Tutti</a><button class="ds-theme-toggle" type="button" aria-pressed="false">Dark</button></div>
+<label class="ds-find">Find a page<input type="search" placeholder="Search the guide" autocomplete="off"></label>
+<details open><summary>Foundations · 12</summary><ul>
+<li><a href="../foundations/color.html">Color</a></li>
+<li><a href="../foundations/typography.html">Typography</a></li>
+<li><a href="../foundations/spacing.html">Spacing</a></li>
+<li><a href="../foundations/layout.html" aria-current="page">Layout</a></li>
+<li><a href="../foundations/elevation.html">Elevation</a></li>
+<li><a href="../foundations/shape.html">Shape</a></li>
+<li><a href="../foundations/motion.html">Motion</a></li>
+<li><a href="../foundations/iconography.html">Iconography</a></li>
+<li><a href="../foundations/theming.html">Theming</a></li>
+<li><a href="../foundations/responsive.html">Responsive</a></li>
+<li><a href="../foundations/accessibility.html">Accessibility</a></li>
+<li><a href="../foundations/content.html">Content</a></li>
+</ul></details>
+<details open><summary>Components · 53</summary><ul>
+<li><a href="../components/button.html">Button</a></li>
+<li><a href="../components/button-group.html">Button group</a></li>
+<li><a href="../components/link.html">Link</a></li>
+<li><a href="../components/menu.html">Menu</a></li>
+<li><a href="../components/text-field.html">Text field</a></li>
+<li><a href="../components/textarea.html">Textarea</a></li>
+<li><a href="../components/select.html">Select</a></li>
+<li><a href="../components/combobox.html">Combobox</a></li>
+<li><a href="../components/checkbox.html">Checkbox</a></li>
+<li><a href="../components/radio-group.html">Radio group</a></li>
+<li><a href="../components/switch.html">Switch</a></li>
+<li><a href="../components/file-upload.html">File upload</a></li>
+<li><a href="../components/form-field.html">Form field</a></li>
+<li><a href="../components/form-layout.html">Form layout</a></li>
+<li><a href="../components/top-bar.html">Top bar</a></li>
+<li><a href="../components/sidebar.html">Sidebar</a></li>
+<li><a href="../components/tabs.html">Tabs</a></li>
+<li><a href="../components/breadcrumb.html">Breadcrumb</a></li>
+<li><a href="../components/pagination.html">Pagination</a></li>
+<li><a href="../components/stepper.html">Stepper</a></li>
+<li><a href="../components/skip-link.html">Skip link</a></li>
+<li><a href="../components/command-palette.html">Command palette</a></li>
+<li><a href="../components/card.html">Card</a></li>
+<li><a href="../components/accordion.html">Accordion</a></li>
+<li><a href="../components/dialog.html">Dialog</a></li>
+<li><a href="../components/drawer.html">Drawer</a></li>
+<li><a href="../components/popover.html">Popover</a></li>
+<li><a href="../components/tooltip.html">Tooltip</a></li>
+<li><a href="../components/divider.html">Divider</a></li>
+<li><a href="../components/container.html">Container</a></li>
+<li><a href="../components/table.html">Table</a></li>
+<li><a href="../components/list.html">List</a></li>
+<li><a href="../components/description-list.html">Description list</a></li>
+<li><a href="../components/avatar.html">Avatar</a></li>
+<li><a href="../components/badge.html">Badge</a></li>
+<li><a href="../components/chip.html">Chip</a></li>
+<li><a href="../components/code-block.html">Code block</a></li>
+<li><a href="../components/timeline.html">Timeline</a></li>
+<li><a href="../components/toast.html">Toast</a></li>
+<li><a href="../components/alert.html">Alert</a></li>
+<li><a href="../components/inline-message.html">Inline message</a></li>
+<li><a href="../components/progress-bar.html">Progress bar</a></li>
+<li><a href="../components/spinner.html">Spinner</a></li>
+<li><a href="../components/skeleton.html">Skeleton</a></li>
+<li><a href="../components/empty-state.html">Empty state</a></li>
+<li><a href="../components/error-page.html">Error page</a></li>
+<li><a href="../components/conversation-row.html">Conversation row</a></li>
+<li><a href="../components/message.html">Message</a></li>
+<li><a href="../components/composer.html">Composer</a></li>
+<li><a href="../components/attachment.html">Attachment</a></li>
+<li><a href="../components/search.html">Search</a></li>
+<li><a href="../components/setting.html">Setting</a></li>
+<li><a href="../components/shortcut.html">Shortcut</a></li>
+</ul></details>
+<details open><summary>Patterns · 8</summary><ul>
+<li><a href="../patterns/forms.html">Forms</a></li>
+<li><a href="../patterns/feedback.html">Feedback</a></li>
+<li><a href="../patterns/empty-states.html">Empty states</a></li>
+<li><a href="../patterns/navigation.html">Navigation</a></li>
+<li><a href="../patterns/dialogs.html">Dialogs</a></li>
+<li><a href="../patterns/tables.html">Tables</a></li>
+<li><a href="../patterns/notifications.html">Notifications</a></li>
+<li><a href="../patterns/content.html">Content</a></li>
+</ul></details>
+</nav>
+<main class="ds-main" id="main" tabindex="-1">
+<header class="ds-header">
+<div class="ds-kicker">Tutti Mail / Foundations</div>
+<h1>Layout</h1>
+<p class="ds-lead">Margins separate content from the window. Gutters separate columns. The mail shell reserves a 248 px sidebar and a 416 px list on desktop. Settings centre a bounded column. Setup centres a form beside the brand panel.</p>
+
+<nav class="ds-jump" aria-label="On this page"><a href="#overview">From a mailbox to a reading pane</a><a href="#tokens">Token reference</a></nav>
+</header>
+<section class="ds-section" id="overview"><h2><a href="#overview">From a mailbox to a reading pane</a></h2>
+<div class="columns"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ds-table-wrap" tabindex="0" role="region" aria-label="Viewport details"><table class="ds-table"><thead><tr><th scope="col">Viewport</th><th scope="col">Columns</th><th scope="col">Gutter</th><th scope="col">Margin</th><th scope="col">Mail shell</th></tr></thead><tbody>
+<tr><td>Below 640</td><td>4</td><td>16</td><td>16</td><td>Drawer and full-screen editor</td></tr>
+<tr><td>640–767</td><td>4</td><td>16</td><td>16</td><td>One pane</td></tr>
+<tr><td>768–1023</td><td>8</td><td>24</td><td>32</td><td>Icon rail</td></tr>
+<tr><td>1024–1199</td><td>12</td><td>32</td><td>48</td><td>One pane beside rail</td></tr>
+<tr><td>1200–1599</td><td>12</td><td>32</td><td>48</td><td>Sidebar, list and reader</td></tr>
+<tr><td>1600 and up</td><td>12</td><td>32</td><td>Auto</td><td>Wide list and bounded prose</td></tr>
+</tbody></table></div>
+</section><section class="ds-section" id="tokens"><h2><a href="#tokens">Token reference</a></h2>
+<div class="ds-table-wrap" tabindex="0" role="region" aria-label="Token details"><table class="ds-table"><thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Live value</th></tr></thead><tbody>
+<tr><td><code>--layout-sidebar</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-sidebar"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-sidebar"></span></span></td><td><span data-token="--layout-sidebar"></span></td></tr>
+<tr><td><code>--layout-rail</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-rail"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-rail"></span></span></td><td><span data-token="--layout-rail"></span></td></tr>
+<tr><td><code>--layout-list</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-list"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-list"></span></span></td><td><span data-token="--layout-list"></span></td></tr>
+<tr><td><code>--layout-topbar</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-topbar"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-topbar"></span></span></td><td><span data-token="--layout-topbar"></span></td></tr>
+<tr><td><code>--layout-measure</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-measure"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-measure"></span></span></td><td><span data-token="--layout-measure"></span></td></tr>
+<tr><td><code>--layout-row-comfortable</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-row-comfortable"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-row-comfortable"></span></span></td><td><span data-token="--layout-row-comfortable"></span></td></tr>
+<tr><td><code>--layout-row-compact</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-row-compact"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-row-compact"></span></span></td><td><span data-token="--layout-row-compact"></span></td></tr>
+<tr><td><code>--layout-row-line-comfortable</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-row-line-comfortable"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-row-line-comfortable"></span></span></td><td><span data-token="--layout-row-line-comfortable"></span></td></tr>
+<tr><td><code>--layout-row-line-compact</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-row-line-compact"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-row-line-compact"></span></span></td><td><span data-token="--layout-row-line-compact"></span></td></tr>
+<tr><td><code>--layout-columns</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-columns"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-columns"></span></span></td><td><span data-token="--layout-columns"></span></td></tr>
+<tr><td><code>--layout-gutter</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-gutter"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-gutter"></span></span></td><td><span data-token="--layout-gutter"></span></td></tr>
+<tr><td><code>--layout-margin</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-margin"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-margin"></span></span></td><td><span data-token="--layout-margin"></span></td></tr>
+<tr><td><code>--layout-container-max</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-container-max"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-container-max"></span></span></td><td><span data-token="--layout-container-max"></span></td></tr>
+<tr><td><code>--review-height</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--review-height"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--review-height"></span></span></td><td><span data-token="--review-height"></span></td></tr>
+<tr><td><code>--note-width</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--note-width"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--note-width"></span></span></td><td><span data-token="--note-width"></span></td></tr>
+<tr><td><code>--size-28</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-28"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-28"></span></span></td><td><span data-token="--size-28"></span></td></tr>
+<tr><td><code>--size-36</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-36"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-36"></span></span></td><td><span data-token="--size-36"></span></td></tr>
+<tr><td><code>--size-9</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-9"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-9"></span></span></td><td><span data-token="--size-9"></span></td></tr>
+<tr><td><code>--size-10</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-10"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-10"></span></span></td><td><span data-token="--size-10"></span></td></tr>
+<tr><td><code>--size-704</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-704"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-704"></span></span></td><td><span data-token="--size-704"></span></td></tr>
+<tr><td><code>--size-52</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-52"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-52"></span></span></td><td><span data-token="--size-52"></span></td></tr>
+<tr><td><code>--size-5</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-5"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-5"></span></span></td><td><span data-token="--size-5"></span></td></tr>
+<tr><td><code>--size-7</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-7"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-7"></span></span></td><td><span data-token="--size-7"></span></td></tr>
+<tr><td><code>--size-20-8</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-20-8"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-20-8"></span></span></td><td><span data-token="--size-20-8"></span></td></tr>
+<tr><td><code>--size-6</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-6"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-6"></span></span></td><td><span data-token="--size-6"></span></td></tr>
+<tr><td><code>--size-160</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-160"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-160"></span></span></td><td><span data-token="--size-160"></span></td></tr>
+<tr><td><code>--size-9-6</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-9-6"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-9-6"></span></span></td><td><span data-token="--size-9-6"></span></td></tr>
+<tr><td><code>--size-176</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-176"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-176"></span></span></td><td><span data-token="--size-176"></span></td></tr>
+<tr><td><code>--size-56</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-56"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-56"></span></span></td><td><span data-token="--size-56"></span></td></tr>
+<tr><td><code>--size-3</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-3"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-3"></span></span></td><td><span data-token="--size-3"></span></td></tr>
+<tr><td><code>--size-352</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-352"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-352"></span></span></td><td><span data-token="--size-352"></span></td></tr>
+<tr><td><code>--size-144</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-144"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-144"></span></span></td><td><span data-token="--size-144"></span></td></tr>
+<tr><td><code>--size-18px</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-18px"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-18px"></span></span></td><td><span data-token="--size-18px"></span></td></tr>
+<tr><td><code>--size-6px</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-6px"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-6px"></span></span></td><td><span data-token="--size-6px"></span></td></tr>
+<tr><td><code>--size-14px</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-14px"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-14px"></span></span></td><td><span data-token="--size-14px"></span></td></tr>
+<tr><td><code>--size-16px</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-16px"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-16px"></span></span></td><td><span data-token="--size-16px"></span></td></tr>
+<tr><td><code>--size-240</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-240"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-240"></span></span></td><td><span data-token="--size-240"></span></td></tr>
+<tr><td><code>--size-576</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-576"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-576"></span></span></td><td><span data-token="--size-576"></span></td></tr>
+<tr><td><code>--size-608</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-608"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-608"></span></span></td><td><span data-token="--size-608"></span></td></tr>
+<tr><td><code>--size-80</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-80"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-80"></span></span></td><td><span data-token="--size-80"></span></td></tr>
+<tr><td><code>--size-512</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-512"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-512"></span></span></td><td><span data-token="--size-512"></span></td></tr>
+<tr><td><code>--size-96</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-96"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-96"></span></span></td><td><span data-token="--size-96"></span></td></tr>
+<tr><td><code>--size-448</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-448"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-448"></span></span></td><td><span data-token="--size-448"></span></td></tr>
+<tr><td><code>--size-832</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-832"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-832"></span></span></td><td><span data-token="--size-832"></span></td></tr>
+<tr><td><code>--size-208</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-208"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-208"></span></span></td><td><span data-token="--size-208"></span></td></tr>
+<tr><td><code>--size-320</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-320"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-320"></span></span></td><td><span data-token="--size-320"></span></td></tr>
+<tr><td><code>--size-60</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-60"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-60"></span></span></td><td><span data-token="--size-60"></span></td></tr>
+<tr><td><code>--size-7px</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-7px"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-7px"></span></span></td><td><span data-token="--size-7px"></span></td></tr>
+<tr><td><code>--size-11px</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-11px"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-11px"></span></span></td><td><span data-token="--size-11px"></span></td></tr>
+<tr><td><code>--size-4px</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-4px"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-4px"></span></span></td><td><span data-token="--size-4px"></span></td></tr>
+<tr><td><code>--size-10px</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-10px"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-10px"></span></span></td><td><span data-token="--size-10px"></span></td></tr>
+<tr><td><code>--size-9px</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-9px"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-9px"></span></span></td><td><span data-token="--size-9px"></span></td></tr>
+<tr><td><code>--size-88</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-88"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-88"></span></span></td><td><span data-token="--size-88"></span></td></tr>
+<tr><td><code>--size-0-03em</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-0-03em"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-0-03em"></span></span></td><td><span data-token="--size-0-03em"></span></td></tr>
+<tr><td><code>--size-12ch</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-12ch"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-12ch"></span></span></td><td><span data-token="--size-12ch"></span></td></tr>
+<tr><td><code>--size-416</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-416"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-416"></span></span></td><td><span data-token="--size-416"></span></td></tr>
+<tr><td><code>--size-384</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-384"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-384"></span></span></td><td><span data-token="--size-384"></span></td></tr>
+<tr><td><code>--size-264</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-264"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-264"></span></span></td><td><span data-token="--size-264"></span></td></tr>
+<tr><td><code>--size-800</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-800"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-800"></span></span></td><td><span data-token="--size-800"></span></td></tr>
+<tr><td><code>--size-224</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-224"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-224"></span></span></td><td><span data-token="--size-224"></span></td></tr>
+<tr><td><code>--size-288</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-288"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-288"></span></span></td><td><span data-token="--size-288"></span></td></tr>
+<tr><td><code>--size-84</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-84"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-84"></span></span></td><td><span data-token="--size-84"></span></td></tr>
+<tr><td><code>--size-1em</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-1em"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-1em"></span></span></td><td><span data-token="--size-1em"></span></td></tr>
+<tr><td><code>--size-0-9em</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-0-9em"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-0-9em"></span></span></td><td><span data-token="--size-0-9em"></span></td></tr>
+<tr><td><code>--size-0-3em</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-0-3em"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-0-3em"></span></span></td><td><span data-token="--size-0-3em"></span></td></tr>
+<tr><td><code>--size-1-5em</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--size-1-5em"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--size-1-5em"></span></span></td><td><span data-token="--size-1-5em"></span></td></tr>
+<tr><td><code>--layout-sidebar-width</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-sidebar-width"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-sidebar-width"></span></span></td><td><span data-token="--layout-sidebar-width"></span></td></tr>
+<tr><td><code>--layout-topbar-height</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-value="--layout-topbar-height"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--layout-topbar-height"></span></span></td><td><span data-token="--layout-topbar-height"></span></td></tr>
+</tbody></table></div>
+</section>
+<footer class="ds-footer"><a href="#main">Back to top</a> · <a href="../../mocks/index.html">Mock gallery</a> · <a href="../tokens/tokens.css">Tokens</a> · <a href="../assets/components.css">Component CSS</a></footer>
+</main></div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>

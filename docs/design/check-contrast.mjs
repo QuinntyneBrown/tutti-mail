@@ -2,7 +2,7 @@
 // Run: node docs/design/check-contrast.mjs
 import { readFileSync } from 'node:fs';
 
-const css = readFileSync(new URL('tokens.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = readFileSync(new URL('../design-system/tokens/tokens.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const declarations = (selector) => {
   const start = css.indexOf(selector + ' {');
   if (start < 0) throw new Error(`No block ${selector}`);
@@ -51,7 +51,11 @@ for (const c of labels) add(3, [`label-${c}-fg`], ['bg-canvas', 'bg-surface']); 
 for (const [theme, tokens] of [['light', light], ['dark', dark]]) {
   let tightest = Infinity, at = '';
   for (const [f, b, minimum] of pairs) {
-    const r = ratio(tokens[f], tokens[b]);
+    const resolve = (key) => {
+      const alias = /^var\((--[\w-]+)\)$/.exec(tokens[key]);
+      return alias ? resolve(alias[1]) : tokens[key];
+    };
+    const r = ratio(resolve(f), resolve(b));
     if (r < minimum) { console.log(`FAIL ${theme} ${f} on ${b}: ${r.toFixed(2)} < ${minimum}`); failures++; }
     else if (r / minimum < tightest) { tightest = r / minimum; at = `${f} on ${b} ${r.toFixed(2)}:1 (needs ${minimum})`; }
   }

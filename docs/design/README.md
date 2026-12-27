@@ -9,11 +9,11 @@ to copy: build Angular components with their own templates and styles.
 
 | File | What it is |
 | --- | --- |
-| [`tokens.css`](tokens.css) | Every colour, size, radius, shadow and duration. The source of truth |
+| [Design system](../design-system/index.html) | [Shared tokens](../design-system/tokens/tokens.css), components, patterns and accessibility guidance |
 | [`brand/`](brand/) | Mark, lockup, favicon, app icons, and `make.mjs` that draws them |
 | [`icons/`](icons/) | [Lucide](https://lucide.dev) 1.96.0 SVGs, ISC licence |
 | [`fonts/`](fonts/) | Inter and JetBrains Mono (variable WOFF2), SIL Open Font Licence |
-| [`../mocks/assets/ui.css`](../mocks/assets/ui.css) | Exact measurements of every component, in BEM |
+| [Component CSS](../design-system/assets/components.css) | Exact measurements of every component, in BEM |
 
 Run from the repository root after `npm ci`. Set `$skill` to the installed `writing-html-mocks` directory.
 The [mock inventory](../mocks/README.md) explains the file layout and the coverage matrix.

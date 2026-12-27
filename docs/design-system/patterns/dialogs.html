@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialogs — Patterns · Tutti Mail design system</title>
+<meta name="description" content="Interrupt only when the reader needs to decide before continuing.">
+<link rel="icon" href="../../design/brand/favicon.svg">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="ds-shell">
+<nav class="ds-nav" aria-label="Design system">
+<div class="ds-nav__brand"><a href="../index.html"><img alt="" src="../../design/brand/mark.svg" width="32" height="32">Tutti</a><button class="ds-theme-toggle" type="button" aria-pressed="false">Dark</button></div>
+<label class="ds-find">Find a page<input type="search" placeholder="Search the guide" autocomplete="off"></label>
+<details open><summary>Foundations · 12</summary><ul>
+<li><a href="../foundations/color.html">Color</a></li>
+<li><a href="../foundations/typography.html">Typography</a></li>
+<li><a href="../foundations/spacing.html">Spacing</a></li>
+<li><a href="../foundations/layout.html">Layout</a></li>
+<li><a href="../foundations/elevation.html">Elevation</a></li>
+<li><a href="../foundations/shape.html">Shape</a></li>
+<li><a href="../foundations/motion.html">Motion</a></li>
+<li><a href="../foundations/iconography.html">Iconography</a></li>
+<li><a href="../foundations/theming.html">Theming</a></li>
+<li><a href="../foundations/responsive.html">Responsive</a></li>
+<li><a href="../foundations/accessibility.html">Accessibility</a></li>
+<li><a href="../foundations/content.html">Content</a></li>
+</ul></details>
+<details open><summary>Components · 53</summary><ul>
+<li><a href="../components/button.html">Button</a></li>
+<li><a href="../components/button-group.html">Button group</a></li>
+<li><a href="../components/link.html">Link</a></li>
+<li><a href="../components/menu.html">Menu</a></li>
+<li><a href="../components/text-field.html">Text field</a></li>
+<li><a href="../components/textarea.html">Textarea</a></li>
+<li><a href="../components/select.html">Select</a></li>
+<li><a href="../components/combobox.html">Combobox</a></li>
+<li><a href="../components/checkbox.html">Checkbox</a></li>
+<li><a href="../components/radio-group.html">Radio group</a></li>
+<li><a href="../components/switch.html">Switch</a></li>
+<li><a href="../components/file-upload.html">File upload</a></li>
+<li><a href="../components/form-field.html">Form field</a></li>
+<li><a href="../components/form-layout.html">Form layout</a></li>
+<li><a href="../components/top-bar.html">Top bar</a></li>
+<li><a href="../components/sidebar.html">Sidebar</a></li>
+<li><a href="../components/tabs.html">Tabs</a></li>
+<li><a href="../components/breadcrumb.html">Breadcrumb</a></li>
+<li><a href="../components/pagination.html">Pagination</a></li>
+<li><a href="../components/stepper.html">Stepper</a></li>
+<li><a href="../components/skip-link.html">Skip link</a></li>
+<li><a href="../components/command-palette.html">Command palette</a></li>
+<li><a href="../components/card.html">Card</a></li>
+<li><a href="../components/accordion.html">Accordion</a></li>
+<li><a href="../components/dialog.html">Dialog</a></li>
+<li><a href="../components/drawer.html">Drawer</a></li>
+<li><a href="../components/popover.html">Popover</a></li>
+<li><a href="../components/tooltip.html">Tooltip</a></li>
+<li><a href="../components/divider.html">Divider</a></li>
+<li><a href="../components/container.html">Container</a></li>
+<li><a href="../components/table.html">Table</a></li>
+<li><a href="../components/list.html">List</a></li>
+<li><a href="../components/description-list.html">Description list</a></li>
+<li><a href="../components/avatar.html">Avatar</a></li>
+<li><a href="../components/badge.html">Badge</a></li>
+<li><a href="../components/chip.html">Chip</a></li>
+<li><a href="../components/code-block.html">Code block</a></li>
+<li><a href="../components/timeline.html">Timeline</a></li>
+<li><a href="../components/toast.html">Toast</a></li>
+<li><a href="../components/alert.html">Alert</a></li>
+<li><a href="../components/inline-message.html">Inline message</a></li>
+<li><a href="../components/progress-bar.html">Progress bar</a></li>
+<li><a href="../components/spinner.html">Spinner</a></li>
+<li><a href="../components/skeleton.html">Skeleton</a></li>
+<li><a href="../components/empty-state.html">Empty state</a></li>
+<li><a href="../components/error-page.html">Error page</a></li>
+<li><a href="../components/conversation-row.html">Conversation row</a></li>
+<li><a href="../components/message.html">Message</a></li>
+<li><a href="../components/composer.html">Composer</a></li>
+<li><a href="../components/attachment.html">Attachment</a></li>
+<li><a href="../components/search.html">Search</a></li>
+<li><a href="../components/setting.html">Setting</a></li>
+<li><a href="../components/shortcut.html">Shortcut</a></li>
+</ul></details>
+<details open><summary>Patterns · 8</summary><ul>
+<li><a href="../patterns/forms.html">Forms</a></li>
+<li><a href="../patterns/feedback.html">Feedback</a></li>
+<li><a href="../patterns/empty-states.html">Empty states</a></li>
+<li><a href="../patterns/navigation.html">Navigation</a></li>
+<li><a href="../patterns/dialogs.html" aria-current="page">Dialogs</a></li>
+<li><a href="../patterns/tables.html">Tables</a></li>
+<li><a href="../patterns/notifications.html">Notifications</a></li>
+<li><a href="../patterns/content.html">Content</a></li>
+</ul></details>
+</nav>
+<main class="ds-main" id="main" tabindex="-1">
+<header class="ds-header">
+<div class="ds-kicker">Tutti Mail / Patterns</div>
+<h1>Dialogs</h1>
+<p class="ds-lead">Interrupt only when the reader needs to decide before continuing.</p>
+
+<nav class="ds-jump" aria-label="On this page"><a href="#overview">Overview</a><a href="#when">When to use it</a><a href="#structure">Structure</a><a href="#states">States</a><a href="#responsive">Responsive behaviour</a><a href="#accessibility">Accessibility</a><a href="#content">Content</a><a href="#do-dont">Do and don’t</a><a href="#sources">Sources</a></nav>
+</header>
+<section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
+<div class="ds-example"><div class="ds-example__canvas"><div class="specimen"><div class="stack"><div class="dialog dialog--md panel--destructive" role="dialog" aria-label="Mail settings"><strong>Revoke access?</strong>This app will stop receiving mail.<div class="cluster"><button type="button" class="button button--ghost control--md" data-state="default" data-close-panel>Cancel</button><button type="button" class="button button--danger control--md" data-state="default" >Revoke</button></div></div></div></div></div></div>
+</section>
+<section class="ds-section" id="when"><h2><a href="#when">When to use it</a></h2>
+<p>Interrupt only when the reader needs to decide before continuing.</p>
+</section>
+<section class="ds-section" id="structure"><h2><a href="#structure">Structure</a></h2>
+<p><a href="../components/dialog.html">Dialog</a> · <a href="../components/button.html">Button</a></p><p>Confirm a consequential change to account access. Give Send the strongest emphasis in the composer.</p>
+</section>
+<section class="ds-section" id="states"><h2><a href="#states">States</a></h2>
+<p>Use a popover for a short choice, a drawer for mailboxes and a page for long tasks. Open one modal at a time. Escape restores the opener.</p>
+</section>
+<section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive behaviour</a></h2>
+<p>Use a bottom sheet on phones. Keep the footer visible while the body scrolls. Keep Send in the footer when other actions wrap.</p>
+</section>
+<section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
+<p>Focus the safest action on open. Tab cycles inside. Escape closes and restores the opener. Enter or Space fires once. Tab advances to the next action.</p>
+</section>
+<section class="ds-section" id="content"><h2><a href="#content">Content</a></h2>
+<p>Use a popover for a short choice, a drawer for mailboxes and a page for long tasks. Keep instructions close to the surface.</p>
+</section>
+<section class="ds-section" id="do-dont"><h2><a href="#do-dont">Do and don’t</a></h2>
+<div class="ds-dodont"><figure class="ds-do"><figcaption>Confirm a consequential change to account access.</figcaption></figure><figure class="ds-dont"><figcaption>Focus the irreversible action first.</figcaption></figure></div><div class="ds-dodont"><figure class="ds-do"><figcaption>Give Send the strongest emphasis in the composer.</figcaption></figure><figure class="ds-dont"><figcaption>Place two primary actions beside Send.</figcaption></figure></div>
+</section>
+<section class="ds-section" id="sources"><h2><a href="#sources">Sources</a></h2>
+<a href="../../mocks/dialogs/revoke/confirm.html">Revoke · confirm</a> · <a href="../../mocks/dialogs/compose/default.html">Compose · default</a>
+</section>
+<footer class="ds-footer"><a href="#main">Back to top</a> · <a href="../../mocks/index.html">Mock gallery</a> · <a href="../tokens/tokens.css">Tokens</a> · <a href="../assets/components.css">Component CSS</a></footer>
+</main></div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>

@@ -32,3 +32,4 @@ data/
 appsettings.*.local.json
 # Local mock review screenshots
 /docs/mocks/.cache/
+/docs/design-system/.cache/
