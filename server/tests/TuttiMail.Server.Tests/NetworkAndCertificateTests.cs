@@ -97,6 +97,20 @@ public sealed class NetworkAndCertificateTests
         Assert.Equal(authority, server.Authority().Thumbprint);
     }
 
+    [Fact] // TM-003, after the computer is renamed or a backup is restored elsewhere
+    public async Task A_new_computer_name_gets_a_certificate_the_same_authority_may_issue()
+    {
+        await using var server = await TestServer.StartAsync();
+        var authority = server.Authority().Thumbprint;
+
+        await server.RestartAsync("--ComputerName=newbox");
+
+        var certificate = await ServedCertificateAsync(server);
+        Assert.True(certificate.MatchesHostname("newbox.local"));
+        Assert.True(TestServer.Trusts(server.Authority(), certificate, System.Net.Security.SslPolicyErrors.None));
+        Assert.Equal(authority, server.Authority().Thumbprint);
+    }
+
     [Fact] // TM-003 AC4
     public async Task Nothing_is_served_over_plain_http()
     {

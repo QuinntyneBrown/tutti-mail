@@ -103,7 +103,7 @@ public sealed class Outbox(Database db, TimeProvider time, EventHub events, Serv
             events.Add(sql, accountId, "drafts.changed", new { DraftId = draft });
             return Find(sql, accountId, id)!;
         });
-        File.Delete(Path.Combine(Folder, file!));
+        FileStore.TryDelete(Path.Combine(Folder, file!));
         events.Signal(accountId);
         return result;
     }
@@ -227,7 +227,7 @@ public sealed class Outbox(Database db, TimeProvider time, EventHub events, Serv
                 }
             return accounts;
         });
-        foreach (var file in used) File.Delete(Path.Combine(options.Data, "attachments", file));
+        foreach (var file in used) FileStore.TryDelete(Path.Combine(options.Data, "attachments", file));
         foreach (var account in touched) events.Signal(account);
     }
 

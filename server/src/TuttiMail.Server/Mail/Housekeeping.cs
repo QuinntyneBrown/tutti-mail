@@ -50,6 +50,8 @@ public sealed class Housekeeping(Database db, TimeProvider time, EventHub events
             }
             sql.Execute("DELETE FROM messages WHERE NOT EXISTS (SELECT 1 FROM entries e WHERE e.message = messages.id)");
             sql.Execute("DELETE FROM sessions WHERE expires < @0", now.Millis());
+            // The latest ten thousand entries, however hard someone has been guessing.
+            sql.Execute("DELETE FROM audit WHERE seq <= (SELECT max(seq) FROM audit) - 10000");
             sql.Execute("DELETE FROM events WHERE created < @0", now.AddHours(-24).Millis());
             sql.Execute("DELETE FROM submissions WHERE state <> 'pending' AND created < @0", now.AddHours(-48).Millis());
             sql.Execute(
@@ -73,6 +75,6 @@ public sealed class Housekeeping(Database db, TimeProvider time, EventHub events
         var candidates = Directory.GetFiles(Path.Combine(options.Data, folder))
             .Where(path => age == TimeSpan.Zero || File.GetLastWriteTimeUtc(path) < newest).ToList();
         var used = db.Read(sql => sql.Query(query, r => r.GetString(0))).ToHashSet();
-        foreach (var path in candidates.Where(path => !used.Contains(Path.GetFileName(path)))) File.Delete(path);
+        foreach (var path in candidates.Where(path => !used.Contains(Path.GetFileName(path)))) FileStore.TryDelete(path);
     }
 }

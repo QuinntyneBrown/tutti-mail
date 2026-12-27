@@ -728,7 +728,8 @@ components:
           description: |
             Stable. invalid_request, unauthenticated, forbidden, csrf, not_found, conflict, wrong_host,
             too_many_attempts, setup_not_local, already_set_up, not_local_domain, unknown_recipient,
-            sender_not_allowed, weak_password, too_large, already_sent, in_use.
+            sender_not_allowed, weak_password, too_large, already_sent, in_use, unavailable (503: the server
+            cannot store this now, for example on a full disk), internal.
         title: { type: string }
         detail: { type: string, description: What happened and what to do next. }
         addresses: { type: array, items: { type: string }, description: The refused recipients. }

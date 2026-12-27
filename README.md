@@ -3,10 +3,11 @@
 Private email for a home network: a local mail server, a web app, and mail tools for the
 [Tutti](https://github.com/QuinntyneBrown/tutti) agent job runner. Everything stays local.
 
-**In development.** So far there is the design of the system and a scaffold; it cannot handle mail yet.
+**In development.** The server works: HTTPS API, SMTP submission, local certificates, backup and restore.
+The web app, the Tutti tools and the Windows installer are not finished.
 
 - [Brief](docs/brief.md) · [Requirements](docs/requirements.md) · [Architecture](docs/architecture.md) ·
-  [API contract](docs/api/openapi.yaml) · [Design](docs/design/README.md) and [mocks](docs/mocks/index.html)
+  [API contract](docs/api/openapi.yaml) · [Running the server](docs/operations.md) · [Design](docs/design/README.md) and [mocks](docs/mocks/index.html)
 
 ## Build and test
 

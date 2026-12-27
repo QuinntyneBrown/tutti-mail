@@ -28,15 +28,33 @@ public sealed class DurabilityTests : IDisposable
         owner.DefaultRequestHeaders.Add("X-CSRF-Token", session.Str("csrfToken"));
         await Send(owner, new { to = new[] { Me }, subject = "Delayed", text = "t", undoSeconds = 3 });
         await Send(owner, Me, "Immediate");
+        var token = (await owner.PostJsonAsync("/api/v1/tokens", new { name = "a", scopes = new[] { "mail.send" } }, HttpStatusCode.Created)).Str("token");
+        await SendBySmtpAsync(token);
 
         Kill();
         using var after = await StartAsync();
         var again = await after.PostJsonAsync("/api/v1/session", new { address = Me, password = Secrets.Password });
         after.DefaultRequestHeaders.Add("X-CSRF-Token", again.Str("csrfToken"));
 
-        await DraftTests.Eventually(async () => (await List(after)).Length == 2);
+        await DraftTests.Eventually(async () => (await List(after)).Length == 3);
         await Task.Delay(500);
-        Assert.Equal(["Delayed", "Immediate"], await Subjects(after));
+        Assert.Equal(["By SMTP", "Delayed", "Immediate"], await Subjects(after));
+    }
+
+    /// <summary>Returns as soon as the server has answered 250.</summary>
+    private async Task SendBySmtpAsync(string token)
+    {
+        using var authority = X509Certificate2.CreateFromPem(File.ReadAllText(Path.Combine(_data, "certs", "ca.crt")));
+        using var client = new MailKit.Net.Smtp.SmtpClient
+        {
+            ServerCertificateValidationCallback = (_, certificate, _, errors) => TestServer.Trusts(authority, certificate as X509Certificate2, errors),
+        };
+        await client.ConnectAsync("localhost", _smtp, MailKit.Security.SecureSocketOptions.StartTls);
+        await client.AuthenticateAsync(Me, token);
+        var message = new MimeKit.MimeMessage { Subject = "By SMTP", Body = new MimeKit.TextPart("plain") { Text = "t" } };
+        message.From.Add(MimeKit.MailboxAddress.Parse(Me));
+        message.To.Add(MimeKit.MailboxAddress.Parse(Me));
+        await client.SendAsync(new MailKit.SendRequest(message));
     }
 
     private void Kill()

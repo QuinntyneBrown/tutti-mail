@@ -76,7 +76,8 @@ public sealed class LocalAuthority
         var request = new CertificateRequest($"CN={computer}.local", key, HashAlgorithmName.SHA256);
         var names = new SubjectAlternativeNameBuilder();
         names.AddDnsName(computer + ".local");
-        names.AddDnsName(computer);
+        // The bare name only where the authority may vouch for it: the computer may have been renamed since.
+        if (authority.Subject.Contains($"({computer})", StringComparison.OrdinalIgnoreCase)) names.AddDnsName(computer);
         names.AddDnsName("localhost");
         names.AddIpAddress(IPAddress.Loopback);
         names.AddIpAddress(IPAddress.IPv6Loopback);

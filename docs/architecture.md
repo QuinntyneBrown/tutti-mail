@@ -1,6 +1,7 @@
 # Architecture
 
-See the [brief](brief.md), [requirements](requirements.md) and [API contract](api/openapi.yaml).
+See the [brief](brief.md), [requirements](requirements.md), [API contract](api/openapi.yaml) and
+[operations](operations.md).
 
 ## Components
 
@@ -39,7 +40,13 @@ maintenance of a library before adding it.
 
 ## Data
 
-The data folder holds `mail.db`, `messages/`, `attachments/`, and `certs/`.
+The data folder holds `mail.db`, `messages/`, `attachments/`, and `certs/` (the authority and server keys as
+PKCS #12 files). Only the account that runs the server, and on Windows also administrators, can read it.
+
+A stored message never carries `Bcc`: who was copied blindly is a database row, added back only to the
+sender's copy. A message's date is the time the server accepted it, not what a client claims. Parts of a
+delivered message are read from the stored `.eml`; only unsent uploads are separate files. HTML that is too
+large or too deeply nested to clean safely is shown as its text.
 
 | Table | Main columns |
 | --- | --- |
@@ -71,7 +78,8 @@ work the same way for every source.
   `/api/v1/events` (server-sent events), `/mcp` (streamable HTTP), everything else is the web app.
 - **SMTP 587:** STARTTLS required, then `AUTH PLAIN` or `AUTH LOGIN` with the account address and an app
   token that has `mail.send`. `SmtpClient` needs `AUTH LOGIN`. Account passwords are not accepted here.
-- **SMTP 25:** off by default.
+- **SMTP 25:** off by default. Turned on, it needs no sign-in, takes mail for local recipients only, and
+  refuses a sender address that is an account here (that account signs in on 587).
 - **Name:** `<computer>.local` is answered by the operating system's own mDNS.
 
 ## Authentication

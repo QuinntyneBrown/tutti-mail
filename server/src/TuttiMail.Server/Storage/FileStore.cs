@@ -27,6 +27,15 @@ public static partial class FileStore
         FlushFolder(Path.GetDirectoryName(path)!);
     }
 
+    /// <summary>
+    /// For a file whose record is gone already. One that is being read stays for now; housekeeping removes it.
+    /// </summary>
+    public static void TryDelete(string path)
+    {
+        try { File.Delete(path); }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
+    }
+
     public static FileStreamOptions PrivateFile(FileMode mode)
     {
         var options = new FileStreamOptions { Mode = mode, Access = FileAccess.Write, Share = FileShare.None };

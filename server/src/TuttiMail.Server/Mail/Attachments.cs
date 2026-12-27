@@ -65,6 +65,6 @@ public sealed class Attachments(Database db, TimeProvider time, ServerOptions op
             sql.Execute("DELETE FROM attachments WHERE id = @0", id);
             return file;
         });
-        File.Delete(Path.Combine(Folder, file));
+        FileStore.TryDelete(Path.Combine(Folder, file));
     }
 }

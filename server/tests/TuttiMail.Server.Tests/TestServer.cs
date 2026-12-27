@@ -80,13 +80,14 @@ public sealed class TestServer : IAsyncDisposable
         BaseAddress = new($"https://localhost:{new Uri(App.Urls.Single()).Port}");
     }
 
-    public async Task RestartAsync()
+    public async Task RestartAsync(params string[] settings)
     {
+        _settings.AddRange(settings);
         await App.DisposeAsync();
         await StartAppAsync();
     }
 
-    public X509Certificate2 Authority() => X509Certificate2.CreateFromPem(File.ReadAllText(Path.Combine(Data, "certs", "ca.crt")));
+    public X509Certificate2 Authority(string? data = null) => X509Certificate2.CreateFromPem(File.ReadAllText(Path.Combine(data ?? Data, "certs", "ca.crt")));
 
     /// <summary>Certificate checks stay on (TM-054): the server must present a chain from its own authority.</summary>
     public static bool Trusts(X509Certificate2 authority, X509Certificate2? certificate, System.Net.Security.SslPolicyErrors errors)
@@ -99,9 +100,12 @@ public sealed class TestServer : IAsyncDisposable
         return chain.Build(certificate);
     }
 
-    public HttpClient Client()
+    public HttpClient Client() => ClientFor(Data);
+
+    /// <summary>For a server started on another data folder.</summary>
+    public HttpClient ClientFor(string data)
     {
-        var authority = Authority();
+        var authority = Authority(data);
         var handler = new HttpClientHandler
         {
             CookieContainer = new CookieContainer(),
