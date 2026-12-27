@@ -40,7 +40,7 @@ for (const colorScheme of ['light', 'dark'] as const)
 
       const anonymous = await browser.newContext({ ignoreHTTPSErrors: true, colorScheme, viewport: { width, height: 780 }, baseURL: test.info().project.use.baseURL });
       const door = await anonymous.newPage();
-      await door.goto('/');
+      await door.goto('/signin');
       await expect(door.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
       await check(door, 'sign in');
       await anonymous.close();

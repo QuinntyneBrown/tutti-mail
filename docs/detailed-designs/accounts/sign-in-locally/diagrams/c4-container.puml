@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title Local session storage
+Person(owner, "Owner")
+System_Boundary(mail, "Tutti Mail") {
+  Container(web, "Web app", "Angular", "Keeps the CSRF token in memory")
+  Container(api, "Mail server", "ASP.NET Core", "Checks the connection and issues the session cookie")
+  ContainerDb(db, "Mail database", "SQLite", "Stores the session hash and audit history")
+}
+Rel(owner, web, "Opens mail")
+Rel(web, api, "Requests a session", "HTTPS")
+Rel(api, db, "Reads the owner and saves sessions", "SQL")
+@enduml

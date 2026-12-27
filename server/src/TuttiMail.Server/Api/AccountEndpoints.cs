@@ -14,19 +14,26 @@ public sealed record NewToken(string? Name, string[]? Scopes);
 
 public static class AccountEndpoints
 {
+    private const string SignedOut = "tmail_signed_out";
+
     public static void MapAccounts(this IEndpointRouteBuilder app)
     {
         var api = app.MapGroup("/api/v1");
 
-        api.MapGet("/setup", (HttpContext context, AccountStore accounts, LocalAuthority authority, ServerOptions options, ListeningPorts ports) => new
+        api.MapGet("/setup", (HttpContext context, AccountStore accounts, LocalAuthority authority, ServerOptions options, ListeningPorts ports) =>
         {
-            initialized = accounts.Initialised,
-            canSetUp = !accounts.Initialised && PrivateNetwork.IsLoopback(context.RemoteAddress()),
-            domain = accounts.Domain ?? "home.arpa",
-            computerName = options.ComputerName,
-            url = $"https://{options.ComputerName}.local:{ports.Https}",
-            smtpPort = ports.Smtp,
-            certificateSha256 = authority.AuthoritySha256,
+            var initialized = accounts.Initialised;
+            return new
+            {
+                initialized,
+                canSetUp = !initialized && PrivateNetwork.IsLoopback(context.RemoteAddress()),
+                canSignInLocally = initialized && CanSignInLocally(context, options),
+                domain = accounts.Domain ?? "home.arpa",
+                computerName = options.ComputerName,
+                url = $"https://{options.ComputerName}.local:{ports.Https}",
+                smtpPort = ports.Smtp,
+                certificateSha256 = authority.AuthoritySha256,
+            };
         }).Allow(Access.Public);
 
         api.MapGet("/setup/ca.crt", (LocalAuthority authority) =>
@@ -67,6 +74,18 @@ public static class AccountEndpoints
             return SignedIn(context, accounts, found.Value.Account);
         }).Allow(Access.Public);
 
+        api.MapPost("/session/local", (HttpContext context, AccountStore accounts, ServerOptions options, RateLimiter limiter) =>
+        {
+            // UseCallers checks that the Origin matches. Here it must also be present exactly once.
+            if (!CanSignInLocally(context, options) || context.Request.Headers.Origin.Count != 1)
+                throw ApiException.Forbidden("Local sign-in is unavailable.");
+            var remote = context.RemoteAddress();
+            if (limiter.Blocked(remote) is { } wait) throw ApiException.Blocked(wait);
+            var owner = accounts.EnabledOwner() ?? throw ApiException.Forbidden("Local sign-in is unavailable.");
+            accounts.Audit("signin", owner.Address, remote, "local");
+            return SignedIn(context, accounts, owner);
+        }).Allow(Access.Public);
+
         api.MapGet("/session", (Caller caller) => new
         {
             account = caller.Account,
@@ -79,6 +98,7 @@ public static class AccountEndpoints
             accounts.EndSession(caller.Id, caller.Identity.SessionId!);
             accounts.Audit("signout", caller.Account.Address, context.RemoteAddress());
             context.Response.Cookies.Delete(Authentication.Cookie, CookieOptions(null));
+            context.Response.Cookies.Append(SignedOut, "1", CookieOptions(null));
             return Results.NoContent();
         }).Allow(Access.Session);
 
@@ -156,6 +176,14 @@ public static class AccountEndpoints
             return Results.NoContent();
         }).Allow(Access.Session);
     }
+
+    // TM-016. A stale or revoked session also requires a password, even for a local browser.
+    private static bool CanSignInLocally(HttpContext context, ServerOptions options) =>
+        options.LocalAutoSignIn && PrivateNetwork.IsLoopback(context.RemoteAddress())
+        && PrivateNetwork.IsLoopbackHost(context.Request.Host.Host)
+        && !context.Request.Headers.ContainsKey("Authorization")
+        && !context.Request.Cookies.ContainsKey(Authentication.Cookie)
+        && !context.Request.Cookies.ContainsKey(SignedOut);
 
     private static object SignedIn(HttpContext context, AccountStore accounts, Account account)
     {

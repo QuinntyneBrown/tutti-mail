@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Component>
+title Eligibility and session creation
+Container(web, "Web app", "Angular")
+Container_Boundary(server, "Mail server") {
+  Component(auth, "Authentication", "Middleware", "Checks the request origin")
+  Component(api, "AccountEndpoints", "ASP.NET Core", "Checks local eligibility and sets the cookie")
+  Component(net, "PrivateNetwork", "C#", "Recognises loopback")
+  Component(store, "AccountStore", "C#", "Finds the owner, records sign-in and creates a session")
+}
+Rel(web, auth, "Requests local sign-in", "HTTPS")
+Rel(auth, api, "Passes request")
+Rel(api, net, "Checks peer and host")
+Rel(api, store, "Starts owner session")
+@enduml

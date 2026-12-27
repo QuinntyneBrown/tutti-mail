@@ -79,7 +79,12 @@ test('the owner sets up the server and a second person gets an account', async (
   await dialog.getByRole('button', { name: 'Add person' }).click();
   await expect(ownerPage.getByText(robin.address).first()).toBeVisible();
 
+  // TM-016, L2-071. A fresh browser here starts as the owner. Sign out to switch accounts.
   await robinPage.goto('/');
+  await expect(new MailPage(robinPage).title()).toHaveText('Inbox');
+  await robinPage.getByRole('button', { name: /^Account/ }).click();
+  await robinPage.getByRole('menuitem', { name: 'Sign out' }).click();
+  await expect(new MailPage(robinPage).title()).toHaveText('Welcome back');
   await robinPage.getByLabel('Address').fill(robin.address);
   await robinPage.getByLabel('Password', { exact: true }).fill(robin.password);
   await robinPage.getByRole('button', { name: 'Sign in' }).click();

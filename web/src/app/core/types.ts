@@ -33,6 +33,7 @@ export interface Session {
 export interface SetupStatus {
   initialized: boolean;
   canSetUp: boolean;
+  canSignInLocally?: boolean;
   domain: string;
   computerName: string;
   url?: string;

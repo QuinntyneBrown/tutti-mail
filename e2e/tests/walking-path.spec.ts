@@ -1,4 +1,5 @@
 // The walking path, on an empty server: set up, sign in, read, reply, compose, send, undo, search.
+// Traces to L2-071 (TM-016) for local startup and account switching.
 import { MailPage } from '../pages/mail.page';
 import { expect, test } from '../support/guard';
 import { Client, member, newPassword, rememberOwner, signedIn, type Person } from '../support/mail';
@@ -31,10 +32,43 @@ test('the first run creates the owner and opens an empty inbox', async ({ page }
   await expect(page.getByRole('heading', { name: 'No mail yet' })).toBeVisible();
 });
 
-// TM-012
+// TM-016, TM-012
+test('a fresh local browser opens the owner inbox without showing the password form', async ({ page }) => {
+  const mail = new MailPage(page);
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.querySelector('input[type="password"]')) document.documentElement.dataset['askedForPassword'] = 'yes';
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/');
+  await expect(mail.title()).toHaveText('Inbox');
+  await expect(page.locator('html')).not.toHaveAttribute('data-asked-for-password', 'yes');
+  const current = async () => (await page.request.get('/api/v1/session')).json();
+  const session = await current();
+  expect(session.account.address).toBe(owner.address);
+  await page.reload();
+  await expect(mail.title()).toHaveText('Inbox');
+  expect((await current()).csrfToken).toBe(session.csrfToken);
+
+  await page.getByRole('button', { name: /^Account/ }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await expect(mail.title()).toHaveText('Welcome back');
+  await page.goto('/');
+  await expect(mail.title()).toHaveText('Welcome back');
+});
+
+// TM-016, TM-042
+test('a fresh local browser keeps a bookmarked mail view on a phone-sized screen', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/sent');
+  await expect(new MailPage(page).title()).toHaveText('Sent');
+  await expect(page).toHaveURL(/\/sent$/);
+});
+
+// TM-012, TM-016
 test('a person signs in, and a wrong password says nothing about the address', async ({ page }) => {
   const mail = new MailPage(page);
-  await page.goto('/');
+  await page.goto('/signin');
   await expect(mail.title()).toHaveText('Welcome back');
 
   await page.getByLabel('Address').fill(owner.address);

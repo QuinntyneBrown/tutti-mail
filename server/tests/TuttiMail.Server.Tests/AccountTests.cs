@@ -143,6 +143,9 @@ public sealed class AccountTests
         var blocked = await client.PostAsJsonAsync("/api/v1/session", new { address = "quinntyne@home.arpa", password = Secrets.Password });
         Assert.Equal("too_many_attempts", (await blocked.ReadAsync(HttpStatusCode.TooManyRequests)).Str("code"));
         Assert.True(blocked.Headers.RetryAfter?.Delta > TimeSpan.Zero);
+        // TM-016, L2-071. Local sign-in respects the same block.
+        client.DefaultRequestHeaders.Add("Origin", server.BaseAddress.GetLeftPart(UriPartial.Authority));
+        await (await client.PostAsync("/api/v1/session/local", null)).ReadAsync(HttpStatusCode.TooManyRequests);
         server.Time.Offset = TimeSpan.FromSeconds(61);
         await client.PostJsonAsync("/api/v1/session", new { address = "quinntyne@home.arpa", password = Secrets.Password });
     }

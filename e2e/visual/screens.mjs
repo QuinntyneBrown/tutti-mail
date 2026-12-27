@@ -167,7 +167,7 @@ await shoot('setup-done', 'setup:done', null, async (page) => {
   await page.getByRole('heading', { name: 'Your mail server is ready' }).waitFor();
 });
 await shoot('signin', 'signin', null, async (page) => {
-  await page.goto('/');
+  await page.goto('/signin');
   await page.getByLabel('Address').fill(me);
   await page.getByLabel('Password', { exact: true }).fill('example-password');
 });
@@ -176,7 +176,7 @@ for (const [state, status] of [['error', 401], ['limited', 429]])
     await page.route('**/api/v1/session', (route) =>
       route.request().method() === 'POST' ? route.fulfill({ status, json: { status, code: 'x', title: 'x' } }) : route.fallback(),
     );
-    await page.goto('/');
+    await page.goto('/signin');
     await page.getByLabel('Address').fill(me);
     await page.getByLabel('Password', { exact: true }).fill('example-password');
     await page.getByRole('button', { name: 'Sign in' }).click();

@@ -31,6 +31,8 @@ same commit as the change.
 
 - Each account has a password, hashed with Argon2id or something equally strong.
 - The first run creates the owner on the server computer itself.
+- After setup, a fresh browser on that computer opens the owner's mail automatically over loopback.
+  This trusts every local user and process. Shared computers can turn it off. Other devices sign in.
 - Apps get their own revocable tokens with scopes: `mail.read`, `mail.send`, `mail.modify`.
 - HTTPS and SMTP STARTTLS use a certificate from a local authority made at install.
 - A password is never sent in the clear. Sign-in is rate-limited.

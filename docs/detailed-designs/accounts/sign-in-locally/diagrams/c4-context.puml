@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+title Access to Tutti Mail
+Person(local, "Owner", "On the server computer")
+Person(other, "Household member", "On another device")
+System(mail, "Tutti Mail", "Private mail on the home network")
+Rel(local, mail, "Opens mail over loopback", "HTTPS")
+Rel(other, mail, "Signs in with a password", "HTTPS")
+@enduml

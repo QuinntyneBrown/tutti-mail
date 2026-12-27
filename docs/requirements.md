@@ -94,6 +94,14 @@ The [L2 requirements](specs/L2.md) link acceptance criteria to source files and 
 ### TM-015 Audit (P)
 The owner can see the latest sign-ins, failures, token and account changes, without mail content.
 
+### TM-016 Automatic local sign-in (P)
+1. After setup, a fresh browser opening the app over loopback goes straight to the owner's inbox
+   or the requested mail view. This applies to both installed and development builds by default.
+2. Setup, existing sessions and explicit sign-out take precedence. A revoked session cannot turn
+   into an owner session. The password form remains available at `/signin` when signed out.
+3. Only a same-origin request on the server computer can start this session. Other devices still
+   sign in. The server can disable automatic sign-in. See [L2-071](specs/L2.md#l2-071-local-sign-in).
+
 ## Mail
 
 ### TM-020 Local recipients only (P, T)

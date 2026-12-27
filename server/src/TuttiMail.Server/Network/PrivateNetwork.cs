@@ -24,6 +24,10 @@ public static class PrivateNetwork
     public static bool IsLoopback(IPAddress address) =>
         IPAddress.IsLoopback(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address);
 
+    public static bool IsLoopbackHost(string host) =>
+        host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+        || (IPAddress.TryParse(host.Trim('[', ']'), out var address) && IsLoopback(address));
+
     /// <summary>Against DNS rebinding: a request must name this server.</summary>
     public static bool IsOwnHost(string host, string computerName)
     {

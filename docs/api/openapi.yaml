@@ -119,8 +119,30 @@ paths:
       tags: [session]
       operationId: signOut
       security: [{ session: [] }]
+      description: Ends the session and suppresses automatic sign-in for this browser session.
       responses:
         "204": { description: Signed out. }
+  /api/v1/session/local:
+    post:
+      tags: [session]
+      operationId: signInLocally
+      security: []
+      description: |
+        Starts a session for the enabled owner after setup (TM-016). Requires local automatic
+        sign-in, a loopback connection, a loopback host or localhost and a matching HTTPS Origin.
+        Refuses Authorization, an existing session cookie (even if revoked) or a sign-out marker.
+        The caller cannot select an account.
+      parameters:
+        - in: header
+          name: Origin
+          required: true
+          schema: { type: string, format: uri }
+      responses:
+        "200":
+          description: Signed in as the owner. Sets the session cookie.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } }
+        "403": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
   /api/v1/sessions:
     get:
       tags: [session]
@@ -745,6 +767,7 @@ components:
       properties:
         initialized: { type: boolean }
         canSetUp: { type: boolean, description: Not initialized and the caller is on the server computer. }
+        canSignInLocally: { type: boolean, description: The web app can try POST /api/v1/session/local on startup. }
         domain: { type: string, examples: [home.arpa] }
         computerName: { type: string, examples: [M5] }
         url: { type: string, examples: ["https://M5.local:8443"] }

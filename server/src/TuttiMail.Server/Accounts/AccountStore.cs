@@ -84,6 +84,9 @@ public sealed partial class AccountStore(Database db, TimeProvider time, EventHu
 
     public Account Get(string id) => db.Read(sql => Find(sql, id)) ?? throw ApiException.NotFound();
 
+    public Account? EnabledOwner() => db.Read(sql =>
+        sql.First($"SELECT {Columns} FROM accounts a WHERE a.role = 'owner' AND a.disabled = 0", Map));
+
     private static Account? Find(Sql sql, string id) => sql.First($"SELECT {Columns} FROM accounts a WHERE a.id = @0", Map, id);
 
     public (Account Account, string Hash)? FindForSignIn(string address) => db.Read(sql => sql.Query(

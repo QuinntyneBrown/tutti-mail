@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Local sign-in types
+class SessionStore {
+  +start(): Promise<void>
+  -load(): Promise<void>
+  -signedIn(session: Session): void
+}
+class SetupStatus {
+  +initialized: boolean
+  +canSignInLocally: boolean
+}
+class AccountEndpoints {
+  -CanSignInLocally(context: HttpContext, options: ServerOptions): bool
+  -SignedIn(context: HttpContext, accounts: AccountStore, account: Account): object
+}
+class ServerOptions {
+  +LocalAutoSignIn: bool
+}
+class AccountStore {
+  +EnabledOwner(): Account?
+  +StartSession(account: Account, userAgent: string?): NewSession
+}
+SessionStore ..> SetupStatus : reads
+SessionStore ..> AccountEndpoints : HTTPS
+AccountEndpoints ..> ServerOptions : checks
+AccountEndpoints ..> AccountStore : uses
+@enduml

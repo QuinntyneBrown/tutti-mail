@@ -1,0 +1,58 @@
+@startuml
+title Open local mail
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor Person
+box "Frontend — Tutti Mail web app" #E0F2FE
+  participant Router
+  participant SessionStore as client
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant AccountEndpoints as api
+end box
+box "Backend — Accounts" #ECFDF3
+  participant AccountStore as store
+end box
+box "Backend — Storage" #FFF4E5
+  database SQLite
+end box
+Person -> Router : Open mail
+Router -> client : start()
+client -> api : GET /setup
+api --> client : Setup and local eligibility
+alt First run
+  client --> Router : Show setup
+else Configured
+  opt Eligible startup outside /signin
+    client -> api : POST /session/local
+    api -> api : Check peer, host, origin and credentials (L2-071)
+    alt Eligible with enabled owner
+      api -> store : Find owner, audit and start session
+      store -> SQLite : Read account and save session
+      SQLite --> store : Committed
+      store --> api : New session
+      api --> client : Session and secure cookie
+    else Refused
+      api --> client : 403
+    end
+  end
+  opt No local sign-in
+    client -> api : GET /session
+    api --> client : Current account or 401
+  end
+  client --> Router : Open mail or show sign-in
+end
+Router --> Person : Display selected view
+@enduml

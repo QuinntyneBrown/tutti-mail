@@ -94,6 +94,10 @@ work the same way for every source.
 `mail.read`: list, search, read, download, events. `mail.send`: send, upload attachments, undo, SMTP.
 `mail.modify`: labels, read state, archive, spam, bin, drafts.
 
+[Automatic local sign-in](detailed-designs/accounts/sign-in-locally/README.md) starts an ordinary
+owner session through a dedicated same-origin POST. Reading setup or checking a session creates
+no session. The other routes keep their existing authentication and scope checks.
+
 ## Tutti
 
 In Tutti, **Settings, Job access**:
@@ -111,6 +115,10 @@ In Tutti, **Settings, Job access**:
 
 **Trusted:** the server computer's administrator. Someone with that access can read all mail; mail is
 not encrypted at rest beyond what the operating system gives.
+
+With `LocalAutoSignIn` on (the default), every user and process on the server computer can also
+act as the owner. A local process can supply browser headers. Disable this setting on a shared
+computer or behind a local reverse proxy. A proxy could make a remote request appear local.
 
 | Threat | Protection |
 | --- | --- |

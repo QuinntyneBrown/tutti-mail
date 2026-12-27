@@ -15,6 +15,7 @@ public sealed class ServerOptions
     public required int Smtp25Port { get; init; }
     /// <summary>Null listens on every address; the private-network guard still applies.</summary>
     public required IPAddress? Listen { get; init; }
+    public required bool LocalAutoSignIn { get; init; }
     public required string ComputerName { get; init; }
     public required long MaxMessageBytes { get; init; }
     public required int MaxRecipients { get; init; }
@@ -26,6 +27,7 @@ public sealed class ServerOptions
         SmtpPort = configuration.GetValue("SmtpPort", DefaultSmtpPort),
         Smtp25Port = configuration.GetValue("Smtp25Port", 0),
         Listen = configuration["Listen"] is { Length: > 0 } listen ? IPAddress.Parse(listen) : null,
+        LocalAutoSignIn = configuration.GetValue("LocalAutoSignIn", true),
         ComputerName = configuration["ComputerName"] ?? Dns.GetHostName().Split('.')[0],
         MaxMessageBytes = configuration.GetValue("MaxMessageBytes", 25L * 1024 * 1024),
         MaxRecipients = configuration.GetValue("MaxRecipients", 100),

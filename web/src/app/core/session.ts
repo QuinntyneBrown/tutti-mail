@@ -38,8 +38,18 @@ export class SessionStore {
   }
 
   private async load(): Promise<void> {
-    this.setup.set(await this.api.get<SetupStatus>('/setup'));
-    if (!this.setup()!.initialized) return;
+    const setup = await this.api.get<SetupStatus>('/setup');
+    this.setup.set(setup);
+    if (!setup.initialized) return;
+    if (setup.canSignInLocally && location.pathname !== '/signin') {
+      try {
+        this.signedIn(await this.api.post<Session>('/session/local'));
+        return;
+      } catch (error) {
+        // Another tab may have signed in or out since the setup check.
+        if (!(error instanceof ApiError && (error.status === 403 || error.status === 429))) throw error;
+      }
+    }
     try {
       this.signedIn(await this.api.get<Session>('/session'));
     } catch (error) {
