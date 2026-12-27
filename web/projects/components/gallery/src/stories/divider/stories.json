@@ -1,0 +1,4 @@
+{
+  "variants": ["horizontal", "vertical", "label", "inset", "wrapping", "all"],
+  "states": ["default"]
+}

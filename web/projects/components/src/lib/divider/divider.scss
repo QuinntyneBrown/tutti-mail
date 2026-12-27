@@ -1,0 +1,39 @@
+@use '../../styles/mixins';
+
+// The stack around the guide's rule, with .separator's colour for every rule.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.divider__label {
+  overflow-wrap: anywhere;
+}
+.divider__rule {
+  margin: 0;
+  border: 0;
+  border-top: var(--line) solid var(--color-border-strong);
+}
+
+// .separator: as wide as its line, between items in a row.
+:host(.divider--vertical) {
+  display: inline-block;
+  flex: none;
+  height: var(--space-6);
+  vertical-align: middle;
+}
+:host(.divider--vertical) .divider__rule {
+  height: 100%;
+  border-top: 0;
+  border-left: var(--line) solid var(--color-border-strong);
+}
+
+// The message body's indent, which phones drop.
+:host(.divider--inset:not(.divider--vertical)) {
+  padding-inline-start: var(--space-12);
+
+  @include mixins.phone {
+    padding-inline-start: 0;
+  }
+}

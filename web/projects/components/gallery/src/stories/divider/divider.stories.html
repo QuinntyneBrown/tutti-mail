@@ -1,0 +1,20 @@
+<div class="column">
+  @if (shows('horizontal')) {
+    <tm-divider />
+  }
+  @if (shows('vertical')) {
+    <div class="row">Inbox <tm-divider variant="vertical" /> Archive</div>
+  }
+  @if (shows('label')) {
+    <tm-divider variant="label">Earlier</tm-divider>
+  }
+  @if (shows('inset')) {
+    <tm-divider variant="label" inset>Earlier</tm-divider>
+  }
+  @if (story() === 'wrapping') {
+    <tm-divider variant="label" inset>
+      Earlier messages from quinntyne@home.arpa about connecting another computer on the home network
+    </tm-divider>
+    <tm-divider variant="label">quinntyne.and.a.very.long.unbroken.address.for.another.computer@home.arpa</tm-divider>
+  }
+</div>

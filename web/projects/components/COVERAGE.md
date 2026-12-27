@@ -76,7 +76,7 @@ reached by hovering or tabbing.
 | drawer | Left, Right, Bottom | open, busy | Move focus inside on open. Tab stays within the panel. Escape returns to Menu. | – | – | open |
 | popover | Title, Actions, Form | open | Enter opens. Escape dismisses and returns to the anchor. | – | – | open |
 | tooltip | Text, Shortcut | visible | Focus reveals the hint. Escape dismisses it without leaving the control. | – | – | open |
-| divider | Horizontal, Vertical, Label | – | A separator stays outside the tab sequence. | – | – | open |
+| divider | Horizontal, Vertical, Label | – | A separator stays outside the tab sequence. | `src/lib/divider/divider.spec.ts` (5) | [stories](gallery/src/stories/divider/divider.stories.html) | done |
 | container | Container, Grid, Stack, Cluster | – | Preserve DOM order through every grid change. | – | – | open |
 | table | Default, Dense, Sortable, Selectable, Actions, Sticky, Expandable, Responsive | loading, empty, error, selected | Tab reaches sort and row controls. Arrows scroll the labelled region. | – | – | open |
 | list | Simple, Two lines, Avatar, Interactive, Dividers | selected | Tab visits actions. J and K move through messages when shortcuts are enabled. | – | – | open |
@@ -141,3 +141,7 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
    to keep focus stable. Reading: `aria-disabled` and `aria-busy`, with clicks and submits blocked.
 6. **A disabled link looks the same as a working one** in the guide, which leaves no visible sign that it does
    nothing. Reading: dimmed like other disabled controls, with the default cursor (grey in forced colours).
+7. **The guide's horizontal and label rules cannot be seen.** `components.css` has no `hr` rule, so the
+   browser's automatic margins shrink the line to a 2 px dot inside the specimen's flex column, against the
+   guide's "Keep the rule visible". Reading: a full-width 1 px line in `--color-border-strong`, the colour
+   `.separator` uses for the vertical one.
