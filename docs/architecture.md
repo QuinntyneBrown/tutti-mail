@@ -1,7 +1,7 @@
 # Architecture
 
-See the [brief](brief.md), [requirements](requirements.md), [API contract](api/openapi.yaml) and
-[operations](operations.md).
+See the [brief](brief.md), [requirements](requirements.md), [API contract](api/openapi.yaml),
+[operations](operations.md) and [mail for Tutti](tutti.md).
 
 ## Components
 
@@ -30,7 +30,9 @@ See the [brief](brief.md), [requirements](requirements.md), [API contract](api/o
 | `docs/` | These documents, the design and the mocks |
 
 The MCP tools call the public API with the caller's token, also when hosted in the server, so that there
-is one place where scopes are enforced.
+is one place where scopes are enforced. `/mcp` takes only an app token, never a browser session, and keeps
+no MCP session. `tutti-mail mcp` signs in as it starts, so that Tutti's **Test connection** shows a wrong
+token.
 
 ## Libraries
 

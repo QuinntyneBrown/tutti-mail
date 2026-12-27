@@ -91,6 +91,11 @@ public sealed class CommandTests
         Assert.Equal(0, found.Exit);
         Assert.Equal("Deploy done again", Json(found.Output).Items("messages").Single().Str("subject"));
 
+        // Words in a subject are not search operators: only the inbox is watched.
+        await Mailroom.Send(mail.Room.Owner, Mailroom.Bot, "Log in: failed");
+        await Mailroom.Act(mail.Room.Member, "archive", (await Mailroom.List(mail.Room.Member, "subject:failed"))[0].Str("id"));
+        Assert.Equal(3, (await mail.RunAsync(token, null, "wait-for", "--subject", "Log in: failed", "--include-unread", "--timeout", "2")).Exit);
+
         var existing = await mail.RunAsync(token, null, "wait-for", "--subject", "deploy", "--include-unread", "--timeout", "5");
         Assert.Equal(0, existing.Exit);
     }

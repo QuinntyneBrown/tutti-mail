@@ -37,7 +37,12 @@ public static class McpEndpoint
             });
     }
 
-    public static void MapMailMcp(this IEndpointRouteBuilder app) => app.MapMcp("/mcp").Allow(Access.Anyone);
+    public static void MapMailMcp(this IEndpointRouteBuilder app)
+    {
+        app.MapMcp("/mcp").Allow(Access.Anyone);
+        // Stateless, so there is no stream to listen on. Without this the web app's page would answer.
+        app.MapGet("/mcp", () => Results.StatusCode(StatusCodes.Status405MethodNotAllowed)).Allow(Access.Anyone);
+    }
 
     /// <summary>A connection to this server itself, with certificate checks on.</summary>
     internal sealed class OwnConnection : IDisposable

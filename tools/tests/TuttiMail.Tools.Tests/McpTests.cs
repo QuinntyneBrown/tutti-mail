@@ -123,6 +123,14 @@ public sealed class McpTests
             if (authorization is not null) request.Headers.Authorization = AuthenticationHeaderValue.Parse(authorization);
             Assert.Equal(HttpStatusCode.Unauthorized, (await http.SendAsync(request)).StatusCode);
         }
+        // Not the web app, and no stream to listen on: the protocol's answer for that is 405.
+        var token = await mail.TokenAsync();
+        using var get = new HttpRequestMessage(HttpMethod.Get, mail.Url + "/mcp") { Headers = { Authorization = new("Bearer", token) } };
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, (await http.SendAsync(get)).StatusCode);
+        // A page from another origin is refused, even with a token.
+        using var foreign = new HttpRequestMessage(HttpMethod.Post, mail.Url + "/mcp") { Content = Json("""{"jsonrpc":"2.0","id":1,"method":"tools/list"}"""), Headers = { Authorization = new("Bearer", token) } };
+        foreign.Headers.Add("Origin", "https://elsewhere.example");
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.SendAsync(foreign)).StatusCode);
         // A web page that is signed in cannot use it: only a token counts, and no other origin.
         var page = await mail.Room.Member.PostAsync("/mcp", Json("""{"jsonrpc":"2.0","id":1,"method":"tools/list"}"""));
         Assert.Equal(HttpStatusCode.Unauthorized, page.StatusCode);

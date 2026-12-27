@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using TuttiMail.Client;
 using TuttiMail.Mcp;
 
@@ -84,8 +85,8 @@ internal static class Commands
         if (options.Flag("include-unread")) terms.Add("is:unread");
         var query = string.Join(' ', terms);
         var url = $"/api/v1/messages?limit=200&q={Uri.EscapeDataString(query)}";
-        // A query that names a folder is searched there; otherwise the inbox.
-        if (!query.Contains("in:", StringComparison.OrdinalIgnoreCase) && !query.Contains("label:", StringComparison.OrdinalIgnoreCase)) url += "&label=inbox";
+        // A search that names a folder or label is looked for there; otherwise the inbox. Words in --subject don't count.
+        if (!Regex.IsMatch(string.Join(' ', options.Words), @"(^|\s)(in|label):", RegexOptions.IgnoreCase)) url += "&label=inbox";
 
         var clock = Stopwatch.StartNew();
         using var api = MailApi.FromEnvironment();

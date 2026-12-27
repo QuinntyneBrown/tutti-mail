@@ -82,3 +82,13 @@ test('requirement numbers are unique', () => {
   const numbers = readFileSync(path.join(root, 'docs/requirements.md'), 'utf8').match(/^### TM-\d+/gm);
   assert.equal(new Set(numbers).size, numbers.length);
 });
+
+test('example workflows are Tutti workflow files that ask for the mail tools', () => {
+  const examples = text.filter(([file]) => file.startsWith('examples/') && file.endsWith('.workflow.json'));
+  assert.ok(examples.length > 0);
+  for (const [file, content] of examples) {
+    const { format, version, definition } = JSON.parse(content);
+    assert.deepEqual([format, version], ['tutti.workflow', 1], file);
+    assert.ok(definition.cards.every((card) => card.access.toolServers.length > 0), file);
+  }
+});
