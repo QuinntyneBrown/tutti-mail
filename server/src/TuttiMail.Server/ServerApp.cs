@@ -48,6 +48,14 @@ public static class ServerApp
         builder.Services.AddSingleton<LocalAuthority>();
         builder.Services.AddSingleton<AccountStore>();
         builder.Services.AddSingleton<RateLimiter>();
+        builder.Services.AddSingleton<Attachments>();
+        builder.Services.AddSingleton<Outbox>();
+        builder.Services.AddSingleton<Mailbox>();
+        builder.Services.AddSingleton<Sending>();
+        builder.Services.AddSingleton<Housekeeping>();
+        // Housekeeping first: it prepares the folders before anything is delivered.
+        builder.Services.AddHostedService(services => services.GetRequiredService<Housekeeping>());
+        builder.Services.AddHostedService<DeliveryWorker>();
         replace?.Invoke(builder.Services);
 
         // Unknown fields in a request are refused; see the API contract.
@@ -116,6 +124,8 @@ public static class ServerApp
 
         app.MapGet("/api/v1/health", () => new { status = "ok", version = Version }).Allow(Access.Public);
         app.MapAccounts();
+        app.MapMail();
+        app.MapEvents();
         app.Map("/api/{**path}", IResult () => throw new ApiException(404, "not_found", "There is no such route.")).Allow(Access.Public);
         app.MapFallbackToFile("index.html");
 
