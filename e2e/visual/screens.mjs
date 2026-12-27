@@ -33,6 +33,8 @@ const server = spawn(
   ['server/src/TuttiMail.Server/bin/Release/net10.0/TuttiMail.Server.dll', '--Listen=127.0.0.1', `--Port=${port}`, `--SmtpPort=${smtpPort}`, `--Data=${data}`, '--ComputerName=M5', '--webroot=web/dist/browser'],
   { cwd: root, stdio: 'ignore' },
 );
+// A run that fails part way still stops its server.
+process.on('exit', () => server.kill());
 const browser = await chromium.launch({ args: ['--ignore-certificate-errors'] });
 const done = async (code) => {
   await browser.close();
