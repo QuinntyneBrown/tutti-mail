@@ -5,6 +5,9 @@ using static TuttiMail.Server.Tests.Mailroom;
 
 namespace TuttiMail.Server.Tests;
 
+/// <summary>Timing is measured with no other test running beside it.</summary>
+[CollectionDefinition(nameof(PerformanceTests), DisableParallelization = true)]
+[Collection(nameof(PerformanceTests))]
 public sealed class PerformanceTests
 {
     [Fact] // TM-029 AC4, TM-046

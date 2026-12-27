@@ -78,7 +78,7 @@ CREATE TABLE submissions (
     id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts ON DELETE CASCADE,
     state TEXT NOT NULL, send_after INTEGER NOT NULL, created INTEGER NOT NULL, file TEXT NOT NULL,
     envelope TEXT NOT NULL, content TEXT, draft_id TEXT, app_name TEXT, entry_id TEXT, error TEXT,
-    idempotency_key TEXT);
+    idempotency_key TEXT, sender_copy INTEGER NOT NULL DEFAULT 1);
 CREATE INDEX submissions_pending ON submissions (state, send_after);
 CREATE UNIQUE INDEX submissions_key ON submissions (account_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
 

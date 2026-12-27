@@ -56,6 +56,7 @@ public static class ServerApp
         // Housekeeping first: it prepares the folders before anything is delivered.
         builder.Services.AddHostedService(services => services.GetRequiredService<Housekeeping>());
         builder.Services.AddHostedService<DeliveryWorker>();
+        builder.Services.AddHostedService<Smtp.SmtpService>();
         replace?.Invoke(builder.Services);
 
         // Unknown fields in a request are refused; see the API contract.

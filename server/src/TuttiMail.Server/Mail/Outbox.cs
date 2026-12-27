@@ -9,7 +9,8 @@ namespace TuttiMail.Server.Mail;
 /// <summary>A message ready to be accepted. The MIME carries no Bcc; the envelope does.</summary>
 public sealed record Outgoing(
     Account Sender, MimeMessage Mime, List<Recipient> Recipients, DateTimeOffset SendAfter, string? AppName,
-    string? ContentJson = null, string? DraftId = null, int? DraftRevision = null, string? IdempotencyKey = null);
+    string? ContentJson = null, string? DraftId = null, int? DraftRevision = null, string? IdempotencyKey = null,
+    bool SenderKeepsCopy = true);
 
 /// <summary>
 /// All sending goes through here (TM-005). The message is written to disk and then recorded before anyone
@@ -49,10 +50,10 @@ public sealed class Outbox(Database db, TimeProvider time, EventHub events, Serv
                         draft, outgoing.Sender.Id, outgoing.DraftRevision, id) == 0)
                     throw ApiException.Conflict("The draft was changed or sent elsewhere. Load it again.");
                 sql.Execute(
-                    "INSERT INTO submissions (id, account_id, state, send_after, created, file, envelope, content, draft_id, app_name, idempotency_key) " +
-                    "VALUES (@0, @1, 'pending', @2, @3, @4, @5, @6, @7, @8, @9)",
+                    "INSERT INTO submissions (id, account_id, state, send_after, created, file, envelope, content, draft_id, app_name, idempotency_key, sender_copy) " +
+                    "VALUES (@0, @1, 'pending', @2, @3, @4, @5, @6, @7, @8, @9, @10)",
                     id, outgoing.Sender.Id, outgoing.SendAfter.Millis(), now.Millis(), file, JsonSerializer.Serialize(outgoing.Recipients),
-                    outgoing.ContentJson, outgoing.DraftId, outgoing.AppName, outgoing.IdempotencyKey);
+                    outgoing.ContentJson, outgoing.DraftId, outgoing.AppName, outgoing.IdempotencyKey, outgoing.SenderKeepsCopy);
                 events.Add(sql, outgoing.Sender.Id, "submission.updated", new { SubmissionId = id });
                 if (outgoing.DraftId is not null) events.Add(sql, outgoing.Sender.Id, "drafts.changed", new { outgoing.DraftId });
                 return null;
@@ -136,14 +137,14 @@ public sealed class Outbox(Database db, TimeProvider time, EventHub events, Serv
         }
     }
 
-    private sealed record Pending(string AccountId, string File, List<Recipient> Recipients, string? DraftId, string? AppName, string? Content);
+    private sealed record Pending(string AccountId, string File, List<Recipient> Recipients, string? DraftId, string? AppName, string? Content, bool SenderKeepsCopy);
 
     private void Deliver(string id)
     {
         var pending = db.Read(sql => sql.Query(
-            "SELECT account_id, file, envelope, draft_id, app_name, content FROM submissions WHERE id = @0 AND state = 'pending'",
+            "SELECT account_id, file, envelope, draft_id, app_name, content, sender_copy FROM submissions WHERE id = @0 AND state = 'pending'",
             reader => new Pending(reader.GetString(0), reader.GetString(1), JsonSerializer.Deserialize<List<Recipient>>(reader.GetString(2))!,
-                reader.Text(3), reader.Text(4), reader.Text(5)), id)).SingleOrDefault();
+                reader.Text(3), reader.Text(4), reader.Text(5), reader.GetInt64(6) != 0), id)).SingleOrDefault();
         if (pending is null) return;
 
         // Read the MIME outside the write lock.
@@ -187,9 +188,9 @@ public sealed class Outbox(Database db, TimeProvider time, EventHub events, Serv
             string? Account(string address) => sql.Scalar<string>("SELECT id FROM accounts WHERE address = @0", address);
             var received = pending.Recipients.Select(r => Account(r.Address)).OfType<string>().ToHashSet();
             string? senderEntry = null;
-            foreach (var account in received.Append(pending.AccountId).Distinct())
+            foreach (var account in pending.SenderKeepsCopy ? received.Append(pending.AccountId).Distinct() : received)
             {
-                var sender = account == pending.AccountId;
+                var sender = pending.SenderKeepsCopy && account == pending.AccountId;
                 var recipient = received.Contains(account);
                 var entry = Ids.New();
                 if (sender) senderEntry = entry;
