@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Read a conversation safely
+
+Container_Boundary(client, "Web app") {
+  Component(f, "MessageView", "Angular", "Shows headers and isolated body")
+  Component(g, "Threads", "Angular", "Loads account conversations")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "MailEndpoints", "C#", "Routes thread and frame reads")
+  Component(b, "Mailbox", "C#", "Checks ownership and builds views")
+  Component(c, "HtmlCleaner", "C#", "Filters markup and links")
+}
+ContainerDb(s, "entries", "SQLite", "Account and conversation IDs")
+ContainerDb(t, "messages", "Disk", "Original message data")
+Rel(g, a, "Requests conversation")
+Rel(f, a, "Requests frame")
+Rel(a, b, "Gets thread or frame")
+Rel(b, s, "Selects account copy")
+Rel(b, t, "Loads original")
+Rel(b, c, "Cleans sender HTML")
+@enduml

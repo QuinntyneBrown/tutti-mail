@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Reply or forward a message
+
+Container_Boundary(client, "Web app") {
+  Component(f, "MessageView", "Angular", "Selects the original")
+  Component(g, "Compose", "Angular", "Prepares recipients and copies")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "MailEndpoints", "C#", "Maps draft and direct sends")
+  Component(b, "Sending", "C#", "Builds reply references")
+}
+ContainerDb(s, "entries", "SQLite and files", "Checks account ownership")
+ContainerDb(t, "Message files", "Disk", "Original MIME parts")
+Rel(f, g, "Starts reply or forward")
+Rel(g, a, "Submits draft")
+Rel(a, b, "Resolves original")
+Rel(b, s, "Looks up entry")
+Rel(b, t, "Reads headers")
+@enduml

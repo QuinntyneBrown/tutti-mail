@@ -1,0 +1,56 @@
+@startuml
+title UML sequence behaviour — Render formatted mail
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mailbox reader" as p
+box "Frontend — Web app" #E0F2FE
+  participant "MessageView" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Mailbox" as b
+  participant "HtmlCleaner" as c
+end box
+box "Backend — Mail storage" #FFF4E5
+  database "entries" as s
+  database "messages" as t
+end box
+
+p -> f : Expand formatted body
+f -> a : Request frame
+a -> b : Frame for account and theme
+b -> s : Check ownership
+s --> b : Message reference
+b -> t : Load message
+t --> b : Content and inline parts
+b -> c : Clean HTML [L2-041]
+alt Parser limit exceeded
+c --> b : No safe HTML
+b -> b : Escape plain text
+else Within limits
+c -> c : Remove active content and unsafe targets
+c -> c : Resolve permitted embedded images
+c --> b : Filtered body and block flag
+end
+b --> a : Frame document
+a --> f : Restrictive content policy
+f -> f : Apply sandbox and no referrer
+f --> p : Display body and block notice when applicable
+@enduml

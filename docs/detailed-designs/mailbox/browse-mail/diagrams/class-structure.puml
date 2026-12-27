@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Browse a mailbox
+
+class "MessageList" as type_List {
+  +scrolled(): void
+  +refresh(): void
+  +toTop(): void
+}
+
+class "MailStore" as type_Mail {
+  +rows: WritableSignal<Row[]>
+  +open(view: View): Promise<void>
+  +loadMore(): Promise<void>
+  +refresh(changed: ReadonlySet<string>): Promise<void>
+}
+
+class "MailEndpoints" as type_MailApiRoutes {
+  +{static} MapMail(app: IEndpointRouteBuilder): void
+}
+
+class "Mailbox" as type_Browse {
+  +Messages(account: Account, query: string?, label: string?, cursor: string?, limit: int): Page<MessageSummary>
+  +Conversations(account: Account, query: string?, label: string?, cursor: string?, limit: int): Page<ConversationSummary>
+}
+
+class "Filter" as type_Filter {
+  +{static} For(accountId: string, query: string?, label: string?, zone: TimeZoneInfo): Filter
+  +Where: string
+  +IncludesHidden: bool
+  +Values: List<object?>
+}
+
+class "Page<T>" as type_Page {
+  +Items: List<T>
+  +NextCursor: string?
+  +Total: int
+}
+
+type_List --> type_Mail : observes
+type_MailApiRoutes ..> type_Browse : requests rows
+type_Browse ..> type_Filter : builds predicate
+type_Browse ..> type_Page : returns
+@enduml

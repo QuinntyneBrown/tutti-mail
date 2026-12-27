@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Insert an inline picture
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mail user" as p
+box "Frontend — Web app" #E0F2FE
+  participant "Composer" as f
+  participant "Compose" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Attachments" as b
+  participant "Mime" as c
+end box
+box "Backend — Mail storage" #FFF4E5
+  database "mail.db" as s
+  database "File store" as t
+end box
+
+p -> f : Paste a picture
+f -> g : Add inline file
+alt File total over 25 MiB
+g --> f : Reject addition [L2-043]
+f --> p : Show file name
+else Within limit
+g -> a : POST multipart file
+a -> b : Upload
+b -> c : SafeName
+c --> b : Display name
+b -> t : Write under generated name
+b -> s : Record owner and content ID [L2-026]
+b --> a : AttachmentInfo
+a --> g : 201
+g --> f : Insert preview with content ID
+f --> p : Display picture
+end
+@enduml

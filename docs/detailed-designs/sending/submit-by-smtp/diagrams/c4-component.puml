@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Submit mail over SMTP
+
+Container_Boundary(client, "Mail client") {
+  Component(f, "SMTP client", "SMTP", "Supplies envelope and message")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "SmtpService", "C#", "Enforces listener policy")
+  Component(b, "AccountStore", "C#", "Resolves identity")
+  Component(c, "Sending", "C#", "Resolves recipients")
+  Component(d, "Outbox", "C#", "Accepts checked content")
+}
+ContainerDb(s, "accounts", "SQLite", "Accounts and tokens")
+ContainerDb(t, "Outbox storage", "SQLite and files", "Files and submissions")
+Rel(f, a, "SMTP commands")
+Rel(a, b, "Checks credentials")
+Rel(b, s, "Looks up account")
+Rel(a, c, "Resolves addresses")
+Rel(a, d, "Accepts message")
+Rel(d, t, "Stores submission")
+@enduml

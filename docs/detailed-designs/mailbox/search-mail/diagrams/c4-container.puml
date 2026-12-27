@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Containers — Search local mail
+
+Person(user, "Mailbox reader")
+System_Boundary(mail, "Tutti Mail") {
+  Container(ui, "Web app", "Angular", "Offers suggestions and keeps the query")
+  Container(server, "Mail service", "ASP.NET Core", "Searches the caller's entries")
+  ContainerDb(storage, "Mail database", "SQLite", "Search index, labels and directory")
+}
+Rel(user, ui, "Finds mail by text or state")
+Rel(ui, server, "Connects to", "JSON / HTTPS")
+Rel(server, storage, "Uses", "SQLite")
+@enduml

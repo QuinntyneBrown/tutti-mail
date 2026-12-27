@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Create the first owner
+
+Container_Boundary(client, "Web app") {
+  Component(f, "Setup", "Angular", "Collects owner details")
+  Component(g, "SessionStore", "Angular", "Stores the session")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "AccountEndpoints", "C#", "Checks loopback")
+  Component(b, "AccountStore", "C#", "Creates the owner")
+}
+ContainerDb(s, "mail.db", "SQLite", "Accounts and server settings")
+Rel(f, g, "Submits form")
+Rel(g, a, "POST setup")
+Rel(a, b, "Calls SetUp")
+Rel(b, s, "Inserts owner and domain")
+@enduml

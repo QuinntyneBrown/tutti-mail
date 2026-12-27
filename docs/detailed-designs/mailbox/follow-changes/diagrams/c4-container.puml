@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Containers — Follow mailbox changes
+
+Person(user, "Signed-in reader")
+System_Boundary(mail, "Tutti Mail") {
+  Container(ui, "Web app", "Angular", "Refreshes views and optional alerts")
+  Container(server, "Mail service", "ASP.NET Core", "Streams changes for the account")
+  ContainerDb(storage, "Mail database", "SQLite", "Ordered events and mailbox entries")
+}
+Rel(user, ui, "Keeps a mailbox open")
+Rel(ui, server, "Connects to", "HTTPS + SSE")
+Rel(server, storage, "Uses", "SQLite")
+@enduml

@@ -1,0 +1,57 @@
+@startuml
+title UML sequence behaviour — Retry after a lost response
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Writer" as p
+box "Frontend — Web app" #E0F2FE
+  participant "Composer" as f
+  participant "Compose" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Sending" as b
+  participant "Outbox" as c
+end box
+box "Backend — Mail storage" #FFF4E5
+  database "submissions" as s
+end box
+
+p -> f : Retry a send
+f -> g : Reuse key
+g -> a : Submit with same key
+a -> b : Check length and account [L2-029]
+alt Over 100 characters
+b --> a : Invalid key
+a --> g : 400
+else Valid key
+b -> s : Look up key within 24 hours
+alt Existing submission
+s --> b : Original submission
+else New key
+s --> b : No match
+b -> c : Accept with transactional recheck
+c --> b : Submission
+end
+b --> a : Submission ID
+a --> g : 202 and ID
+end
+g --> f : Update status
+f --> p : Show outcome
+@enduml

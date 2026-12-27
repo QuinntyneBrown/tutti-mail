@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Receive an appliance report
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Device operator" as p
+box "Frontend — Mail client" #E0F2FE
+  participant "SMTP client" as f
+end box
+box "Backend — SMTP submission" #D1FADF
+  participant "SmtpService" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as b
+  participant "Sending" as c
+  participant "Outbox" as d
+end box
+box "Backend — Mail storage" #FFF4E5
+  database "Outbox storage" as t
+end box
+
+p -> f : Use enabled device listener
+f -> a : MAIL FROM and local RCPT
+a -> b : Check sender against accounts [L2-019]
+b --> a : Registration status
+alt Registered sender
+a --> f : Refuse impersonation
+else Unregistered sender
+f -> a : DATA
+a -> b : Check From address
+b --> a : Unregistered From
+a -> c : Resolve local recipients
+c --> a : Recipient list
+a -> d : Accept without sender copy
+d -> t : Store for first local recipient
+d --> a : Accepted
+a --> f : 250
+end
+f --> p : Record outcome
+@enduml

@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Follow mailbox changes
+
+class "LiveEvents" as type_Events {
+  +start(): void
+  +stop(): void
+  -schedule(): void
+  -apply(): void
+}
+
+class "Notifications" as type_Notices {
+  +ask(): Promise<boolean>
+  +arrived(messageId: string): Promise<void>
+}
+
+class "MailStore" as type_Mail {
+  +rows: WritableSignal<Row[]>
+  +open(view: View): Promise<void>
+  +loadMore(): Promise<void>
+  +refresh(changed: ReadonlySet<string>): Promise<void>
+}
+
+class "EventStream" as type_Stream {
+  +{static} MapEvents(app: IEndpointRouteBuilder): void
+}
+
+class "EventHub" as type_Updates {
+  +Add(sql: Sql, accountId: string, type: string, fields: object?): void
+  +Signal(accountId: string): void
+  +Changes(accountId: string): Task
+}
+
+class "MailEvent" as type_Change {
+  +Seq: long
+  +Type: string
+  +Data: string
+}
+
+type_Events --> type_Notices : reports arrivals to
+type_Events --> type_Mail : refreshes
+type_Stream ..> type_Updates : waits on
+type_Stream ..> type_Change : streams
+@enduml

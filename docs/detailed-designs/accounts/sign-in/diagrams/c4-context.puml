@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Sign in to web mail
+
+Person(user, "Household member")
+System(mail, "Tutti Mail", "Verifies credentials and protects changes")
+Rel(user, mail, "Signs in with a password")
+@enduml

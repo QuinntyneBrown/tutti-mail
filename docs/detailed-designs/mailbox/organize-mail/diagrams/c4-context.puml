@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Organize and remove mail
+
+Person(user, "Mailbox owner")
+System(mail, "Tutti Mail", "Applies changes to account entries")
+Rel(user, mail, "Labels or moves selected mail")
+@enduml

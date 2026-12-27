@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Manage household members
+
+Person(user, "Owner")
+System(mail, "Tutti Mail", "Restricts account changes to the owner")
+Rel(user, mail, "Administers household accounts")
+@enduml

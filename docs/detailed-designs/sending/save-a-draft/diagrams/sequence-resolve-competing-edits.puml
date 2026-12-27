@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Resolve competing edits
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Writer" as p
+box "Frontend — Web app" #E0F2FE
+  participant "Composer" as f
+  participant "Compose" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Sending" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "drafts" as s
+end box
+
+p -> f : Continue an older draft
+f -> g : Save revision 1
+g -> a : PUT draft
+a -> b : Save
+b -> s : Read current revision
+s --> b : Revision 2
+b --> a : Conflict [L2-025]
+a --> g : 409
+g --> f : Suspend autosave
+f --> p : Offer two versions
+alt Keep local text separately
+p -> g : Keep as new
+g -> a : POST new draft
+a --> g : Revision 1 with new ID
+else Load saved version
+p -> g : Load the other
+g -> a : GET current draft
+a --> g : Revision 2
+end
+@enduml

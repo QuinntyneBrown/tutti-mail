@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Attach and download files
+
+Person(user, "Mail user")
+System(mail, "Tutti Mail", "Restricts file access to authorized copies")
+Rel(user, mail, "Exchanges files and pictures")
+@enduml

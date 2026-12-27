@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Containers — Reply or forward a message
+
+Person(user, "Mail reader")
+System_Boundary(mail, "Tutti Mail") {
+  Container(ui, "Web app", "Angular", "Builds a reply or forwarded draft")
+  Container(server, "Mail service", "ASP.NET Core", "Resolves originals within the account")
+  ContainerDb(storage, "Mail storage", "SQLite and files", "Mailbox entries and original parts")
+}
+Rel(user, ui, "Responds to a message")
+Rel(ui, server, "Connects to", "JSON / HTTPS")
+Rel(server, storage, "Uses", "SQLite and files")
+@enduml

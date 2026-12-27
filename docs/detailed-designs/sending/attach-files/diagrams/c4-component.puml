@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Attach and download files
+
+Container_Boundary(client, "Web app") {
+  Component(f, "Composer", "Angular", "Selects or drops files")
+  Component(g, "Compose", "Angular", "Tracks upload progress")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "MailEndpoints", "C#", "Handles multipart requests")
+  Component(b, "Attachments", "C#", "Checks ownership and references")
+  Component(c, "Mime", "C#", "Cleans names and extracts parts")
+}
+ContainerDb(s, "mail.db", "SQLite and files", "Ownership and references")
+ContainerDb(t, "File store", "Disk", "Uploads and delivered messages")
+Rel(f, g, "Adds files")
+Rel(g, a, "Uploads file")
+Rel(a, b, "Creates or reads")
+Rel(b, c, "Processes parts")
+Rel(b, s, "Checks ownership")
+Rel(b, t, "Stores and loads")
+@enduml

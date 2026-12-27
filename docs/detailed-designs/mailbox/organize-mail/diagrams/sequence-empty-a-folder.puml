@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Empty a folder
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mailbox owner" as p
+box "Frontend — Web app" #E0F2FE
+  participant "MailStore" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Mailbox" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Confirm Empty Bin
+loop Until no remaining messages
+f -> a : GET up to 200 Bin messages
+a --> f : Remaining IDs
+opt Nonempty batch
+f -> a : POST deleteForever [L2-034]
+a -> b : Check session and folder [L2-032]
+alt Eligible
+b -> s : Delete entries and search rows
+s --> b : Commit
+b --> a : Changed IDs
+a --> f : Batch complete
+else Refused
+b --> a : Reject batch
+a --> f : Error
+f -> f : Stop requesting batches
+end
+end
+end
+f --> p : Refresh counts or report failure
+@enduml

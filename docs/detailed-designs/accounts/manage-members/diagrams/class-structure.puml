@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Manage household members
+
+class "PeoplePage" as type_People {
+  +log: WritableSignal<AuditEntry[]>
+  +confirm(): Promise<void>
+}
+
+class "AuditEntry" as type_Audit {
+  +At: DateTimeOffset
+  +Action: string
+  +AccountAddress: string?
+  +Detail: string?
+}
+
+class "AccountEndpoints" as type_Endpoints {
+  +{static} MapAccounts(app: IEndpointRouteBuilder): void
+}
+
+class "AccountStore" as type_Admin {
+  +Initialised: bool
+  +Administer(id: string, displayName: string?, disabled: bool?, password: string?): Account
+  +Delete(id: string): Account
+}
+
+class "Account" as type_Account {
+  +Id: string
+  +Address: string
+  +DisplayName: string
+  +Role: string
+  +Disabled: bool
+}
+
+type_People ..> type_Audit : displays
+type_Endpoints ..> type_Admin : administers
+type_Admin ..> type_Account : returns
+type_Admin ..> type_Audit : reads
+@enduml

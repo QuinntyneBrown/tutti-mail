@@ -1,0 +1,49 @@
+@startuml
+title UML sequence behaviour — Save while writing
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Writer" as p
+box "Frontend — Web app" #E0F2FE
+  participant "Composer" as f
+  participant "Compose" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Sending" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "drafts" as s
+  database "Local storage" as t
+end box
+
+p -> f : Enter recipients and text [L2-042]
+f -> g : Edit draft
+g -> t : Keep local recovery copy
+g -> g : Wait for 600 ms pause
+g -> a : POST or PUT draft
+a -> b : Check content and revision [L2-024]
+b -> s : Write draft and change event
+s --> b : New revision
+b --> a : Draft
+a --> g : Saved content and revision
+g -> t : Clear copy if clean
+g --> f : Saved state
+f --> p : Show Draft saved
+@enduml

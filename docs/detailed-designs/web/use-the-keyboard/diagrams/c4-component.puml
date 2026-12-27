@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Navigate and act by keyboard
+
+Container_Boundary(client, "Web app") {
+  Component(f, "AppShell", "Angular", "Checks key and focus")
+  Component(g, "Palette", "Angular", "Filters available commands")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "MailEndpoints", "C#", "Routes actions and reads")
+  Component(b, "Mailbox", "C#", "Checks account targets")
+}
+ContainerDb(s, "entries", "SQLite", "Stores read and folder state")
+Rel(f, g, "Opens dialog")
+Rel(f, a, "Dispatches via Ui")
+Rel(g, a, "Runs via MailStore")
+Rel(a, b, "Reads or changes targets")
+Rel(b, s, "Updates entries")
+@enduml

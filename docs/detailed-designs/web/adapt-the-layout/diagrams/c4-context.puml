@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Adapt the mailbox to the screen
+
+Person(user, "Mailbox reader")
+System(mail, "Tutti Mail", "Supplies preferences and threads")
+Rel(user, mail, "Opens mail at different widths")
+@enduml

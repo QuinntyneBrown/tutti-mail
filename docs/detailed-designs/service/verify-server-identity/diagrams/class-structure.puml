@@ -1,0 +1,43 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Verify the server identity
+
+class "AccountEndpoints" as type_Endpoints {
+  +{static} MapAccounts(app: IEndpointRouteBuilder): void
+}
+
+class "LocalAuthority" as type_CA {
+  +AuthorityPem: string
+  +AuthoritySha256: string
+  +ServerCertificate: X509Certificate2
+  +EnsureCertificates(): void
+}
+
+class "Housekeeping" as type_HK {
+  +Run(fileAge: TimeSpan): void
+  +StartAsync(cancellationToken: CancellationToken): Task
+}
+
+class "ServerOptions" as type_Opts {
+  +Port: int
+  +SmtpPort: int
+  +Listen: IPAddress?
+  +ComputerName: string
+  +{static} From(configuration: IConfiguration): ServerOptions
+}
+
+type_Endpoints ..> type_CA : reads public identity
+type_HK --> type_CA : checks renewal
+type_CA ..> type_Opts : uses host name
+@enduml

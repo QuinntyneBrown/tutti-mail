@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Sign in to web mail
+
+Container_Boundary(client, "Web app") {
+  Component(f, "SignIn", "Angular", "Collects credentials")
+  Component(g, "SessionStore", "Angular", "Keeps account and CSRF state")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "AccountEndpoints", "C#", "Signs in the browser")
+  Component(h, "Authentication", "C#", "Checks later requests")
+  Component(b, "RateLimiter", "C#", "Enforces failure window")
+  Component(c, "AccountStore", "C#", "Looks up credentials and sessions")
+}
+ContainerDb(s, "mail.db", "SQLite", "Accounts and session hashes")
+Rel(f, g, "Signs in")
+Rel(g, a, "POST session")
+Rel(a, b, "Limits attempts")
+Rel(a, c, "Starts session")
+Rel(h, c, "Resolves cookie")
+Rel(c, s, "Reads and writes")
+@enduml

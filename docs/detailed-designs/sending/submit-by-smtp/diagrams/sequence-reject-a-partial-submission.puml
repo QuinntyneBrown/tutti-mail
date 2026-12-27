@@ -1,0 +1,37 @@
+@startuml
+title UML sequence behaviour — Reject a partial submission
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Device operator" as p
+box "Frontend — Mail client" #E0F2FE
+  participant "SMTP client" as f
+end box
+box "Backend — SMTP submission" #D1FADF
+  participant "SmtpService" as a
+end box
+
+p -> f : Address two recipients
+f -> a : MAIL and first local RCPT
+a --> f : Accepted
+f -> a : RCPT outside domain
+a -> a : Mark transaction refused [L2-016]
+a --> f : Refused
+f -> a : DATA for remaining recipient
+a --> f : Transaction failed
+f --> p : Report no delivery
+@enduml

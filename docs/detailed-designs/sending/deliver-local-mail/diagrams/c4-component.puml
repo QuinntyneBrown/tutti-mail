@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Deliver and group local mail
+
+Container_Boundary(client, "Local program") {
+  Component(f, "API client", "API client", "Sends and checks mail")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "MailEndpoints", "C#", "Accepts mail and reads copies")
+  Component(b, "Outbox", "C#", "Assigns entries and conversations")
+  Component(c, "DeliveryWorker", "C#", "Runs due work")
+  Component(d, "Mailbox", "C#", "Returns account views")
+}
+ContainerDb(s, "mail.db", "SQLite", "Tracks submissions and entries")
+ContainerDb(t, "messages", "Disk", "Flushed message content")
+Rel(f, a, "Submits or reads")
+Rel(a, b, "Queues via Sending")
+Rel(c, b, "Runs due submissions")
+Rel(b, t, "Writes and reads bytes")
+Rel(b, s, "Commits entries and events")
+Rel(a, d, "Requests account view")
+Rel(d, s, "Reads entries")
+@enduml

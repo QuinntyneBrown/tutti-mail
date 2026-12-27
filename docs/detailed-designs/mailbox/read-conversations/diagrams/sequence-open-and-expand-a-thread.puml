@@ -1,0 +1,52 @@
+@startuml
+title UML sequence behaviour — Open and expand a thread
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mailbox reader" as p
+box "Frontend — Web app" #E0F2FE
+  participant "MessageView" as f
+  participant "Threads" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Mailbox" as b
+end box
+box "Backend — Mail storage" #FFF4E5
+  database "entries" as s
+end box
+
+p -> g : Open conversation
+g -> a : GET conversation
+a -> b : Load for account [L2-040]
+b -> s : Read entries oldest first
+s --> b : Messages
+b --> a : Conversation
+a --> g : Thread
+g --> f : Display latest and earlier snippets
+opt Unread entries
+g -> a : Request markRead via Ui
+a -> b : Apply changes
+b -> s : Update unread state
+b --> a : Changed IDs
+a --> g : Confirm
+end
+p -> f : Expand earlier message
+f --> p : Show header, program mark if present and files
+@enduml

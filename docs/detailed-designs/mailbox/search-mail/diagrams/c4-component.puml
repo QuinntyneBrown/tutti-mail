@@ -1,0 +1,24 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Search local mail
+
+Container_Boundary(client, "Web app") {
+  Component(f, "Topbar", "Angular", "Completes or submits a query")
+  Component(g, "MailStore", "Angular", "Loads the routed search")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "MailEndpoints", "C#", "Accepts text and list requests")
+  Component(b, "Mailbox", "C#", "Builds suggestions and pages")
+  Component(c, "Filter", "C#", "Combines text and state conditions")
+}
+ContainerDb(s, "mail.db", "SQLite", "FTS5 and account records")
+Rel(f, a, "Requests suggestions")
+Rel(f, g, "Opens search through Ui")
+Rel(g, a, "Requests filtered page")
+Rel(a, b, "Lists matches")
+Rel(b, c, "Builds predicate")
+Rel(b, s, "Reads suggestions or matches")
+@enduml

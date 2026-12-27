@@ -1,0 +1,27 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Follow mailbox changes
+
+Container_Boundary(client, "Web app") {
+  Component(f, "LiveEvents", "Angular", "Collects changes")
+  Component(g, "Notifications", "Angular", "Checks alert eligibility")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "EventStream", "C#", "Replays and streams events")
+  Component(h, "MailEndpoints", "C#", "Returns refreshed mail")
+  Component(b, "EventHub", "C#", "Wakes account streams")
+}
+ContainerDb(s, "events", "SQLite", "Ordered changes")
+ContainerDb(t, "entries", "SQLite", "Current account mail")
+Rel(f, a, "Opens EventSource")
+Rel(a, b, "Waits for signal")
+Rel(a, s, "Replays events")
+Rel(b, s, "Records change")
+Rel(f, g, "Reports arrival")
+Rel(g, h, "Checks message")
+Rel(f, h, "Refreshes views")
+Rel(h, t, "Reads entries")
+@enduml

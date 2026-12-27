@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Write and recover a draft
+
+Person(user, "Writer")
+System(mail, "Tutti Mail", "Saves a numbered draft revision")
+Rel(user, mail, "Edits an unfinished message")
+@enduml

@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Reply or forward a message
+
+Person(user, "Mail reader")
+System(mail, "Tutti Mail", "Resolves originals within the account")
+Rel(user, mail, "Responds to a message")
+@enduml

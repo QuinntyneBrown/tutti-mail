@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Edit a personal label
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mailbox owner" as p
+box "Frontend — Web app" #E0F2FE
+  participant "LabelStore" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Mailbox" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> g : Save label name and colour
+g -> a : Create or update label
+a -> b : SaveLabel [L2-033]
+alt Invalid name or colour
+b --> a : Invalid
+a --> g : 400
+else Valid format
+b -> s : Check account namespace
+alt Reserved or duplicate
+s --> b : Conflict
+b --> a : Name taken
+a --> g : 409
+else Available
+b -> s : Write label and retain ID on edit
+s --> b : Label
+b --> a : Saved label
+a --> g : Updated metadata
+end
+end
+g --> p : Refresh labels or show error
+@enduml

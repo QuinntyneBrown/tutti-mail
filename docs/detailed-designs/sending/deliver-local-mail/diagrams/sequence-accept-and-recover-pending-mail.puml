@@ -1,0 +1,63 @@
+@startuml
+title UML sequence behaviour — Accept and recover pending mail
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mail client operator" as p
+box "Frontend — Local program" #E0F2FE
+  participant "API client" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Outbox" as b
+  participant "DeliveryWorker" as c
+end box
+box "Backend — Mail storage" #FFF4E5
+  database "mail.db" as s
+  database "messages" as t
+end box
+
+p -> f : Submit mail
+f -> a : POST send
+a -> b : Accept via Sending
+b -> t : Flush message file [L2-021]
+alt Storage unavailable
+t --> b : Write failed
+b --> a : Unavailable
+a --> f : 503
+else File ready
+t --> b : Stored
+b -> s : Commit pending record
+s --> b : Committed
+b --> a : Submission
+a --> f : 202
+opt Due after restart
+c -> b : DeliverDue
+b -> t : Read stored content
+t --> b : Message
+alt Transient failure
+b -> s : Schedule another attempt in 30 seconds
+else Pending and readable
+b -> s : Commit entries and delivered state once
+end
+b --> c : Next deadline
+end
+end
+f --> p : Report submission result
+@enduml

@@ -1,0 +1,58 @@
+@startuml
+title UML sequence behaviour — End a device session
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Account holder" as p
+box "Frontend — Web app" #E0F2FE
+  participant "SettingsProfile" as f
+  participant "LiveEvents" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as a
+  participant "EventStream" as h
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as b
+  participant "EventHub" as c
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Choose a device
+f -> a : DELETE /api/v1/sessions/{id}
+a -> b : EndSession for current account [L2-012]
+b -> s : Delete matching session
+alt No match
+s --> b : Zero rows
+b --> a : Missing
+a --> f : 404
+else Deleted
+s --> b : Commit
+b -> c : Signal account
+c --> h : Wake listener
+h -> b : Check cookie
+b --> h : Session absent
+h --> g : Close stream
+g -> a : GET /api/v1/session
+a --> g : 401 on remote device
+b --> a : Ended
+a --> f : 204
+end
+f --> p : Refresh device list
+@enduml

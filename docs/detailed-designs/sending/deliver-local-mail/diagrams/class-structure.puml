@@ -1,0 +1,62 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Deliver and group local mail
+
+class "DeliveryWorker" as type_Worker {
+  #ExecuteAsync(stoppingToken: CancellationToken): Task
+}
+
+class "Outbox" as type_Deliver {
+  +Folder: string
+  +DeliverDue(): DateTimeOffset?
+  -TryDeliver(id: string): void
+  -Deliver(id: string): void
+  -{static} ConversationFor(sql: Sql, account: string, messageId: string, refs: List<string?>): string
+}
+
+class "EventHub" as type_Hub {
+  +Signal(accountId: string): void
+  +Changes(accountId: string): Task
+}
+
+class "Outgoing" as type_Outgoing {
+  +Sender: Account
+  +Mime: MimeMessage
+  +Recipients: List<Recipient>
+  +SendAfter: DateTimeOffset
+  +AppName: string?
+}
+
+class "MailEndpoints" as type_MailApiRoutes {
+  +{static} MapMail(app: IEndpointRouteBuilder): void
+}
+
+class "Mailbox" as type_ReadMail {
+  +Conversation(accountId: string, id: string): Conversation
+  +Raw(accountId: string, id: string): byte[]
+  +Get(accountId: string, id: string): Message
+}
+
+class "Mime" as type_Mime {
+  +{static} MaxParts: int
+  +{static} SafeName(name: string?): string
+  +{static} Parse(stream: Stream): MimeMessage
+}
+
+type_Worker --> type_Deliver : drives
+type_Deliver --> type_Hub : signals
+type_Deliver ..> type_Outgoing : processes
+type_MailApiRoutes ..> type_ReadMail : reads through
+type_ReadMail ..> type_Mime : loads original with
+@enduml

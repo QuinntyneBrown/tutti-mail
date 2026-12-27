@@ -1,0 +1,55 @@
+@startuml
+title UML sequence behaviour — Validate and submit
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Script operator" as p
+box "Frontend — Local program" #E0F2FE
+  participant "API client" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Sending" as b
+  participant "Outbox" as c
+end box
+box "Backend — Mail storage" #FFF4E5
+  database "accounts" as s
+  database "Message files" as t
+end box
+
+p -> f : Submit message
+f -> a : POST /api/v1/send
+a -> b : Use authenticated sender [L2-017]
+b -> b : Parse and deduplicate recipients [L2-016]
+b -> s : Resolve local accounts
+s --> b : Accounts
+b -> b : Build MIME without Bcc header
+b -> c : Accept outgoing mail
+alt Encoded bytes exceed limit
+c --> b : Too large [L2-020]
+b --> a : Reject
+a --> f : 413 too_large
+else Within limit
+c -> t : Persist message
+c --> b : Submission
+b --> a : Submission
+a --> f : 202
+end
+f --> p : Report outcome
+@enduml

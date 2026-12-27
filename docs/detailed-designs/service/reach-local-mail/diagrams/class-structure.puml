@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Reach the local mail service
+
+class "ServerApp" as type_Server {
+  +{static} Version: string
+  +{static} Build(args: string[], replace: Action<IServiceCollection>?): WebApplication
+}
+
+class "ServerOptions" as type_Opts {
+  +Port: int
+  +SmtpPort: int
+  +Listen: IPAddress?
+  +ComputerName: string
+  +{static} From(configuration: IConfiguration): ServerOptions
+}
+
+class "PrivateNetwork" as type_Net {
+  +{static} Allows(address: IPAddress): bool
+  +{static} IsOwnHost(host: string, computerName: string): bool
+}
+
+class "ApiException" as type_Err {
+  +Status: int
+  +Code: string
+  +RetryAfter: TimeSpan?
+  +{static} NotFound(): ApiException
+}
+
+type_Server ..> type_Opts : configures with
+type_Server ..> type_Net : checks access
+type_Server ..> type_Err : maps errors
+@enduml

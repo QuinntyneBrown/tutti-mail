@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — End access on other devices
+
+class "SettingsProfile" as type_Profile {
+  +devices: WritableSignal<SessionInfo[]>
+  +signOutDevice(id: string): Promise<void>
+  +changePassword(): Promise<void>
+}
+
+class "SessionInfo" as type_Info {
+  +Id: string
+  +Current: bool
+  +LastSeenAt: DateTimeOffset
+}
+
+class "AccountEndpoints" as type_Endpoints {
+  +{static} MapAccounts(app: IEndpointRouteBuilder): void
+}
+
+class "AccountStore" as type_Revoke {
+  +EndSession(accountId: string, id: string): void
+  +Sessions(accountId: string, currentId: string): List<SessionInfo>
+}
+
+class "EventHub" as type_Hub {
+  +Signal(accountId: string): void
+  +Changes(accountId: string): Task
+}
+
+type_Profile ..> type_Info : lists
+type_Endpoints ..> type_Revoke : revokes
+type_Revoke ..> type_Info : reads
+type_Revoke --> type_Hub : wakes
+@enduml

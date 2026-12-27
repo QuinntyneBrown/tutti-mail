@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Containers — Submit a local message
+
+Person(user, "Script operator")
+System_Boundary(mail, "Tutti Mail") {
+  Container(ui, "Local program", "API client", "Sends recipients and content")
+  Container(server, "Mail service", "ASP.NET Core", "Builds an authenticated local message")
+  ContainerDb(storage, "Mail storage", "SQLite and files", "Local accounts and outbox")
+}
+Rel(user, ui, "Submits local mail")
+Rel(ui, server, "Connects to", "HTTPS")
+Rel(server, storage, "Uses", "SQLite and files")
+@enduml

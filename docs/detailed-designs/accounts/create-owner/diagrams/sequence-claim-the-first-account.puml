@@ -1,0 +1,53 @@
+@startuml
+title UML sequence behaviour — Claim the first account
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Server operator" as p
+box "Frontend — Web app" #E0F2FE
+  participant "Setup" as f
+  participant "SessionStore" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Choose domain and credentials
+f -> g : Create owner
+g -> a : POST /api/v1/setup
+a -> b : Validate and hash
+b -> s : Check account count in write transaction [L2-005]
+alt No accounts
+b -> s : Store domain and owner
+s --> b : Commit
+b --> a : Owner account
+a --> g : 201 and session cookie
+g --> f : Refresh setup details
+f --> p : Show connection details
+else Already initialized
+s --> b : Existing account
+b --> a : Conflict
+a --> g : 409 already_set_up
+g --> f : Offer sign-in
+end
+@enduml

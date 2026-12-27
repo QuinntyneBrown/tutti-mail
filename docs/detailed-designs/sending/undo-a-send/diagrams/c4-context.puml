@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Delay or undo a send
+
+Person(user, "Writer")
+System(mail, "Tutti Mail", "Tracks submissions and restores drafts")
+Rel(user, mail, "Sends or recalls pending mail")
+@enduml

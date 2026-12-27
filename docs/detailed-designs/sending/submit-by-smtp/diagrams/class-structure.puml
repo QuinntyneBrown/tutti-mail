@@ -1,0 +1,58 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Submit mail over SMTP
+
+class "SmtpService" as type_Smtp {
+  +GetServerCertificate(context: ISessionContext): X509Certificate
+  +AuthenticateAsync(context: ISessionContext, user: string, password: string, cancellationToken: CancellationToken): Task<bool>
+  -Current(context: ISessionContext): Identity
+}
+
+class "AccountStore" as type_Tokens {
+  +FindToken(secret: string): Identity?
+  +RevokeToken(accountId: string, id: string): string
+  +Tokens(accountId: string): List<AppToken>
+}
+
+class "Identity" as type_Ident {
+  +Account: Account
+  +TokenId: string?
+  +Scopes: string[]
+}
+
+class "Sending" as type_Send {
+  +Send(caller: Identity, request: SendRequest, idempotencyKey: string?): Submission
+  +SendDraft(caller: Identity, draftId: string, revision: int?, undoSeconds: int?, idempotencyKey: string?): Submission
+}
+
+class "Outbox" as type_Queue {
+  +Folder: string
+  +Accept(outgoing: Outgoing): Submission
+  +Get(accountId: string, id: string): Submission
+}
+
+class "Outgoing" as type_Outgoing {
+  +Sender: Account
+  +Mime: MimeMessage
+  +Recipients: List<Recipient>
+  +SendAfter: DateTimeOffset
+  +AppName: string?
+}
+
+type_Smtp --> type_Tokens : checks credentials with
+type_Tokens ..> type_Ident : returns
+type_Smtp --> type_Send : resolves recipients with
+type_Smtp --> type_Queue : submits through
+type_Queue ..> type_Outgoing : accepts
+@enduml

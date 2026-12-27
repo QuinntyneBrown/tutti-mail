@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Reach the local mail service
+
+Person(user, "Household operator")
+System(mail, "Tutti Mail", "Admits local connections and routes requests")
+Rel(user, mail, "Checks the local service")
+@enduml

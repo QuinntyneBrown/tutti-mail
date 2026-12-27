@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Verify the server identity
+
+Person(user, "Device administrator")
+System(mail, "Tutti Mail", "Issues and renews local certificates")
+Rel(user, mail, "Checks the authority fingerprint")
+@enduml

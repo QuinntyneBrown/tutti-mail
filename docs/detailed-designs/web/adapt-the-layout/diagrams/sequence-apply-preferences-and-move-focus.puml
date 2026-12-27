@@ -1,0 +1,49 @@
+@startuml
+title UML sequence behaviour — Apply preferences and move focus
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mailbox reader" as p
+box "Frontend — Web app" #E0F2FE
+  participant "AppShell" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as h
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as c
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Open app
+f -> h : Reload account settings
+h -> c : Resolve account
+c -> s : Load preferences
+s --> c : Settings
+c --> h : Account
+h --> f : Appearance settings [L2-047]
+f -> f : Apply density and selected or system theme
+p -> f : Skip to mail
+f -> f : Focus main content
+opt Narrow screen
+p -> f : Open drawer
+f -> f : Make covered controls inert
+f --> p : Focus navigation
+end
+@enduml

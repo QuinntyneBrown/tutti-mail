@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Submit a local message
+
+class "MailEndpoints" as type_MailApiRoutes {
+  +{static} MapMail(app: IEndpointRouteBuilder): void
+}
+
+class "Sending" as type_Send {
+  +Send(caller: Identity, request: SendRequest, idempotencyKey: string?): Submission
+}
+
+class "SendRequest" as type_Request {
+  +To: string[]?
+  +Cc: string[]?
+  +Bcc: string[]?
+  +ReplyAll: bool?
+  +ForwardMessageId: string?
+  +UndoSeconds: int?
+}
+
+class "Outbox" as type_Queue {
+  +Folder: string
+  +Accept(outgoing: Outgoing): Submission
+  +Get(accountId: string, id: string): Submission
+}
+
+class "Outgoing" as type_Outgoing {
+  +Sender: Account
+  +Mime: MimeMessage
+  +Recipients: List<Recipient>
+  +SendAfter: DateTimeOffset
+  +AppName: string?
+}
+
+class "Submission" as type_Result {
+  +Id: string
+  +State: string
+  +SendAt: DateTimeOffset
+  +MessageId: string?
+  +DraftId: string?
+}
+
+type_MailApiRoutes ..> type_Send : calls
+type_Send ..> type_Request : validates
+type_Send --> type_Queue : submits to
+type_Queue ..> type_Outgoing : accepts
+type_Queue ..> type_Result : returns
+@enduml

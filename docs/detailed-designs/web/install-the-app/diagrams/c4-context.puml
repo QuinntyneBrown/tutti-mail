@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Install and reconnect the web app
+
+Person(user, "Household member")
+System(mail, "Tutti Mail", "Hosts the app and reports health")
+Rel(user, mail, "Installs and reopens Tutti Mail")
+@enduml

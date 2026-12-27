@@ -1,0 +1,60 @@
+@startuml
+title UML sequence behaviour — Archive and undo
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mailbox owner" as p
+box "Frontend — Web app" #E0F2FE
+  participant "MailStore" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Mailbox" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Archive selected rows
+f -> f : Start removing visible rows [L2-069]
+f -> a : POST actions
+opt Undo before reply
+p -> f : Choose Undo
+f -> f : Wait for response
+end
+a -> b : Apply for caller [L2-034]
+b -> s : Resolve and deduplicate all targets
+alt Unknown target
+s --> b : Missing
+b --> a : Abort transaction
+a --> f : 404
+f -> f : Restore previous rows
+f --> p : Report failure
+else Valid selection
+b -> s : Remove Inbox from applicable entries [L2-032]
+s --> b : Changed IDs
+b --> a : Changed IDs
+a --> f : Changed IDs
+opt Undo requested and changes exist
+f -> a : Move changed messages to Inbox
+a --> f : Restored
+end
+f --> p : Show resulting list
+end
+@enduml

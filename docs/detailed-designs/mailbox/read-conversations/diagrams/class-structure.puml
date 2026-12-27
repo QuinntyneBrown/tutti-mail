@@ -1,0 +1,61 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Read a conversation safely
+
+class "Threads" as type_Threads {
+  +current: WritableSignal<Conversation or null>
+  +open(id: string or null): Promise<void>
+  +prefetch(id: string): void
+  +reload(): Promise<void>
+}
+
+class "Conversation" as type_Thread {
+  +Id: string
+  +Subject: string
+  +Messages: List<Message>
+}
+
+class "MessageView" as type_View {
+  +message: InputSignal<Message>
+  +reply(): void
+}
+
+class "Message" as type_WebMessage {
+  +id: string
+  +subject: string
+  +text: string
+  +attachments: Attachment[]
+}
+
+class "Mailbox" as type_Frame {
+  +Conversation(accountId: string, id: string): Conversation
+  +Frame(accountId: string, id: string, dark: bool): string
+}
+
+class "HtmlCleaner" as type_Clean {
+  +{static} Clean(html: string, inline: IReadOnlyDictionary<string, string>?, keepContentIds: bool): CleanHtml?
+  +{static} IsDataImage(source: string): bool
+}
+
+class "CleanHtml" as type_Body {
+  +Html: string
+  +BlockedRemoteContent: bool
+}
+
+type_Threads ..> type_Thread : loads
+type_View ..> type_WebMessage : displays
+type_Frame ..> type_Thread : returns
+type_Frame ..> type_Clean : filters HTML with
+type_Clean ..> type_Body : returns
+@enduml

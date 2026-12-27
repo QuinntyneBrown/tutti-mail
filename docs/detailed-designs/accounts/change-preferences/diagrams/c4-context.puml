@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Change profile and mail preferences
+
+Person(user, "Account holder")
+System(mail, "Tutti Mail", "Merges changes into the saved profile")
+Rel(user, mail, "Personalizes mail")
+@enduml

@@ -1,0 +1,64 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Organize and remove mail
+
+class "MailStore" as type_Act {
+  +rows: WritableSignal<Row[]>
+  +act(action: Action, rows: Row[], labelId?: string, quiet?: boolean): Promise<boolean>
+}
+
+class "LabelStore" as type_Labels {
+  +load(): Promise<void>
+  +save(id: string or null, name: string, colour: LabelColour): Promise<void>
+  +remove(id: string): Promise<void>
+}
+
+class "MailEndpoints" as type_MailApiRoutes {
+  +{static} MapMail(app: IEndpointRouteBuilder): void
+}
+
+class "Mailbox" as type_Organize {
+  +Apply(accountId: string, isSession: bool, request: ActionRequest): List<string>
+  +Labels(accountId: string): List<Label>
+  +SaveLabel(accountId: string, id: string?, name: string?, colour: string?): Label
+  +DeleteLabel(accountId: string, id: string): void
+}
+
+class "ActionRequest" as type_Action {
+  +Action: string?
+  +MessageIds: string[]?
+  +ConversationIds: string[]?
+  +LabelId: string?
+}
+
+class "Label" as type_Label {
+  +Id: string
+  +Name: string
+  +System: bool
+  +Colour: string?
+  +UnreadCount: int
+  +TotalCount: int
+}
+
+class "Housekeeping" as type_HK {
+  +Run(fileAge: TimeSpan): void
+  +StartAsync(cancellationToken: CancellationToken): Task
+}
+
+type_Act --> type_Labels : uses names from
+type_MailApiRoutes ..> type_Organize : calls
+type_Organize ..> type_Action : resolves
+type_Organize ..> type_Label : returns
+type_HK ..> type_Organize : deletes entries through
+@enduml

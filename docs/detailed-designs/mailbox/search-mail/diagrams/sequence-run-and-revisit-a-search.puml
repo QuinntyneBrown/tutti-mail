@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Run and revisit a search
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mailbox reader" as p
+box "Frontend — Web app" #E0F2FE
+  participant "Topbar" as f
+  participant "MailStore" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Mailbox" as b
+  participant "Filter" as c
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Submit query
+f -> g : Open search route [L2-039]
+g -> a : GET filtered page
+a -> b : List matching mail
+b -> c : Build predicate for account and zone [L2-035]
+alt Too long
+c --> b : Reject
+b --> a : Invalid query
+a --> g : 400
+else Valid
+c --> b : Bound conditions
+b -> s : Search index and entry fields [L2-068]
+s --> b : Matching rows
+b --> a : Page
+a --> g : Results
+g --> f : Retain query on return
+end
+f --> p : Display search state
+@enduml

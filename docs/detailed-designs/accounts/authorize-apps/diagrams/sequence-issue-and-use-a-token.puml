@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Issue and use a token
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Account holder" as p
+box "Frontend — Web app and program" #E0F2FE
+  participant "AppsPage" as f
+  participant "Program" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as a
+  participant "Authentication" as h
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Choose name and grants
+f -> a : POST /api/v1/tokens
+a -> b : CreateToken [L2-014]
+b -> s : Insert hash and grants
+s --> b : Commit
+b --> a : Secret and metadata
+a --> f : 201
+f --> p : Show secret once
+p -> g : Configure program
+g -> h : Request protected route
+h -> b : FindToken
+b --> h : Identity
+alt Missing grant
+h --> g : 403 forbidden [L2-015]
+else Scope present
+h -> h : Restrict operation to account
+h --> g : Account-scoped response
+end
+@enduml

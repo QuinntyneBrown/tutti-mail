@@ -1,0 +1,58 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Sign in to web mail
+
+class "AccountEndpoints" as type_Endpoints {
+  +{static} MapAccounts(app: IEndpointRouteBuilder): void
+}
+
+class "RateLimiter" as type_Limit {
+  +Blocked(address: IPAddress): TimeSpan?
+  +Failed(address: IPAddress): void
+}
+
+class "Passwords" as type_Pw {
+  +{static} Hash(password: string): string
+  +{static} Verify(password: string, stored: string?): bool
+}
+
+class "AccountStore" as type_Login {
+  +StartSession(account: Account, userAgent: string?): NewSession
+  +FindSession(secret: string): Identity?
+}
+
+class "NewSession" as type_NewSession {
+  +Secret: string
+  +CsrfToken: string
+  +ExpiresAt: DateTimeOffset
+}
+
+class "SignIn" as type_Sign {
+  +busy: WritableSignal<boolean>
+  +submit(): Promise<void>
+}
+
+class "SessionStore" as type_Session {
+  +account: WritableSignal<Account or null>
+  +start(): Promise<void>
+  +reload(): Promise<void>
+  +signOut(): Promise<void>
+}
+
+type_Endpoints ..> type_Limit : limits attempts
+type_Endpoints ..> type_Pw : verifies
+type_Endpoints ..> type_Login : starts session
+type_Login ..> type_NewSession : creates
+type_Sign --> type_Session : signs in through
+@enduml

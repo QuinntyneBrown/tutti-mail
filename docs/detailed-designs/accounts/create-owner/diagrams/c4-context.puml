@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Create the first owner
+
+Person(user, "Server operator")
+System(mail, "Tutti Mail", "Creates the owner once on loopback")
+Rel(user, mail, "Sets up a household")
+@enduml

@@ -1,0 +1,53 @@
+@startuml
+title UML sequence behaviour — Group an out-of-order reply
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mail client operator" as p
+box "Frontend — Local program" #E0F2FE
+  participant "API client" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Outbox" as b
+  participant "Mailbox" as d
+end box
+box "Backend — Mail storage" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Submit missing parent
+f -> a : Send message
+a -> b : Deliver when due
+loop Each participating account
+b -> s : Find referenced messages and earlier children [L2-030]
+s --> b : Matching conversation IDs
+b -> b : Choose or merge conversation
+b -> s : Write account entry with delivery time [L2-022]
+end
+b --> a : Delivered
+a --> f : 202
+f -> a : GET conversation
+a -> d : Read caller's thread
+d -> s : Load oldest first
+s --> d : Entries
+d --> a : Conversation summary and messages
+a --> f : Account view
+f --> p : Show grouped thread
+@enduml

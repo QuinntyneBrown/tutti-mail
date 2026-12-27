@@ -1,0 +1,66 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Adapt the mailbox to the screen
+
+class "AppShell" as type_Shell {
+  +reading: Signal<boolean>
+  +compact: Signal<boolean>
+  +writing: Signal<boolean>
+  +key(event: KeyboardEvent): void
+  +skip(): void
+}
+
+class "Threads" as type_Threads {
+  +current: WritableSignal<Conversation or null>
+  +open(id: string or null): Promise<void>
+  +prefetch(id: string): void
+  +reload(): Promise<void>
+}
+
+class "Compose" as type_Compose {
+  +saveState: WritableSignal<SaveState>
+  +save(force: boolean): Promise<void>
+  +keepAsNew(): Promise<void>
+  +loadOther(): Promise<void>
+  +restore(): void
+}
+
+class "SessionStore" as type_Session {
+  +account: WritableSignal<Account or null>
+  +start(): Promise<void>
+  +reload(): Promise<void>
+  +signOut(): Promise<void>
+}
+
+class "Theme" as type_Theme {
+  +constructor()
+}
+
+class "Mailbox" as type_Frame {
+  +Conversation(accountId: string, id: string): Conversation
+  +Frame(accountId: string, id: string, dark: bool): string
+}
+
+class "Conversation" as type_Thread {
+  +Id: string
+  +Subject: string
+  +Messages: List<Message>
+}
+
+type_Shell --> type_Threads : observes
+type_Shell --> type_Compose : preserves draft in
+type_Shell --> type_Session : reads density from
+type_Shell --> type_Theme : initializes
+type_Frame ..> type_Thread : returns
+@enduml

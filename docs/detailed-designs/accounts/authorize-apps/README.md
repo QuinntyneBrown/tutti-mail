@@ -1,0 +1,78 @@
+# Grant and revoke app access
+
+## Overview
+
+An app token is a secret that lets one program act for an account. Its scopes describe the allowed operations. The account holder can revoke one program while leaving other programs connected.
+
+## Description
+
+`AppsPage` requests a nonblank name of up to 60 characters and a distinct set of scopes. `AccountStore.CreateToken` generates a `tmail_` secret from 32 random bytes. Lists expose metadata and last use. Only the hash supports lookup.
+
+`Authentication` resolves the token and checks `Access` metadata. Read covers messages and events. Send covers submission and undo. Modify covers labels, actions and drafts. Direct replies and forwards also require read access to the original.
+
+`Caller.Id` limits lookup to one mailbox. A missing scope produces 403. A private entry from another account produces 404. Even a fully scoped token cannot administer accounts or delete mail permanently.
+
+`RevokeToken` sets a timestamp and signals the account. The next lookup excludes the token. An open stream rechecks it before sending more events.
+
+**Implementation** · [AccountStore.cs](../../../../server/src/TuttiMail.Server/Accounts/AccountStore.cs) · [apps-page.ts](../../../../web/src/app/apps-page/apps-page.ts) · [Access.cs](../../../../server/src/TuttiMail.Server/Api/Access.cs) · [MailEndpoints.cs](../../../../server/src/TuttiMail.Server/Api/MailEndpoints.cs) · [Sending.cs](../../../../server/src/TuttiMail.Server/Mail/Sending.cs)
+
+**Related checks** · [settings.spec.ts](../../../../e2e/tests/settings.spec.ts) · [EventTests.cs](../../../../server/tests/TuttiMail.Server.Tests/EventTests.cs) · [journeys.spec.ts](../../../../e2e/system/tests/journeys.spec.ts) · [ContractTests.cs](../../../../server/tests/TuttiMail.Server.Tests/ContractTests.cs) · [MailTests.cs](../../../../server/tests/TuttiMail.Server.Tests/MailTests.cs)
+
+## Requirements
+
+| L2 ID | Refines (L1) | Requirement |
+| --- | --- | --- |
+| `L2-014` | `L1-003` | A signed-in person must be able to issue a separate, revocable secret for each app. |
+| `L2-015` | `L1-003` | Authorization must restrict each operation to the caller's account and permissions. |
+
+**Acceptance criteria** · [L2-014](../../../specs/L2.md#l2-014-app-token-lifecycle) · [L2-015](../../../specs/L2.md#l2-015-scope-and-mailbox-boundaries) · [Design index](../../README.md)
+
+## Diagrams
+
+### System context
+
+An account holder grants a named program only the operations it uses.
+
+![System context for grant and revoke app access](diagrams/c4-context.png)
+
+[PlantUML source](diagrams/c4-context.puml)
+
+### Containers
+
+The Apps page receives the secret once. Subsequent visits retrieve the grants and usage metadata.
+
+![Containers for grant and revoke app access](diagrams/c4-container.png)
+
+[PlantUML source](diagrams/c4-container.puml)
+
+### Components
+
+`AccountEndpoints` manages tokens through a session. `Authentication` checks the bearer credential on program requests.
+
+![Components for grant and revoke app access](diagrams/c4-component.png)
+
+[PlantUML source](diagrams/c4-component.puml)
+
+### Class structure
+
+The stored token metadata and the resolved `Identity` serve different callers. `Caller` exposes the effective grants.
+
+![Class structure for grant and revoke app access](diagrams/class-structure.png)
+
+[PlantUML source](diagrams/class-structure.puml)
+
+### Behaviour — Issue and use a token
+
+The program gets the issued secret from its operator. Mail access depends on the requested operation.
+
+![Behaviour — Issue and use a token for grant and revoke app access](diagrams/sequence-issue-and-use-a-token.png)
+
+[PlantUML source](diagrams/sequence-issue-and-use-a-token.puml)
+
+### Behaviour — Revoke a program
+
+Revocation affects both new calls and readers already waiting for changes.
+
+![Behaviour — Revoke a program for grant and revoke app access](diagrams/sequence-revoke-a-program.png)
+
+[PlantUML source](diagrams/sequence-revoke-a-program.puml)

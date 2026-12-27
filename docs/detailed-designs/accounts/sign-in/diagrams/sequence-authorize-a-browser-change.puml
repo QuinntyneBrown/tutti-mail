@@ -1,0 +1,53 @@
+@startuml
+title UML sequence behaviour — Authorize a browser change
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Household member" as p
+box "Frontend — Web app" #E0F2FE
+  participant "SessionStore" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as a
+  participant "Authentication" as h
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as c
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> g : Submit an account change
+g -> h : PATCH /api/v1/account with cookie and CSRF header
+alt Foreign origin
+h --> g : 403 csrf [L2-011]
+else Origin accepted
+h -> c : Resolve session
+c -> s : Check expiry and account state
+s --> c : Session data
+c --> h : Identity
+alt Wrong CSRF value
+h --> g : 403 csrf [L2-011]
+else Valid request
+h -> a : Dispatch account update
+a --> h : Updated account
+h --> g : Account response
+end
+end
+g --> p : Report result
+@enduml

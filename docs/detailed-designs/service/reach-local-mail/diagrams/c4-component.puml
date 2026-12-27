@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Reach the local mail service
+
+Container_Boundary(client, "Browser") {
+  Component(f, "Health client", "HTTPS client", "Requests status")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "ServerApp", "C#", "Routes HTTPS requests")
+  Component(b, "PrivateNetwork", "C#", "Checks address and host")
+  Component(c, "SmtpService", "C#", "Guards the SMTP greeting")
+}
+ContainerDb(s, "ServerOptions", "Memory", "Port and address settings")
+Rel(f, a, "GET health")
+Rel(a, b, "Checks peer and host")
+Rel(c, b, "Checks peer")
+Rel(a, s, "Reads ports")
+Rel(c, s, "Reads ports")
+@enduml

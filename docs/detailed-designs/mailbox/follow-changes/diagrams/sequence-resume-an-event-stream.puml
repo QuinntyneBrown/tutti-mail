@@ -1,0 +1,61 @@
+@startuml
+title UML sequence behaviour — Resume an event stream
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Signed-in reader" as p
+box "Frontend — Web app" #E0F2FE
+  participant "LiveEvents" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "EventStream" as a
+  participant "MailEndpoints" as h
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "EventHub" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "events" as s
+end box
+
+p -> f : Return to mailbox
+f -> a : GET events with Last-Event-ID
+a -> s : Read sequence bounds [L2-037]
+s --> a : Oldest and newest
+alt Invalid or outside retention
+a --> f : resync with current position
+f -> h : Reload current mailbox
+h --> f : Current data
+else Valid position
+a -> s : Read later events for account
+s --> a : Ordered batch
+a --> f : Replay changes
+end
+a -> b : Wait for account signal
+alt Change committed
+b --> a : Wake reader
+a -> s : Read next events
+s --> a : Batch
+a --> f : Send changes
+f -> f : Collect changes for 60 ms
+f -> h : Refresh rows and counts
+h --> f : Current view
+f --> p : Show changes
+else Idle for 15 seconds
+a --> f : Keep-alive comment
+end
+@enduml

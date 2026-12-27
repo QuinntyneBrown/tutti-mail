@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Grant and revoke app access
+
+class "AppsPage" as type_Apps {
+  +name: WritableSignal<string>
+  +create(): Promise<void>
+  +revoke(): Promise<void>
+}
+
+class "AppToken" as type_Token {
+  +Id: string
+  +Name: string
+  +Scopes: string[]
+  +LastUsedAt: DateTimeOffset?
+}
+
+class "AccountEndpoints" as type_Endpoints {
+  +{static} MapAccounts(app: IEndpointRouteBuilder): void
+}
+
+class "AccountStore" as type_Tokens {
+  +FindToken(secret: string): Identity?
+  +RevokeToken(accountId: string, id: string): string
+  +Tokens(accountId: string): List<AppToken>
+}
+
+class "Identity" as type_Ident {
+  +Account: Account
+  +TokenId: string?
+  +Scopes: string[]
+}
+
+class "Caller" as type_Caller {
+  +Identity: Identity
+  +Has(scope: string): bool
+}
+
+type_Apps ..> type_Token : lists
+type_Endpoints ..> type_Tokens : manages
+type_Tokens ..> type_Token : returns metadata
+type_Tokens ..> type_Ident : resolves
+type_Caller --> type_Ident : holds
+@enduml

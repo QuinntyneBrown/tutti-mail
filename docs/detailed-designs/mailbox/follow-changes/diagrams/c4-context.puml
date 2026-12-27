@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Follow mailbox changes
+
+Person(user, "Signed-in reader")
+System(mail, "Tutti Mail", "Streams changes for the account")
+Rel(user, mail, "Keeps a mailbox open")
+@enduml

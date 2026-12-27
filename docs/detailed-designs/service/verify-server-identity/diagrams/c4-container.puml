@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Containers — Verify the server identity
+
+Person(user, "Device administrator")
+System_Boundary(mail, "Tutti Mail") {
+  Container(ui, "Trust scripts", "PowerShell / Bash", "Compares the public certificate")
+  Container(server, "Mail service", "ASP.NET Core", "Issues and renews local certificates")
+  ContainerDb(storage, "Data folder", "Local files", "Authority and server certificates")
+}
+Rel(user, ui, "Checks the authority fingerprint")
+Rel(ui, server, "Connects to", "HTTPS")
+Rel(server, storage, "Uses", "Local files")
+@enduml

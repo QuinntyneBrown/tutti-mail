@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Browse a mailbox
+
+Container_Boundary(client, "Web app") {
+  Component(f, "MessageList", "Angular", "Displays a range of rows")
+  Component(g, "MailStore", "Angular", "Manages views and cursors")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "MailEndpoints", "C#", "Validates paging parameters")
+  Component(b, "Mailbox", "C#", "Counts and pages results")
+}
+ContainerDb(s, "mail.db", "SQLite", "Indexes mail by account")
+Rel(f, g, "Opens or extends a view")
+Rel(g, a, "Requests page")
+Rel(a, b, "Chooses list method")
+Rel(b, s, "Counts and orders matches")
+@enduml

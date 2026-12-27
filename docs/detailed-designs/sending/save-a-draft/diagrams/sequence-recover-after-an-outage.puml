@@ -1,0 +1,51 @@
+@startuml
+title UML sequence behaviour — Recover after an outage
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Writer" as p
+box "Frontend — Web app" #E0F2FE
+  participant "Composer" as f
+  participant "Compose" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Sending" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "drafts" as s
+  database "Local storage" as t
+end box
+
+p -> f : Edit while offline
+f -> g : Record change
+g -> t : Save recovery copy [L2-051]
+g -> a : Try saving
+a --> g : Network failure
+g --> f : Keep dirty state
+f --> p : Display local retention
+opt Server reachable again
+g -> a : Retry draft save
+a -> b : Validate revision
+b -> s : Commit edited content
+b --> a : Saved draft
+a --> g : Confirm revision
+g -> t : Clear recovery copy
+end
+@enduml

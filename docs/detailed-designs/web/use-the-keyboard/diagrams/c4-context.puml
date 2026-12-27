@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Navigate and act by keyboard
+
+Person(user, "Keyboard user")
+System(mail, "Tutti Mail", "Applies mailbox actions")
+Rel(user, mail, "Navigates and runs commands")
+@enduml

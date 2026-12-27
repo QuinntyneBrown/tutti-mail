@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Open a view
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mailbox reader" as p
+box "Frontend — Web app" #E0F2FE
+  participant "MessageList" as f
+  participant "MailStore" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Mailbox" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Open Inbox
+f -> g : Open grouped view [L2-038]
+g -> a : GET conversations with limit 100
+opt No cached rows after 150 ms
+g --> f : Display placeholders
+end
+a -> b : List conversations
+b -> s : Count and load newest rows [L2-068]
+s --> b : Matches and count
+b --> a : Page
+alt Success
+a --> g : Items, total and cursor [L2-031]
+g --> f : Replace current view if still active
+f --> p : Show rows or empty view
+else Failure
+a --> g : Request failed
+g --> f : Mark failed view
+f --> p : Offer Retry
+end
+@enduml

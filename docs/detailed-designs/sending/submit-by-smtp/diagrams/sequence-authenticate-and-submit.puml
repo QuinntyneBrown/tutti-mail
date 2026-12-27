@@ -1,0 +1,69 @@
+@startuml
+title UML sequence behaviour — Authenticate and submit
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Device operator" as p
+box "Frontend — Mail client" #E0F2FE
+  participant "SMTP client" as f
+end box
+box "Backend — SMTP submission" #D1FADF
+  participant "SmtpService" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as b
+  participant "Sending" as c
+  participant "Outbox" as d
+end box
+box "Backend — Mail storage" #FFF4E5
+  database "accounts" as s
+  database "Outbox storage" as t
+end box
+
+p -> f : Send report
+f -> a : EHLO
+a --> f : STARTTLS without AUTH
+f -> a : STARTTLS then EHLO
+a --> f : AUTH PLAIN or LOGIN
+f -> a : Account and send token
+a -> b : Check address and scope [L2-018]
+b -> s : Find live token
+s --> b : Identity or none
+b --> a : Authentication result
+alt Invalid
+a --> f : Reject sign-in
+else Authenticated
+a --> f : Signed in
+f -> a : MAIL FROM and RCPT TO
+a -> b : Recheck token and sender [L2-017]
+b --> a : Current identity or refusal
+alt Revoked or mismatched
+a --> f : Reject transaction
+else Valid
+a --> f : Envelope accepted
+f -> a : DATA
+a -> a : Check size and headers [L2-020]
+a -> c : Resolve local envelope [L2-016]
+c --> a : Recipients
+a -> d : Accept message
+d -> t : Commit
+d --> a : Accepted
+a --> f : 250
+end
+end
+f --> p : Record result
+@enduml

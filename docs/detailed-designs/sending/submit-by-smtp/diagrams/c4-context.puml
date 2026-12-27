@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Submit mail over SMTP
+
+Person(user, "Device operator")
+System(mail, "Tutti Mail", "Accepts local submissions")
+Rel(user, mail, "Sends a device report")
+@enduml

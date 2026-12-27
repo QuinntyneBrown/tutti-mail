@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Containers — Grant and revoke app access
+
+Person(user, "Account holder")
+System_Boundary(mail, "Tutti Mail") {
+  Container(ui, "Web app and program", "Angular", "Shows the secret once")
+  Container(server, "Mail service", "ASP.NET Core", "Enforces app permissions per request")
+  ContainerDb(storage, "Mail database", "SQLite", "Token hashes, grants and revocation time")
+}
+Rel(user, ui, "Chooses permissions for a program")
+Rel(ui, server, "Connects to", "JSON / HTTPS")
+Rel(server, storage, "Uses", "SQLite")
+@enduml

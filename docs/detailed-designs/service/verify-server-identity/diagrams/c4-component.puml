@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Verify the server identity
+
+Container_Boundary(client, "Trust scripts") {
+  Component(f, "Trust script", "PowerShell / Bash", "Checks the supplied digest")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "AccountEndpoints", "C#", "Serves public setup data")
+  Component(b, "LocalAuthority", "C#", "Issues the server certificate")
+  Component(c, "Housekeeping", "C#", "Checks renewal hourly")
+}
+ContainerDb(s, "certs", "Local files", "Keeps keys and public PEM")
+Rel(f, a, "Requests public PEM")
+Rel(a, b, "Reads authority")
+Rel(c, b, "Checks renewal")
+Rel(b, s, "Loads or saves certificates")
+@enduml

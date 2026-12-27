@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Submit a local message
+
+Container_Boundary(client, "Local program") {
+  Component(f, "API client", "API client", "Submits JSON")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "MailEndpoints", "C#", "Requires send permission")
+  Component(b, "Sending", "C#", "Validates recipients and headers")
+  Component(c, "Outbox", "C#", "Checks final size")
+}
+ContainerDb(s, "accounts", "SQLite and files", "Resolves local recipients")
+ContainerDb(t, "Message files", "Disk", "Stores encoded mail")
+Rel(f, a, "POST send")
+Rel(a, b, "Calls Send")
+Rel(b, s, "Resolves recipients")
+Rel(b, c, "Passes Outgoing")
+Rel(c, t, "Writes accepted mail")
+@enduml

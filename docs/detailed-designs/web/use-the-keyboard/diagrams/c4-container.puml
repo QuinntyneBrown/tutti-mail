@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Containers — Navigate and act by keyboard
+
+Person(user, "Keyboard user")
+System_Boundary(mail, "Tutti Mail") {
+  Container(ui, "Web app", "Angular", "Resolves keys and command choices")
+  Container(server, "Mail service", "ASP.NET Core", "Applies mailbox actions")
+  ContainerDb(storage, "Mail database", "SQLite", "Account entries and labels")
+}
+Rel(user, ui, "Navigates and runs commands")
+Rel(ui, server, "Connects to", "JSON / HTTPS")
+Rel(server, storage, "Uses", "SQLite")
+@enduml

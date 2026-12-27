@@ -1,0 +1,64 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Change profile and mail preferences
+
+class "SettingsAppearance" as type_Prefs {
+  +session: SessionStore
+  +set(settings: Partial<Settings>): void
+}
+
+class "SessionStore" as type_Session {
+  +account: WritableSignal<Account or null>
+  +start(): Promise<void>
+  +reload(): Promise<void>
+  +signOut(): Promise<void>
+}
+
+class "AccountEndpoints" as type_Endpoints {
+  +{static} MapAccounts(app: IEndpointRouteBuilder): void
+}
+
+class "AccountChange" as type_Patch {
+  +DisplayName: string?
+  +Signature: string?
+  +Settings: SettingsUpdate?
+}
+
+class "SettingsUpdate" as type_Diff {
+  +Theme: string?
+  +TimeZone: string?
+  +Notifications: bool?
+}
+
+class "Account" as type_Account {
+  +Id: string
+  +Address: string
+  +DisplayName: string
+  +Role: string
+  +Disabled: bool
+}
+
+class "Settings" as type_Settings {
+  +Theme: string
+  +Density: string
+  +TimeZone: string
+  +UndoSendSeconds: int
+}
+
+type_Prefs --> type_Session : uses
+type_Endpoints ..> type_Patch : accepts
+type_Patch --> type_Diff : optional settings
+type_Account --> type_Settings : stores
+type_Session ..> type_Account : displays
+@enduml

@@ -1,0 +1,59 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Create the first owner
+
+class "Setup" as type_Setup {
+  +domain: WritableSignal<string>
+  +create(): Promise<void>
+  +open(): void
+}
+
+class "SessionStore" as type_Session {
+  +account: WritableSignal<Account or null>
+  +start(): Promise<void>
+  +reload(): Promise<void>
+  +signOut(): Promise<void>
+}
+
+class "AccountEndpoints" as type_Endpoints {
+  +{static} MapAccounts(app: IEndpointRouteBuilder): void
+}
+
+class "SetupRequest" as type_SetupReq {
+  +Domain: string?
+  +LocalPart: string?
+  +DisplayName: string?
+  +Password: string?
+}
+
+class "AccountStore" as type_Store {
+  +Initialised: bool
+  +Domain: string?
+  +SetUp(domain: string?, localPart: string?, displayName: string?, password: string?): Account
+  +Get(id: string): Account
+}
+
+class "Account" as type_Account {
+  +Id: string
+  +Address: string
+  +DisplayName: string
+  +Role: string
+  +Disabled: bool
+}
+
+type_Setup --> type_Session : uses
+type_Endpoints ..> type_SetupReq : accepts
+type_Endpoints ..> type_Store : calls
+type_Store ..> type_Account : creates
+@enduml

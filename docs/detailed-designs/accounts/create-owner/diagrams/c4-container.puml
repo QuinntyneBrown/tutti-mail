@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Containers — Create the first owner
+
+Person(user, "Server operator")
+System_Boundary(mail, "Tutti Mail") {
+  Container(ui, "Web app", "Angular", "Collects domain and owner details")
+  Container(server, "Mail service", "ASP.NET Core", "Creates the owner once on loopback")
+  ContainerDb(storage, "Mail database", "SQLite", "Domain and owner account")
+}
+Rel(user, ui, "Sets up a household")
+Rel(ui, server, "Connects to", "JSON / HTTPS")
+Rel(server, storage, "Uses", "SQLite")
+@enduml

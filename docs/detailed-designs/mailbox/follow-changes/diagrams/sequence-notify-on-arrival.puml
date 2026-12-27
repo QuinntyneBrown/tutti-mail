@@ -1,0 +1,52 @@
+@startuml
+title UML sequence behaviour — Notify on arrival
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Signed-in reader" as p
+box "Frontend — Web app" #E0F2FE
+  participant "LiveEvents" as f
+  participant "Notifications" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "EventStream" as a
+  participant "MailEndpoints" as h
+end box
+box "Backend — Mail database" #FFF4E5
+  database "entries" as t
+end box
+
+p -> g : Enable notifications
+g -> g : Request permission [L2-052]
+alt Denied
+g --> p : Keep switch off
+else Granted and enabled
+a --> f : message.created [L2-037]
+f -> g : Check arrival
+opt Tab outside foreground
+g -> h : GET message
+h -> t : Read current entry
+t --> h : Message
+h --> g : Sender, subject and read state
+opt Unread from another account
+g --> p : Tagged notification [L2-052]
+p -> g : Open alert
+g -> g : Focus app and open thread
+end
+end
+end
+@enduml

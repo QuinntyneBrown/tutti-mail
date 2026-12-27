@@ -1,0 +1,55 @@
+@startuml
+title UML sequence behaviour — Download or remove a file
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mail user" as p
+box "Frontend — Web app" #E0F2FE
+  participant "Composer" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Attachments" as b
+  participant "Mime" as c
+end box
+box "Backend — Mail storage" #FFF4E5
+  database "mail.db" as s
+  database "File store" as t
+end box
+
+p -> f : Choose a file action
+f -> a : Request attachment by ID
+a -> b : Resolve account and file
+b -> s : Check entry or upload ownership
+s --> b : Matching metadata or absent
+alt No access
+b --> a : Missing [L2-026]
+a --> f : 404
+else Download delivered file
+b -> t : Read message
+b -> c : Decode part
+c --> b : Bytes
+b --> a : Name and content
+a --> f : Inert attachment download
+else Delete referenced upload
+b --> a : In use
+a --> f : 409 in_use
+end
+f --> p : Show result
+@enduml

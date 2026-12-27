@@ -1,0 +1,65 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Delay or undo a send
+
+class "Composer" as type_Editor {
+  +compose: Compose
+  +typed(): void
+  +paste(event: ClipboardEvent): void
+}
+
+class "Compose" as type_Submit {
+  +sending: WritableSignal<boolean>
+  +send(): Promise<void>
+  -follow(submission: Submission, seconds: number): void
+}
+
+class "MailEndpoints" as type_MailApiRoutes {
+  +{static} MapMail(app: IEndpointRouteBuilder): void
+}
+
+class "Sending" as type_Send {
+  +Send(caller: Identity, request: SendRequest, idempotencyKey: string?): Submission
+  +SendDraft(caller: Identity, draftId: string, revision: int?, undoSeconds: int?, idempotencyKey: string?): Submission
+}
+
+class "Outbox" as type_Pending {
+  +Folder: string
+  +Accept(outgoing: Outgoing): Submission
+  +Get(accountId: string, id: string): Submission
+  +Undo(accountId: string, id: string): Submission
+}
+
+class "Submission" as type_Result {
+  +Id: string
+  +State: string
+  +SendAt: DateTimeOffset
+  +MessageId: string?
+  +DraftId: string?
+}
+
+class "Outgoing" as type_Outgoing {
+  +Sender: Account
+  +Mime: MimeMessage
+  +Recipients: List<Recipient>
+  +SendAfter: DateTimeOffset
+  +AppName: string?
+}
+
+type_Editor --> type_Submit : delegates to
+type_MailApiRoutes ..> type_Send : invokes
+type_Send --> type_Pending : queues through
+type_Pending ..> type_Result : returns
+type_Pending ..> type_Outgoing : accepts
+@enduml

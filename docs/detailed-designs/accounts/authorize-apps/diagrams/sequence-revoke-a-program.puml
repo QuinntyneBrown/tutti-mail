@@ -1,0 +1,50 @@
+@startuml
+title UML sequence behaviour — Revoke a program
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Account holder" as p
+box "Frontend — Web app and program" #E0F2FE
+  participant "AppsPage" as f
+  participant "Program" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as a
+  participant "Authentication" as h
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as b
+  participant "EventHub" as c
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Confirm revocation
+f -> a : DELETE /api/v1/tokens/{id}
+a -> b : RevokeToken
+b -> s : Record revocation time [L2-014]
+s --> b : Commit
+b -> c : Signal active streams
+b --> a : Token name for audit
+a --> f : 204
+f --> p : Remove from active list
+g -> h : Retry with old credential
+h -> b : FindToken
+b --> h : No active token
+h --> g : 401
+@enduml

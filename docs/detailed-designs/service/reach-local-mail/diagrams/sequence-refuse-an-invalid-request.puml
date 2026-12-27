@@ -1,0 +1,45 @@
+@startuml
+title UML sequence behaviour — Refuse an invalid request
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Household operator" as p
+box "Frontend — Browser" #E0F2FE
+  participant "Health client" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "ServerApp" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "PrivateNetwork" as b
+end box
+
+p -> f : Request a resource
+f -> a : Connect
+a -> b : Check peer and host [L2-002]
+alt Outside network
+b --> a : Disallowed peer
+a --> f : Close before processing HTTP
+else Unrecognized host
+b --> a : Disallowed host
+a --> f : 421 wrong_host
+else Unknown API route
+b --> a : Admitted
+a --> f : 404 not_found [L2-004]
+end
+f --> p : Report failure
+@enduml

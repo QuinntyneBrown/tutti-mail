@@ -1,0 +1,44 @@
+@startuml
+title UML sequence behaviour — Forward editable file copies
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mail reader" as p
+box "Frontend — Web app" #E0F2FE
+  participant "MessageView" as f
+  participant "Compose" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+
+p -> f : Choose Forward
+f -> g : Start with blank recipients
+g -> g : Quote headers and body [L2-044]
+loop Each original attachment
+g -> a : GET attachment
+alt Available
+a --> g : File bytes
+g -> a : POST new upload
+a --> g : Removable attachment
+else Copy failed
+a --> g : Error
+g --> f : Name unavailable file
+end
+end
+g --> p : Display editable forward
+@enduml

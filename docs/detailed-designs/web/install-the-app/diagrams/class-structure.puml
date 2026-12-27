@@ -1,0 +1,62 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Install and reconnect the web app
+
+class "LiveEvents" as type_Events {
+  +start(): void
+  +stop(): void
+  -schedule(): void
+  -apply(): void
+}
+
+class "Connection" as type_Connection {
+  +online: WritableSignal<boolean>
+  +lastSync: WritableSignal<Date or null>
+  +lost(): void
+  +reached(): void
+  +check(): Promise<void>
+}
+
+class "SessionStore" as type_Session {
+  +account: WritableSignal<Account or null>
+  +start(): Promise<void>
+  +reload(): Promise<void>
+  +signOut(): Promise<void>
+}
+
+class "MailStore" as type_Mail {
+  +rows: WritableSignal<Row[]>
+  +open(view: View): Promise<void>
+  +loadMore(): Promise<void>
+  +refresh(changed: ReadonlySet<string>): Promise<void>
+}
+
+class "ServerApp" as type_Server {
+  +{static} Version: string
+  +{static} Build(args: string[], replace: Action<IServiceCollection>?): WebApplication
+}
+
+class "ServerOptions" as type_Opts {
+  +Port: int
+  +SmtpPort: int
+  +Listen: IPAddress?
+  +ComputerName: string
+  +{static} From(configuration: IConfiguration): ServerOptions
+}
+
+type_Events --> type_Connection : observes availability
+type_Events --> type_Session : reloads
+type_Events --> type_Mail : refreshes
+type_Server ..> type_Opts : configures listener from
+@enduml

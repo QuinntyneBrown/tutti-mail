@@ -1,0 +1,58 @@
+@startuml
+title UML sequence behaviour — Schedule and track delivery
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Writer" as p
+box "Frontend — Web app" #E0F2FE
+  participant "Composer" as f
+  participant "Compose" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Sending" as b
+  participant "Outbox" as c
+end box
+box "Backend — Mail storage" #FFF4E5
+  database "submissions" as s
+  database "drafts" as t
+end box
+
+p -> f : Send draft
+f -> g : Send saved revision
+g -> a : POST draft send with key
+a -> b : Choose delay [L2-027]
+b -> c : Accept for scheduled time
+c -> s : Store pending submission
+c -> t : Hide draft
+c --> b : Submission
+b --> a : Pending
+a --> g : 202 and ID
+g --> f : Show countdown
+loop Until terminal state
+g -> a : GET submission
+a -> c : Get by account and ID
+c -> s : Read state
+s --> c : Current row
+c --> a : Submission
+a --> g : Pending or delivered
+end
+g --> f : Delivered with message ID
+f --> p : Confirm send
+@enduml

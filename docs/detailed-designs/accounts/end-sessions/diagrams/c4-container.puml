@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Containers — End access on other devices
+
+Person(user, "Account holder")
+System_Boundary(mail, "Tutti Mail") {
+  Container(ui, "Web app", "Angular", "Lists sessions and changes passwords")
+  Container(server, "Mail service", "ASP.NET Core", "Ends selected sessions and signals streams")
+  ContainerDb(storage, "Mail database", "SQLite", "Active sessions for one account")
+}
+Rel(user, ui, "Reviews signed-in devices")
+Rel(ui, server, "Connects to", "JSON / HTTPS")
+Rel(server, storage, "Uses", "SQLite")
+@enduml

@@ -1,0 +1,53 @@
+@startuml
+title UML sequence behaviour — Scroll into another page
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mailbox reader" as p
+box "Frontend — Web app" #E0F2FE
+  participant "MessageList" as f
+  participant "MailStore" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Mailbox" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Scroll toward end
+f -> f : Locate range from offsets [L2-069]
+f -> g : Load more
+g -> a : Request next cursor
+alt Invalid cursor or limit
+a --> g : 400 [L2-031]
+g --> f : Show request error
+else Valid cursor
+a -> b : Continue after last sort key
+b -> s : Select next slice
+s --> b : Matching entries
+b --> a : Next page
+a --> g : Items and cursor or null
+g -> g : Discard stale results and duplicates
+g --> f : Append rows
+f -> f : Render nearby items only
+end
+f --> p : Keep scroll position
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+title UML sequence behaviour — Refuse a mixed envelope
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Script operator" as p
+box "Frontend — Local program" #E0F2FE
+  participant "API client" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Sending" as b
+end box
+box "Backend — Mail storage" #FFF4E5
+  database "accounts" as s
+end box
+
+p -> f : Include a local recipient and an invalid one
+f -> a : Send message
+a -> b : Resolve recipients
+alt Outside domain
+b --> a : not_local_domain [L2-016]
+else Unknown local account
+b -> s : Look up recipients
+s --> b : Missing address
+b --> a : unknown_recipient [L2-016]
+end
+a --> f : 422 with refused addresses
+f --> p : Report no delivery
+@enduml

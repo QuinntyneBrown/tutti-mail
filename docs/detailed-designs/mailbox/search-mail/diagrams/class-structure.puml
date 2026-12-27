@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Search local mail
+
+class "Topbar" as type_Bar {
+  +type(value: string): void
+  +choose(suggestion: Suggestion): void
+  +submit(query: string): void
+  +clear(): void
+}
+
+class "Suggestion" as type_Option {
+  +Query: string
+  +Kind: string
+  +Label: string?
+}
+
+class "Mailbox" as type_Suggest {
+  +Suggestions(accountId: string, typed: string): List<Suggestion>
+  +Directory(text: string?): List<Address>
+}
+
+class "MailEndpoints" as type_MailApiRoutes {
+  +{static} MapMail(app: IEndpointRouteBuilder): void
+}
+
+class "Mailbox" as type_Browse {
+  +Messages(account: Account, query: string?, label: string?, cursor: string?, limit: int): Page<MessageSummary>
+  +Conversations(account: Account, query: string?, label: string?, cursor: string?, limit: int): Page<ConversationSummary>
+}
+
+class "Filter" as type_Filter {
+  +{static} For(accountId: string, query: string?, label: string?, zone: TimeZoneInfo): Filter
+  +Where: string
+  +IncludesHidden: bool
+  +Values: List<object?>
+}
+
+type_Bar ..> type_Option : selects
+type_Suggest ..> type_Option : returns
+type_MailApiRoutes ..> type_Suggest : requests suggestions
+type_MailApiRoutes ..> type_Browse : requests results
+type_Browse ..> type_Filter : constructs
+@enduml

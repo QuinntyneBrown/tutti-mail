@@ -1,0 +1,43 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Attach and download files
+
+class "MailEndpoints" as type_MailApiRoutes {
+  +{static} MapMail(app: IEndpointRouteBuilder): void
+}
+
+class "Attachments" as type_Files {
+  +Folder: string
+  +Upload(accountId: string, name: string?, contentType: string?, content: byte[], inline: bool): AttachmentInfo
+  +DeleteUpload(accountId: string, id: string): void
+}
+
+class "AttachmentInfo" as type_FileInfo {
+  +Id: string
+  +Name: string
+  +Size: long
+  +Inline: bool
+  +ContentId: string?
+}
+
+class "Mime" as type_Mime {
+  +{static} MaxParts: int
+  +{static} SafeName(name: string?): string
+  +{static} Parse(stream: Stream): MimeMessage
+}
+
+type_MailApiRoutes ..> type_Files : delegates
+type_Files ..> type_FileInfo : returns
+type_Files ..> type_Mime : extracts parts
+@enduml

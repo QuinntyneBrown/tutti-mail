@@ -1,0 +1,67 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Navigate and act by keyboard
+
+class "AppShell" as type_Shell {
+  +reading: Signal<boolean>
+  +compact: Signal<boolean>
+  +writing: Signal<boolean>
+  +key(event: KeyboardEvent): void
+  +skip(): void
+}
+
+class "Ui" as type_UI {
+  +open(row: Row): void
+  +back(): void
+  +act(action: Action, rows: Row[], labelId?: string): Promise<void>
+  +search(query: string): void
+}
+
+class "Commands" as type_Commands {
+  +available(): Command[]
+}
+
+class "Palette" as type_Palette {
+  +typed: WritableSignal<string>
+  +active: WritableSignal<number>
+  +key(event: KeyboardEvent): void
+  +type(value: string): void
+}
+
+class "MailStore" as type_Act {
+  +rows: WritableSignal<Row[]>
+  +act(action: Action, rows: Row[], labelId?: string, quiet?: boolean): Promise<boolean>
+}
+
+class "Mailbox" as type_Organize {
+  +Apply(accountId: string, isSession: bool, request: ActionRequest): List<string>
+  +Labels(accountId: string): List<Label>
+  +SaveLabel(accountId: string, id: string?, name: string?, colour: string?): Label
+  +DeleteLabel(accountId: string, id: string): void
+}
+
+class "ActionRequest" as type_Action {
+  +Action: string?
+  +MessageIds: string[]?
+  +ConversationIds: string[]?
+  +LabelId: string?
+}
+
+type_Shell --> type_UI : dispatches to
+type_Shell --> type_Commands : initializes
+type_Palette --> type_Commands : lists choices from
+type_Commands --> type_UI : selects actions through
+type_UI --> type_Act : changes rows through
+type_Organize ..> type_Action : applies
+@enduml

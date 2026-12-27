@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Containers — Install and reconnect the web app
+
+Person(user, "Household member")
+System_Boundary(mail, "Tutti Mail") {
+  Container(ui, "Installed app", "Angular + worker", "Caches the app interface")
+  Container(server, "Mail service", "ASP.NET Core", "Hosts the app and reports health")
+  ContainerDb(storage, "App files", "Local resources", "Manifest, icons, scripts and styles")
+}
+Rel(user, ui, "Installs and reopens Tutti Mail")
+Rel(ui, server, "Connects to", "HTTPS")
+Rel(server, storage, "Uses", "Local resources")
+@enduml

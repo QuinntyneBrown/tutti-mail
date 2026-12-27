@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Write and recover a draft
+
+Container_Boundary(client, "Web app") {
+  Component(f, "Composer", "Angular", "Edits text and recipients")
+  Component(g, "Compose", "Angular", "Schedules saves and recovery")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "MailEndpoints", "C#", "Maps draft operations")
+  Component(b, "Sending", "C#", "Checks revisions")
+}
+ContainerDb(s, "drafts", "SQLite", "Stores editable content")
+ContainerDb(t, "Local storage", "Browser", "One recovery copy per account")
+Rel(f, g, "Reports edits")
+Rel(g, t, "Keeps unsaved text")
+Rel(g, a, "POST or PUT draft")
+Rel(a, b, "Saves revision")
+Rel(b, s, "Checks and writes")
+@enduml

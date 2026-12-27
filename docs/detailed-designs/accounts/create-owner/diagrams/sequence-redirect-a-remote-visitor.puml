@@ -1,0 +1,41 @@
+@startuml
+title UML sequence behaviour — Redirect a remote visitor
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Server operator" as p
+box "Frontend — Web app" #E0F2FE
+  participant "Setup" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as b
+end box
+
+p -> f : Open setup on another computer
+f -> a : GET /api/v1/setup
+a -> b : Read initialization state
+b --> a : No accounts
+a --> f : canSetUp is false [L2-005]
+f --> p : Show local setup instructions
+opt Direct creation attempt
+f -> a : POST /api/v1/setup
+a --> f : 403 setup_not_local
+end
+@enduml

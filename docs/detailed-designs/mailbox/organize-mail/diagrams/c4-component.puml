@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Organize and remove mail
+
+Container_Boundary(client, "Web app") {
+  Component(f, "MailStore", "Angular", "Changes rows and offers Undo")
+  Component(g, "LabelStore", "Angular", "Edits personal labels")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "MailEndpoints", "C#", "Accepts labels and actions")
+  Component(b, "Mailbox", "C#", "Validates and changes entries")
+  Component(c, "Housekeeping", "C#", "Expires old copies")
+}
+ContainerDb(s, "mail.db", "SQLite", "Stores counts and associations")
+Rel(f, a, "Posts actions")
+Rel(g, a, "Saves label")
+Rel(a, b, "Runs account change")
+Rel(b, s, "Writes atomically")
+Rel(c, b, "Removes expired entries")
+@enduml

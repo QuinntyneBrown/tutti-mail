@@ -1,0 +1,53 @@
+@startuml
+title UML sequence behaviour — Change access and review activity
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Owner" as p
+box "Frontend — Web app" #E0F2FE
+  participant "PeoplePage" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Disable a member
+f -> a : PATCH account
+a -> b : Administer [L2-007]
+alt Target is owner
+b --> a : Refuse disable
+a --> f : 409
+else Member
+b -> s : Disable and delete sessions
+s --> b : Commit
+b --> a : Updated account
+a -> b : Audit account_disabled [L2-009]
+b -> s : Append action without mail
+a --> f : Updated account
+f -> a : GET /api/v1/audit with limit 30
+a -> b : ReadAudit
+b --> a : Newest events first
+a --> f : Audit page
+f --> p : Refresh People
+end
+@enduml

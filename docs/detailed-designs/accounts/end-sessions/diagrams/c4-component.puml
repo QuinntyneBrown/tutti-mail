@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — End access on other devices
+
+Container_Boundary(client, "Web app") {
+  Component(f, "SettingsProfile", "Angular", "Lists active devices")
+  Component(g, "LiveEvents", "Angular", "Rechecks remote session")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "AccountEndpoints", "C#", "Accepts session changes")
+  Component(h, "EventStream", "C#", "Revalidates the stream")
+  Component(b, "AccountStore", "C#", "Ends selected sessions")
+  Component(c, "EventHub", "C#", "Wakes waiting streams")
+}
+ContainerDb(s, "mail.db", "SQLite", "Sessions and password hashes")
+Rel(f, a, "Ends access")
+Rel(a, b, "Changes sessions")
+Rel(b, s, "Deletes rows")
+Rel(b, c, "Signals")
+Rel(h, c, "Waits for change")
+Rel(h, b, "Checks identity")
+Rel(g, h, "Listens")
+@enduml

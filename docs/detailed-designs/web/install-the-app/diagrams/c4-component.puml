@@ -1,0 +1,24 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Install and reconnect the web app
+
+Container_Boundary(client, "Installed app") {
+  Component(f, "Browser", "Angular + worker", "Installs manifest and displays app")
+  Component(g, "Angular service worker", "Angular + worker", "Caches interface assets")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "ServerApp", "C#", "Serves static files and health")
+  Component(b, "AccountEndpoints", "C#", "Returns current account")
+}
+ContainerDb(s, "Web output", "Local resources", "Local bundles and icons")
+ContainerDb(t, "mail.db", "SQLite", "Account and mailbox state")
+Rel(f, g, "Installs worker")
+Rel(f, a, "Checks health")
+Rel(g, a, "Loads interface")
+Rel(a, s, "Reads local files")
+Rel(a, b, "Routes account request")
+Rel(b, t, "Reads account")
+@enduml

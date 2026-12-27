@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Containers — Browse a mailbox
+
+Person(user, "Mailbox reader")
+System_Boundary(mail, "Tutti Mail") {
+  Container(ui, "Web app", "Angular", "Loads and displays rows")
+  Container(server, "Mail service", "ASP.NET Core", "Pages through matching mail")
+  ContainerDb(storage, "Mail database", "SQLite", "Account entries, drafts and labels")
+}
+Rel(user, ui, "Browses folders and labels")
+Rel(ui, server, "Connects to", "JSON / HTTPS")
+Rel(server, storage, "Uses", "SQLite")
+@enduml

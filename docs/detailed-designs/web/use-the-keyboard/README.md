@@ -1,0 +1,78 @@
+# Navigate and act by keyboard
+
+## Overview
+
+A shortcut maps a key or short key sequence to an action. The command palette is a searchable dialog of available actions. Both operate on the current mailbox selection or open message.
+
+## Description
+
+`AppShell.key` handles Control or Command with K before the single-key preference check. The palette and help dialog retain focus until dismissal. Escape closes the active interaction. The shell leaves ordinary typing to inputs, editable content and the composer. The composer handles Control or Command with Enter for Send.
+
+`shortcut` maps J and K to cursor movement, X to selection and Enter to opening a row. G starts a 1.5-second window for I, S, T, D or A to open Inbox, Starred, Sent, Drafts or All mail. Slash focuses search, C starts a draft and the question mark opens help.
+
+`Ui` resolves the current targets. E archives, the number sign bins, the exclamation mark reports spam, U toggles read, S toggles star, L opens labels and Z invokes Undo. In a conversation R, A and F open reply, reply all and forward.
+
+`Commands.available` supplies actions for the current context. `Palette` filters them and runs the highlighted choice. A mailbox change uses the same `MailStore.act` and account checks as a toolbar action.
+
+**Implementation** · [shortcuts.ts](../../../../web/src/app/app-shell/shortcuts.ts) · [app-shell.ts](../../../../web/src/app/app-shell/app-shell.ts) · [composer.ts](../../../../web/src/app/composer/composer.ts) · [palette.ts](../../../../web/src/app/palette/palette.ts)
+
+**Related checks** · [keyboard.spec.ts](../../../../e2e/tests/keyboard.spec.ts)
+
+## Requirements
+
+| L2 ID | Refines (L1) | Requirement |
+| --- | --- | --- |
+| `L2-048` | `L1-008` | The app must offer keyboard shortcuts without intercepting ordinary editing. |
+| `L2-049` | `L1-008` | People must be able to discover commands and use dialogs without leaving the keyboard. |
+
+**Acceptance criteria** · [L2-048](../../../specs/L2.md#l2-048-keyboard-navigation-and-actions) · [L2-049](../../../specs/L2.md#l2-049-command-palette-and-shortcut-help) · [Design index](../../README.md)
+
+## Diagrams
+
+### System context
+
+The keyboard user can reach an action by name even with single-key shortcuts disabled.
+
+![System context for navigate and act by keyboard](diagrams/c4-context.png)
+
+[PlantUML source](diagrams/c4-context.puml)
+
+### Containers
+
+Selection and focus stay local. Commands that change mail use the account API.
+
+![Containers for navigate and act by keyboard](diagrams/c4-container.png)
+
+[PlantUML source](diagrams/c4-container.puml)
+
+### Components
+
+The shell handles shortcuts and the palette lists commands. Both delegate mailbox actions through the same client state.
+
+![Components for navigate and act by keyboard](diagrams/c4-component.png)
+
+[PlantUML source](diagrams/c4-component.puml)
+
+### Class structure
+
+`AppShell` uses `Ui` for targets. `Commands` and `Palette` expose those actions by name.
+
+![Class structure for navigate and act by keyboard](diagrams/class-structure.png)
+
+[PlantUML source](diagrams/class-structure.puml)
+
+### Behaviour — Use a mail shortcut
+
+Ordinary text entry consumes letter keys. Only an eligible shortcut reaches the mail operation.
+
+![Behaviour — Use a mail shortcut for navigate and act by keyboard](diagrams/sequence-use-a-mail-shortcut.png)
+
+[PlantUML source](diagrams/sequence-use-a-mail-shortcut.puml)
+
+### Behaviour — Choose a command
+
+The palette shortcut works independently of the single-key setting. Escape leaves mail unchanged.
+
+![Behaviour — Choose a command for navigate and act by keyboard](diagrams/sequence-choose-a-command.png)
+
+[PlantUML source](diagrams/sequence-choose-a-command.puml)

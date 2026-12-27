@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Deliver and group local mail
+
+Person(user, "Mail client operator")
+System(mail, "Tutti Mail", "Delivers one copy per account")
+Rel(user, mail, "Submits and checks a message")
+@enduml

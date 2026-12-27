@@ -1,0 +1,48 @@
+@startuml
+title UML sequence behaviour — Add a member
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Owner" as p
+box "Frontend — Web app" #E0F2FE
+  participant "PeoplePage" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Enter member details
+f -> a : POST /api/v1/accounts
+a -> b : Check local part and password [L2-006]
+b -> s : Check address and insert
+alt Duplicate address
+s --> b : Already present
+b --> a : Conflict
+a --> f : 409
+else New member
+s --> b : Account
+b --> a : Member details
+a --> f : 201
+end
+f --> p : Display result
+@enduml

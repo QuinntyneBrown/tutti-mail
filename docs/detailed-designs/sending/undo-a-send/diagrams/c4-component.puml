@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Delay or undo a send
+
+Container_Boundary(client, "Web app") {
+  Component(f, "Composer", "Angular", "Offers Send and Undo")
+  Component(g, "Compose", "Angular", "Follows submission status")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "MailEndpoints", "C#", "Maps send and undo")
+  Component(b, "Sending", "C#", "Selects delay and checks key")
+  Component(c, "Outbox", "C#", "Commits state changes")
+}
+ContainerDb(s, "submissions", "SQLite", "State and key per account")
+ContainerDb(t, "drafts", "SQLite", "Hidden until cancelled")
+Rel(f, g, "Sends draft")
+Rel(g, a, "Submits or cancels")
+Rel(a, b, "Calls SendDraft")
+Rel(b, c, "Accepts outgoing mail")
+Rel(a, c, "Gets or cancels submission")
+Rel(c, s, "Checks state")
+Rel(c, t, "Hides or restores draft")
+@enduml

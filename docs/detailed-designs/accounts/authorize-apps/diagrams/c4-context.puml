@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Grant and revoke app access
+
+Person(user, "Account holder")
+System(mail, "Tutti Mail", "Enforces app permissions per request")
+Rel(user, mail, "Chooses permissions for a program")
+@enduml

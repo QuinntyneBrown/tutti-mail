@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Manage household members
+
+Container_Boundary(client, "Web app") {
+  Component(f, "PeoplePage", "Angular", "Lists accounts and recent changes")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(a, "AccountEndpoints", "C#", "Requires owner session")
+  Component(b, "AccountStore", "C#", "Changes accounts and sessions")
+  Component(c, "Mailbox", "C#", "Finds enabled people")
+  Component(h, "MailEndpoints", "C#", "Exposes directory lookup")
+}
+ContainerDb(s, "mail.db", "SQLite", "Accounts and audit history")
+Rel(f, a, "Requests changes")
+Rel(a, b, "Administers accounts")
+Rel(b, s, "Writes history")
+Rel(h, c, "Searches directory")
+Rel(c, s, "Reads enabled names")
+@enduml

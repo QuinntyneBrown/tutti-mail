@@ -1,0 +1,44 @@
+@startuml
+title UML sequence behaviour — Restore the theme
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Account holder" as p
+box "Frontend — Web app" #E0F2FE
+  participant "SettingsAppearance" as f
+  participant "SessionStore" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as b
+end box
+
+p -> f : Open Appearance
+g -> a : GET /api/v1/session
+a -> b : Resolve account
+b --> a : Saved settings
+a --> g : Session
+alt System theme
+g -> g : Clear theme override [L2-047]
+else Light or dark
+g -> g : Apply and remember explicit theme
+end
+g --> f : Reflect selected option
+f --> p : Display current theme
+@enduml

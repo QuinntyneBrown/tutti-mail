@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Reply or forward a message
+
+class "MessageView" as type_View {
+  +message: InputSignal<Message>
+  +reply(): void
+}
+
+class "Compose" as type_ComposeReply {
+  +sending: WritableSignal<boolean>
+  +reply(message: Message, all: boolean): void
+  +forward(message: Message): Promise<void>
+  +send(): Promise<void>
+}
+
+class "Message" as type_WebMessage {
+  +id: string
+  +subject: string
+  +text: string
+  +attachments: Attachment[]
+}
+
+class "Sending" as type_Send {
+  +Send(caller: Identity, request: SendRequest, idempotencyKey: string?): Submission
+}
+
+class "SendRequest" as type_Request {
+  +To: string[]?
+  +Cc: string[]?
+  +Bcc: string[]?
+  +ReplyAll: bool?
+  +ForwardMessageId: string?
+  +UndoSeconds: int?
+}
+
+class "Submission" as type_Result {
+  +Id: string
+  +State: string
+  +SendAt: DateTimeOffset
+  +MessageId: string?
+  +DraftId: string?
+}
+
+type_View --> type_ComposeReply : starts response
+type_ComposeReply ..> type_WebMessage : quotes
+type_Send ..> type_Request : interprets
+type_Send ..> type_Result : returns
+@enduml

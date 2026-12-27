@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Submit a local message
+
+Person(user, "Script operator")
+System(mail, "Tutti Mail", "Builds an authenticated local message")
+Rel(user, mail, "Submits local mail")
+@enduml

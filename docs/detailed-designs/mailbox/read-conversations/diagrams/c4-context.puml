@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Read a conversation safely
+
+Person(user, "Mailbox reader")
+System(mail, "Tutti Mail", "Reads entries and cleans sender HTML")
+Rel(user, mail, "Opens and expands messages")
+@enduml

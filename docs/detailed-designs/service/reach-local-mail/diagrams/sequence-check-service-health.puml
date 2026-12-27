@@ -1,0 +1,40 @@
+@startuml
+title UML sequence behaviour — Check service health
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Household operator" as p
+box "Frontend — Browser" #E0F2FE
+  participant "Health client" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "ServerApp" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "PrivateNetwork" as b
+end box
+
+p -> f : Check availability
+f -> a : Open HTTPS connection
+a -> b : Check actual peer [L2-002]
+b --> a : Allowed
+f -> a : GET /api/v1/health
+a -> a : Read running version [L2-001]
+a -> a : Log pattern and status [L2-061]
+a --> f : 200 with status and version
+f --> p : Display status
+@enduml

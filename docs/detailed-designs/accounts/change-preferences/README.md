@@ -1,0 +1,76 @@
+# Change profile and mail preferences
+
+## Overview
+
+A profile combines the display name and signature with preferences for reading and sending. A partial update changes only the supplied fields. Other browsers receive a signal to reload their copy.
+
+## Description
+
+`SettingsProfile` saves the name and signature. `SettingsAppearance` updates theme, density and conversation grouping. `SettingsMail` offers undo delays of 0, 5, 10, 20 and 30 seconds. The API accepts any integer from 0 through 30.
+
+`SessionStore.update` sends `PATCH /api/v1/account`. `AccountStore.Update` validates the name, signature, time zone and choices before merging the settings. The transaction writes the account and an `account.updated` event.
+
+`Theme` saves an explicit light or dark choice locally for the next paint. System mode clears that override. `AppShell` applies the account density. Reduced motion follows the device preference independently.
+
+**Implementation** · [Models.cs](../../../../server/src/TuttiMail.Server/Accounts/Models.cs) · [AccountStore.cs](../../../../server/src/TuttiMail.Server/Accounts/AccountStore.cs) · [session.ts](../../../../web/src/app/core/session.ts) · [settings-profile.ts](../../../../web/src/app/settings-profile/settings-profile.ts) · [theme.ts](../../../../web/src/app/core/theme.ts) · [settings-appearance.html](../../../../web/src/app/settings-appearance/settings-appearance.html) · [_base.scss](../../../../web/src/styles/_base.scss)
+
+**Related checks** · [design.test.mjs](../../../../tests/design.test.mjs) · [every-page.spec.ts](../../../../e2e/tests/every-page.spec.ts)
+
+## Requirements
+
+| L2 ID | Refines (L1) | Requirement |
+| --- | --- | --- |
+| `L2-008` | `L1-002` | A signed-in person must be able to update individual preferences without losing the others. |
+| `L2-047` | `L1-008` | The app must support system, light and dark themes, compact and comfortable density, keyboard focus and reduced motion. |
+
+**Acceptance criteria** · [L2-008](../../../specs/L2.md#l2-008-profile-and-mail-preferences) · [L2-047](../../../specs/L2.md#l2-047-accessible-themes-and-motion) · [Design index](../../README.md)
+
+## Diagrams
+
+### System context
+
+People change how mail looks and how long a draft waits before delivery.
+
+![System context for change profile and mail preferences](diagrams/c4-context.png)
+
+[PlantUML source](diagrams/c4-context.puml)
+
+### Containers
+
+The server retains the account preference across devices. The browser also remembers an explicit theme for startup.
+
+![Containers for change profile and mail preferences](diagrams/c4-container.png)
+
+[PlantUML source](diagrams/c4-container.puml)
+
+### Components
+
+The API receives only changed fields. The response supplies the merged profile.
+
+![Components for change profile and mail preferences](diagrams/c4-component.png)
+
+[PlantUML source](diagrams/c4-component.puml)
+
+### Class structure
+
+`AccountChange` carries an optional `SettingsUpdate`. The account holds a complete `Settings` value.
+
+![Class structure for change profile and mail preferences](diagrams/class-structure.png)
+
+[PlantUML source](diagrams/class-structure.puml)
+
+### Behaviour — Save one preference
+
+An invalid setting fails before the service changes the saved profile.
+
+![Behaviour — Save one preference for change profile and mail preferences](diagrams/sequence-save-one-preference.png)
+
+[PlantUML source](diagrams/sequence-save-one-preference.puml)
+
+### Behaviour — Restore the theme
+
+A system theme removes the browser override. An explicit choice survives a reload.
+
+![Behaviour — Restore the theme for change profile and mail preferences](diagrams/sequence-restore-the-theme.png)
+
+[PlantUML source](diagrams/sequence-restore-the-theme.puml)

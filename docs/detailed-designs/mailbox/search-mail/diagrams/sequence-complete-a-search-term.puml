@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Complete a search term
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Mailbox reader" as p
+box "Frontend — Web app" #E0F2FE
+  participant "Topbar" as f
+  participant "MailStore" as g
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "MailEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "Mailbox" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Type a partial term
+f -> f : Wait 80 ms [L2-039]
+f -> a : Request suggestions
+a -> b : Suggestions for account [L2-036]
+b -> s : Find people, labels and subjects
+s --> b : Candidates
+b --> a : Completions with preceding terms
+a --> f : Suggestions
+alt Text still current
+f --> p : Show up to twelve choices
+p -> f : Select with arrows and Enter
+alt Ends in colon
+f --> p : Wait for value
+else Complete query
+f -> g : Open results via route
+end
+else Newer input
+f -> f : Ignore old reply
+end
+@enduml

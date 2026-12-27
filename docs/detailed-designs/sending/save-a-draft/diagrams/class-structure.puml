@@ -1,0 +1,54 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Write and recover a draft
+
+class "Composer" as type_Editor {
+  +compose: Compose
+  +typed(): void
+  +paste(event: ClipboardEvent): void
+}
+
+class "Compose" as type_Compose {
+  +saveState: WritableSignal<SaveState>
+  +save(force: boolean): Promise<void>
+  +keepAsNew(): Promise<void>
+  +loadOther(): Promise<void>
+  +restore(): void
+}
+
+class "Sending" as type_Save {
+  +Save(accountId: string, id: string?, revision: int?, content: DraftContent): Draft
+  +Get(accountId: string, id: string): Draft
+}
+
+class "Draft" as type_Draft {
+  +Id: string
+  +Revision: int
+  +Content: DraftContent
+  +UpdatedAt: DateTimeOffset
+}
+
+class "DraftContent" as type_DraftData {
+  +To: string[]?
+  +Subject: string?
+  +Html: string?
+  +AttachmentIds: string[]?
+  +ReplyToMessageId: string?
+}
+
+type_Editor --> type_Compose : edits through
+type_Save ..> type_Draft : returns
+type_Draft *-- type_DraftData : contains
+type_Save ..> type_DraftData : validates
+@enduml

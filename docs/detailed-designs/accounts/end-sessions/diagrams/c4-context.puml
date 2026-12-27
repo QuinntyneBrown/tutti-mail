@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — End access on other devices
+
+Person(user, "Account holder")
+System(mail, "Tutti Mail", "Ends selected sessions and signals streams")
+Rel(user, mail, "Reviews signed-in devices")
+@enduml
