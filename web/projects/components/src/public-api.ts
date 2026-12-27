@@ -1,0 +1,4 @@
+/** The public API of @tutti-mail/components. */
+export * from './lib/icon/icon';
+export type { IconName } from './lib/icon/icons';
+export { ICON_NAMES } from './lib/icon/icons';

@@ -1,0 +1,26 @@
+@if (page.value(); as page) {
+  <main class="gallery" data-ready>
+    @if ('list' in page && page.list) {
+      <h1>Component gallery</h1>
+      @for (component of page.list; track component.id) {
+        <h2>{{ component.id }}</h2>
+        <ul class="gallery__list">
+          @for (name of component.names; track name) {
+            <li>
+              <a [href]="'?story=' + component.id + '/' + name">{{ name }}</a> ·
+              <a [href]="'?story=' + component.id + '/' + name + '&theme=dark'">{{ name }} in Night</a>
+            </li>
+          }
+        </ul>
+      }
+    } @else if ('story' in page && page.story) {
+      <h1 class="sr-only">{{ page.title }}</h1>
+      <div data-story>
+        <ng-container *ngComponentOutlet="page.story; inputs: { story: page.name }" />
+      </div>
+    } @else {
+      <h1>No such story</h1>
+      <p><a href="?">All stories</a></p>
+    }
+  </main>
+}

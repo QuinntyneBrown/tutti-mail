@@ -38,5 +38,12 @@ run('.NET format', ['dotnet', ['format', solution, '--verify-no-changes']]);
 run('.NET tests', ['dotnet', ['test', solution, '--configuration', 'Release', '--nologo', '-m:1']]);
 run('Web unit tests', node(angular, 'test', '--watch=false'), web);
 run('Web build', node(angular, 'build'), web);
+// The component library has its own Angular workspace, so that building the app builds only the app.
+const components = path.join(web, 'projects', 'components');
+run('Component coverage', node('scripts/check-components.mjs'));
+run('Component library tests', node(angular, 'test', 'components', '--watch=false'), components);
+run('Component library build', node(angular, 'build', 'components'), components);
+run('Component gallery tests', node(angular, 'test', 'gallery', '--watch=false'), components);
+run('Component gallery build', node(angular, 'build', 'gallery'), components);
 run('Browser tests', node('e2e/run.mjs'));
 console.log('\nAll checks passed.');

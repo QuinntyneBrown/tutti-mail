@@ -25,10 +25,14 @@ npm ci
 npm test
 ```
 
+To see the component library's stories, run `npm run gallery --workspace web` and open the printed
+loopback address. `?story=icon/all&theme=dark` shows one story in one theme.
+
 | Folder | Holds |
 | --- | --- |
 | `server/` | The .NET server, and the solution for all .NET projects |
 | `web/` | The Angular web app |
+| `web/projects/components/` | The Angular component library ([coverage](web/projects/components/COVERAGE.md)) |
 | `tools/` | The `tutti-mail` command, the MCP tools and the API client |
 | `examples/` | Example Tutti workflows |
 | `installer/` | Windows installer |

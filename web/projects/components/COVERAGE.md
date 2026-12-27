@@ -1,0 +1,132 @@
+# Component library coverage
+
+One row for each component in the [design system catalog](../../../docs/design-system/src/catalog.mjs).
+[`scripts/check-components.mjs`](../../../scripts/check-components.mjs) compares the two in `npm test`.
+
+## Rules
+
+- **Source:** `docs/design-system/`: `src/catalog.mjs` (variants, states, anatomy, keyboard, common mistake,
+  layout constraint), `src/specimens.mjs` (markup), `assets/components.css` (styles), `tokens/tokens.css`
+  (tokens), `components/<id>.html` (guide). Behaviour: `docs/requirements.md` (TM-040 to TM-047) and
+  `docs/specs/L2.md` (L2-038 to L2-049). Do not change the design system to suit the code.
+- **Code:** standalone, signal inputs and outputs, OnPush, no zone.js assumptions. One folder per component in
+  `src/lib/<id>/` with `<id>.ts`, `.html`, `.scss` and `.spec.ts`. Selector prefix `tm`. Export from
+  `src/public-api.ts`.
+- **Look:** BEM class names on the design tokens. No hard-coded colours, utility classes, token copies or
+  remote fonts, images or scripts. Same as the guide in both themes from 360 px up.
+- **Behaviour:** prefer native elements. Form controls work with Angular forms. Presentational only: inputs,
+  outputs and content slots; no HTTP, router state, storage or session. Never bypass Angular's sanitiser.
+  Sender HTML stays in the sandboxed frame.
+- **Identity:** never Google's or Gmail's name, icons, colours or artwork.
+
+## Working on the library
+
+The library has its own Angular workspace in this folder, so the app's build and budgets are not affected.
+Run `npx ng test components`, `npx ng test gallery` or `npx ng build components` here; `npm test` at the
+repository root runs them all. `npm run gallery --workspace web` serves the gallery on a loopback address:
+`?story=<id>/<name>` or `?story=<id>/state-<name>`, with `&theme=dark` for Night. A story is ready when
+`main[data-ready]` is in the page.
+
+## Marking a row done
+
+Never mark a row done without evidence. A row is done when:
+
+1. Every catalog variant and state exists, follows the keyboard rules, and has accessible names and roles.
+2. `src/lib/<id>/<id>.spec.ts` tests the behaviour and names the requirement (`TM-041`, `L2-048`).
+3. It is exported from `src/public-api.ts`.
+4. `gallery/src/stories/<id>/` has `<id>.stories.ts`, its template and `stories.json`, and
+   `gallery/src/registry.ts` lists it. Story names are the catalog's names as addresses
+   (`Label left` is `label-left`).
+5. It was compared with the guide in both themes at 360 px and wider, and axe found no violations.
+
+In the row, name the spec and the number of tests under Tests, and link the stories under Story. The check
+reads the first and last cell of each row. The guides also show hover, focus, active and, for interactive
+components, disabled: cover those in the component's styles and tests, with a story where it cannot be
+reached by hovering or tabbing.
+
+## Components
+
+| Component | Variants | States | Keyboard | Tests | Story | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| button | Primary, Secondary, Ghost, Link, Danger, Leading icon, Trailing icon, Icon only, Block | loading, pressed, expanded | Enter or Space fires once. Tab advances to the next action. | – | – | open |
+| button-group | Segmented, Toolbar | pressed | Tab reaches each button. Space toggles the reading density. | – | – | open |
+| link | Inline, Standalone, External | visited | Enter follows the link. The browser owns history and visited styling. | – | – | open |
+| menu | Icons, Shortcuts, Sections, Danger, Checkable | open, checked | Enter opens. Arrows and type-ahead move through items. Escape returns to More. | – | – | open |
+| text-field | Text, Email, Password, Number, Search, Prefix, Icon, Counter | required, invalid, readonly | Tab enters. Home and End move within text. Preserve paste and password managers. | – | – | open |
+| textarea | Grow, Counter | invalid, readonly | Enter inserts a line. Tab leaves the editor. Ctrl or Command and Enter sends in the composer. | – | – | open |
+| select | Native, Placeholder | invalid | Type to match an option. Use arrows to change the native selection. | – | – | open |
+| combobox | Single, Multiple, Async | open, loading, no results | Arrows move the active option. Enter accepts. Escape closes suggestions without clearing the query. | – | – | open |
+| checkbox | Single, Group, Description | checked, indeterminate, invalid | Space changes one permission. Tab reaches the next one. | – | – | open |
+| radio-group | Vertical, Horizontal, Cards | checked, invalid | Tab enters the checked option. Arrows move and select within the group. | – | – | open |
+| switch | Label left, Label right, Description | on, off | Space changes the checked state. The accessible name stays constant. | – | – | open |
+| file-upload | Button, Drop zone, File list | dragging, uploading, failed | Tab reaches the chooser. Enter opens the native picker. Remove acts on one file. | – | – | open |
+| form-field | Help, Error, Counter | invalid, required | The label focuses its input. Tab skips the description. | – | – | open |
+| form-layout | Single, Two columns, Inline, Actions, Error summary | submitting, invalid | Tab follows the reading order. Enter submits. Focus the error summary on failure. | – | – | open |
+| top-bar | Search, Actions, Tabs, Compact | expanded | Tab goes from menu to search to account. Slash focuses search outside text fields. | – | – | open |
+| sidebar | Grouped, Collapsible, Badges, Icons | current, expanded | Tab follows the links. Enter opens the mailbox. Escape closes the phone drawer. | – | – | open |
+| tabs | Underline, Pill, Counts, Scrollable | selected | Arrows move and activate adjacent tabs. Home and End jump to the ends. | – | – | open |
+| breadcrumb | Full, Collapsed | current | Tab visits ancestors. Enter follows a link. The current page is plain text. | – | – | open |
+| pagination | Numbers, Previous and next, Page size | current | Tab visits available links. Enter loads the requested range. | – | – | open |
+| stepper | Horizontal, Vertical, Description | current, complete, error | Reading order follows the list. Tab stops only at actions. | – | – | open |
+| skip-link | Main content | focused | First Tab reveals the link. Enter moves focus to the main landmark. | – | – | open |
+| command-palette | Commands | open, loading, no results | Ctrl or Command and K opens. Arrows choose. Enter runs. Escape returns. | – | – | open |
+| card | Default, Interactive, Header and footer, Media, Selected | selected | Tab reaches the action only. Enter follows its link. | – | – | open |
+| accordion | Single, Multiple, Icon | expanded | Enter or Space on the summary toggles its details. | – | – | open |
+| dialog | Default, Destructive, Form, Scrollable, Full screen | busy, invalid, failed | Focus the safest action on open. Tab cycles inside. Escape closes and restores the opener. | – | – | open |
+| drawer | Left, Right, Bottom | open, busy | Move focus inside on open. Tab stays within the panel. Escape returns to Menu. | – | – | open |
+| popover | Title, Actions, Form | open | Enter opens. Escape dismisses and returns to the anchor. | – | – | open |
+| tooltip | Text, Shortcut | visible | Focus reveals the hint. Escape dismisses it without leaving the control. | – | – | open |
+| divider | Horizontal, Vertical, Label | – | A separator stays outside the tab sequence. | – | – | open |
+| container | Container, Grid, Stack, Cluster | – | Preserve DOM order through every grid change. | – | – | open |
+| table | Default, Dense, Sortable, Selectable, Actions, Sticky, Expandable, Responsive | loading, empty, error, selected | Tab reaches sort and row controls. Arrows scroll the labelled region. | – | – | open |
+| list | Simple, Two lines, Avatar, Interactive, Dividers | selected | Tab visits actions. J and K move through messages when shortcuts are enabled. | – | – | open |
+| description-list | Horizontal, Vertical | – | Read each term before its value. Tab reaches copy actions only. | – | – | open |
+| avatar | Image, Initials, Icon, Group, Status | – | Keep decorative portraits outside the tab order. | – | – | open |
+| badge | Neutral, Info, Success, Warning, Danger, Solid, Count | – | Expose the status as text without adding a tab stop. | – | – | open |
+| chip | Filter, Removable, Static | selected | Space toggles a filter. Enter on Remove deletes that recipient and returns focus. | – | – | open |
+| code-block | Inline, Block, Copy | copied | Tab reaches Copy. Enter copies exactly the visible value and announces success. | – | – | open |
+| timeline | Activity, Unread | read | Read events as an ordered list. Tab reaches linked events only. | – | – | open |
+| toast | Info, Success, Warning, Danger, Action, Stacked | leaving | Keep focus on the original task. Tab reaches Undo. Z reverses an archive. | – | – | open |
+| alert | Info, Success, Warning, Danger, Persistent, Action, Dismissible | – | Leave focus where it was. Tab reaches Retry or Dismiss. | – | – | open |
+| inline-message | Hint, Error, Success | – | Associate the message through aria-describedby. Focus the control from the error link. | – | – | open |
+| progress-bar | Determinate, Indeterminate, Label, Success, Danger | – | Expose progress as a value. Keep focus on the current action. | – | – | open |
+| spinner | Standalone, Inline | – | Announce the pending action once and keep keyboard focus stable. | – | – | open |
+| skeleton | Text, Title, Circle, Rectangle, Row | – | Mark the region busy. Decorative bones stay hidden from assistive technology. | – | – | open |
+| empty-state | First run, No results, Permission, Error | – | Tab reaches the single recovery action. Announce changed search counts politely. | – | – | open |
+| error-page | 404, 403, 500, Offline, Maintenance | – | Focus the page heading on navigation. Tab reaches the recovery link. | – | – | open |
+| conversation-row | Unread, Read, Compact, Starred | selected | J and K move. X selects. S stars. E archives. Z restores. | – | – | open |
+| message | Expanded, Collapsed, Automated | expanded | Enter expands the summary. Tab reaches attachments and Reply. | – | – | open |
+| composer | New, Reply, Forward, Minimised | saving, invalid, failed | Tab visits recipients, subject and body. Escape closes. Ctrl or Command and Enter sends. | – | – | open |
+| attachment | Document, Image, Spreadsheet | uploading, failed | Tab reaches the named file. Enter opens it when available. | – | – | open |
+| search | Query, Filter, Suggestions | open, loading, no results | Slash focuses the field. Enter runs a search. Escape closes suggestions. | – | – | open |
+| setting | Switch, Select, Action | changed | Tab reaches the control after its explanation. Preserve focus after saving. | – | – | open |
+| shortcut | Single, Sequence, Chord | – | Question mark shows shortcuts. Escape closes the sheet. | – | – | open |
+
+## Shared
+
+| Part | Where | Tests |
+| --- | --- | --- |
+| Design tokens | `docs/design-system/tokens/tokens.css`, loaded once by the host; never copied | `tests/design.test.mjs` |
+| Base styles and mixins | `src/styles/` | gallery build |
+| Icon (`svg[tmIcon]`) | `src/lib/icon/`, generated from `docs/design/icons` | `src/lib/icon/icon.spec.ts` |
+| Test helpers | `src/testing/` | `src/testing/testing.spec.ts` |
+| Gallery | `gallery/` | `gallery/src/app/app.spec.ts` |
+
+## Open items
+
+- The 53 components above that are marked open.
+- `@angular/forms` is not yet a dependency. The first form control adds it (a peer in the library's
+  `package.json`, a dependency in `web/package.json`).
+- Using the library in `web/src/app` is separate work. The app still has its own components and icon.
+
+## Open questions
+
+Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Implement the reading given here.
+
+1. **Appearance swatches use literal colours.** `.swatch--light`, `--dark` and `--system` in
+   `components.css` hard-code values, against the no-hard-coded-colours rule. Reading: draw each swatch from
+   the tokens inside a `data-theme="light"` or `data-theme="dark"` element.
+2. **Single-key shortcuts.** The list, conversation row and toast rules name J, K, X, S, E and Z, but TM-041
+   and WCAG 2.1.4 need them to be able to be turned off, and they must not fire while typing (L2-048).
+   Reading: a component handles such keys only while it has focus, or leaves them to the host through outputs.
+   It never adds a document-wide single-key listener of its own.

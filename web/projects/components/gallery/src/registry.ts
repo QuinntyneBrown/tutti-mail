@@ -1,0 +1,18 @@
+// One entry for each component with stories. A story is addressed as ?story=<id>/<name>, where <name> is a
+// variant from stories.json, or state-<name> for one of its states. Add &theme=dark for the Night theme.
+import type { Type } from '@angular/core';
+
+export interface StoryModule {
+  /** Takes the input `story` and draws the story of that name. */
+  readonly default: Type<unknown>;
+  readonly stories: { readonly variants: readonly string[]; readonly states: readonly string[] };
+}
+
+export const registry: Readonly<Record<string, () => Promise<StoryModule>>> = {
+  'icon': () => import('./stories/icon/icon.stories'),
+};
+
+export const storyNames = ({ stories }: StoryModule): string[] => [
+  ...stories.variants,
+  ...stories.states.map((state) => `state-${state}`),
+];

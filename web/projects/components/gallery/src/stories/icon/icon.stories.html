@@ -1,0 +1,21 @@
+@switch (story()) {
+  @case ('md') {
+    <svg tmIcon="inbox"></svg>
+  }
+  @case ('sm') {
+    <svg tmIcon="inbox" scale="sm"></svg>
+  }
+  @case ('lg') {
+    <svg tmIcon="inbox" scale="lg"></svg>
+  }
+  @case ('all') {
+    <ul class="icons">
+      @for (name of names; track name) {
+        <li class="icons__item">
+          <svg [tmIcon]="name"></svg>
+          <span>{{ name }}</span>
+        </li>
+      }
+    </ul>
+  }
+}

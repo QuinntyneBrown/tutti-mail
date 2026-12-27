@@ -44,7 +44,7 @@ test('only example IP addresses', () => {
 });
 
 test('each Angular component keeps its template and styles in files', () => {
-  const components = text.filter(([file, content]) => file.startsWith('web/src/') && content.includes('@Component('));
+  const components = text.filter(([file, content]) => /^web\/(src|projects\/[\w-]+\/(src|gallery))\//.test(file) && file.endsWith('.ts') && content.includes('@Component('));
   for (const [file, content] of components) {
     assert.ok(!/^\s*(template|styles)\s*:/m.test(content), `${file} has an inline template or styles`);
     const base = file.replace(/\.ts$/, '');
@@ -52,7 +52,7 @@ test('each Angular component keeps its template and styles in files', () => {
   }
 });
 
-const app = text.filter(([file]) => /^web\/(src|public)\//.test(file));
+const app = text.filter(([file]) => /^web\/(src|public|projects\/[\w-]+\/(src|gallery))\//.test(file));
 
 test('the web app loads nothing from another origin', () => {
   const remote = /(?:https?:)?\/\/(?!www\.w3\.org)[a-z0-9-]+(\.[a-z0-9-]+)+/gi;

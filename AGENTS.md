@@ -31,6 +31,9 @@ Commit with a GitHub `noreply` address.
 - Use maintained libraries for MIME and SMTP; do not parse them by hand.
 - Angular: latest stable, one folder per component with separate `.ts`, `.html` and `.scss` files.
   BEM class names on design tokens. No utility-class framework.
+- The component library is `web/projects/components` (`@tutti-mail/components`, prefix `tm`), with its own
+  `angular.json`. Its [`COVERAGE.md`](web/projects/components/COVERAGE.md) holds its rules and one row for each
+  component in the design system's catalog; `scripts/check-components.mjs` keeps the two in step.
 - The product never uses Google's or Gmail's name, logo, icons, colours or artwork.
 
 ## Untrusted content

@@ -1,0 +1,18 @@
+:host {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:host(.icon--sm) {
+  width: var(--font-size-md);
+  height: var(--font-size-md);
+}
+:host(.icon--lg) {
+  width: var(--space-8);
+  height: var(--space-8);
+}

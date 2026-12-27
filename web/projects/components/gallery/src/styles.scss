@@ -1,0 +1,12 @@
+/* The gallery's own frame around a story. */
+.gallery {
+  padding: var(--space-4);
+}
+.gallery__list {
+  display: grid;
+  gap: var(--space-1);
+  margin-block: var(--space-3) var(--space-6);
+}
+.gallery__list a {
+  overflow-wrap: anywhere;
+}
