@@ -11,6 +11,11 @@ installer.
   [API contract](docs/api/openapi.yaml) · [Installing](docs/install.md) · [Running the server](docs/operations.md) ·
   [Mail for Tutti](docs/tutti.md) · [Design](docs/design/README.md) and [mocks](docs/mocks/index.html)
 
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md), [definition of done](docs/definition-of-done.md),
+[issues](docs/issues/README.md), [design system](docs/design-system/index.html) and [support guide](SUPPORT.md).
+
 ## Build and test
 
 With Node.js 24 and the .NET 10 SDK:
