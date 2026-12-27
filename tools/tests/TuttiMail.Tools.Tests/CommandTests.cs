@@ -82,9 +82,13 @@ public sealed class CommandTests
         Assert.Equal(3, none.Exit);
         Assert.Empty(none.Output);
 
-        var waiting = mail.RunAsync(token, null, "wait-for", "--subject", "deploy", "--from", Mailroom.Me, "--timeout", "30", "--json");
-        await Task.Delay(3000);
-        Assert.False(waiting.IsCompleted);
+        // Mail sent before the command has noted what is there already does not count, and a busy computer can
+        // take seconds to start it. It asks twice for that note; its third question means it is watching.
+        int Lists() => mail.Room.Server.Logs.All.Split("GET /api/v1/messages 200").Length - 1;
+        var before = Lists();
+        var waiting = mail.RunAsync(token, null, "wait-for", "--subject", "deploy", "--from", Mailroom.Me, "--timeout", "90", "--json");
+        for (var limit = DateTime.UtcNow.AddSeconds(60); Lists() < before + 3; await Task.Delay(100))
+            Assert.True(DateTime.UtcNow < limit && !waiting.IsCompleted, "wait-for did not start watching");
         await Mailroom.Send(mail.Room.Owner, Mailroom.Bot, "Something else");
         await Mailroom.Send(mail.Room.Owner, Mailroom.Bot, "Deploy done again", "new one");
         var found = await waiting;
