@@ -9,7 +9,7 @@ installer.
 
 - [Brief](docs/brief.md) · [Requirements](docs/requirements.md) · [Architecture](docs/architecture.md) ·
   [API contract](docs/api/openapi.yaml) · [Installing](docs/install.md) · [Running the server](docs/operations.md) ·
-  [Mail for Tutti](docs/tutti.md) · [Design](docs/design/README.md) and [mocks](docs/mocks/index.html)
+  [Mail for Tutti](docs/tutti.md) · [Quality](docs/quality.md) · [Design](docs/design/README.md) and [mocks](docs/mocks/index.html)
 
 ## Contributing
 
