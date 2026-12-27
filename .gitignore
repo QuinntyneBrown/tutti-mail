@@ -1,0 +1,28 @@
+# Builds and tools
+node_modules/
+bin/
+obj/
+dist/
+.angular/
+coverage/
+TestResults/
+test-results/
+playwright-report/
+*.user
+.DS_Store
+
+# Never commit: data, keys, certificates, settings with secrets
+.env
+.env.*
+data/
+*.db
+*.db-shm
+*.db-wal
+*.eml
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
+appsettings.*.local.json

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TuttiMail.Server/TuttiMail.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TuttiMail.Server.Tests/TuttiMail.Server.Tests.csproj" />
+  </Folder>
+  <Project Path="../tools/src/TuttiMail.Cli/TuttiMail.Cli.csproj" />
+  <Project Path="../tools/src/TuttiMail.Mcp/TuttiMail.Mcp.csproj" />
+  <Project Path="../tools/tests/TuttiMail.Tools.Tests/TuttiMail.Tools.Tests.csproj" />
+</Solution>
