@@ -1,0 +1,34 @@
+<label [attr.for]="id">{{ label() }}</label>
+<span class="recipients__list">
+  @for (chip of chips(); track chip.address) {
+    <span class="person" [class.person--outside]="chip.outside" [title]="chip.address">
+      <span [appAvatar]="chip.person" scale="xs"></span>
+      {{ chip.name }}
+      <button type="button" class="person__remove" [attr.aria-label]="'Remove ' + chip.address" (click)="remove(chip.address)"><svg appIcon="x" scale="sm"></svg></button>
+    </span>
+  }
+  <input
+    #box
+    [id]="id"
+    role="combobox"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    aria-autocomplete="list"
+    [attr.aria-expanded]="showing()"
+    [attr.aria-controls]="id + '-list'"
+    [attr.aria-activedescendant]="showing() ? id + '-' + active() : null"
+    [attr.data-autofocus]="focused() ? '' : null"
+    (input)="type(box.value)"
+    (keydown)="key($event)"
+    (blur)="blur()"
+  />
+</span>
+<ng-content />
+<div class="suggest recipients__suggest" role="listbox" [id]="id + '-list'" [attr.aria-label]="'Suggestions for ' + label()" [hidden]="!showing()">
+  @for (person of suggestions(); track person.address; let i = $index) {
+    <div class="suggest__item" role="option" [id]="id + '-' + i" [class.suggest__item--active]="active() === i" [attr.aria-selected]="active() === i" (mousedown)="$event.preventDefault()" (click)="choose(person)">
+      <span [appAvatar]="person" scale="sm"></span><span>{{ person.name || person.address }}</span><small>{{ person.address }}</small>
+    </div>
+  }
+</div>

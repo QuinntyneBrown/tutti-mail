@@ -1,0 +1,44 @@
+<section class="card">
+  <header class="card__head"><h2>Labels</h2><p>Deleting a label keeps the mail.</p></header>
+  <ul class="table">
+    @for (label of labels.own(); track label.id) {
+      <li class="table__row">
+        <span [class]="'tag tag--' + (label.colour || 'grey')">{{ label.name }}</span>
+        <small>{{ label.totalCount }} {{ label.totalCount === 1 ? 'message' : 'messages' }}</small>
+        <span class="toolbar__spacer"></span>
+        @if (removing() === label.id) {
+          <button type="button" class="button button--danger" (click)="remove(label)">Delete label</button>
+          <button type="button" class="button button--ghost" (click)="removing.set(null)">Keep it</button>
+        } @else {
+          <button type="button" class="icon-button" [attr.aria-label]="'Edit ' + label.name" [title]="'Edit ' + label.name" (click)="edit(label)"><svg appIcon="pencil"></svg></button>
+          <button type="button" class="icon-button" [attr.aria-label]="'Delete ' + label.name" [title]="'Delete ' + label.name" (click)="removing.set(label.id)"><svg appIcon="trash-2"></svg></button>
+        }
+      </li>
+    } @empty {
+      <li class="table__row"><small>No labels yet.</small></li>
+    }
+  </ul>
+</section>
+<section class="card">
+  <header class="card__head"><h2>{{ editing() ? 'Edit label' : 'New label' }}</h2></header>
+  <form class="label-form" novalidate (submit)="$event.preventDefault(); save()">
+    <div appField="Name" [(value)]="name" [error]="problem()" [maxlength]="60"></div>
+    <div class="palette-row" role="radiogroup" aria-label="Colour" (keydown)="arrow($event)">
+      @for (option of colours; track option) {
+        <button type="button" role="radio" [class]="'dot-choice dot-choice--' + option" [attr.aria-checked]="colour() === option" [attr.aria-label]="option" [attr.tabindex]="colour() === option ? 0 : -1" (click)="colour.set(option)">
+          @if (colour() === option) {
+            <svg appIcon="check" scale="sm"></svg>
+          }
+        </button>
+      }
+    </div>
+    <div class="card__actions">
+      @if (editing()) {
+        <button type="button" class="button button--ghost" (click)="stop()">Cancel</button>
+        <button type="submit" class="button button--primary">Save label</button>
+      } @else {
+        <button type="submit" class="button button--primary"><svg appIcon="plus"></svg><span>Create label</span></button>
+      }
+    </div>
+  </form>
+</section>

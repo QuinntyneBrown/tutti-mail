@@ -1,0 +1,74 @@
+<section class="card">
+  <header class="card__head"><h2>Connected apps and tokens</h2><p>Each program gets its own key with only the access it needs.</p></header>
+  @if (tokens(); as list) {
+    @if (!list.length) {
+      <div appEmpty="No apps connected" icon="plug" text="Create a token for Tutti or a script.">
+        <button type="button" class="button button--primary" (click)="start()"><svg appIcon="plus"></svg><span>New token</span></button>
+      </div>
+    } @else {
+      <ul class="table">
+        @for (token of list; track token.id) {
+          <li class="table__row">
+            <span class="setting__icon"><svg [appIcon]="token.scopes.includes('mail.read') ? 'terminal' : 'send'"></svg></span>
+            <span class="table__main"><b>{{ token.name }}</b><small>{{ used(token) }}</small></span>
+            <span class="table__scopes">
+              @for (scope of names(token.scopes); track scope) {
+                <span class="badge">{{ scope }}</span>
+              }
+            </span>
+            <button type="button" class="button button--quiet-danger" (click)="revoking.set(token)">Revoke</button>
+          </li>
+        }
+      </ul>
+      <div class="card__actions"><button type="button" class="button button--primary" (click)="start()"><svg appIcon="plus"></svg><span>New token</span></button></div>
+    }
+  }
+</section>
+@if (making()) {
+  <dialog appDialog="New token" (closed)="making.set(false)">
+    <header class="dialog__head">
+      <h2>New token</h2>
+      <button type="button" class="icon-button" aria-label="Close" (click)="making.set(false)"><svg appIcon="x"></svg></button>
+    </header>
+    <form class="dialog__form" novalidate (submit)="$event.preventDefault(); create()">
+      <div appField="Name" [(value)]="name" help="Shown on mail this program sends." [error]="problem()" [maxlength]="60"></div>
+      <fieldset class="checks">
+        <legend>Access</legend>
+        @for (option of scopes; track option.scope) {
+          <label class="check">
+            <input #box type="checkbox" [checked]="chosen().has(option.scope)" (change)="choose(option.scope, box.checked)" />
+            <span><b>{{ option.name }}</b> <code>{{ option.scope }}</code><small>{{ option.help }}</small></span>
+          </label>
+        }
+      </fieldset>
+      <div class="dialog__actions">
+        <button type="button" class="button button--ghost" (click)="making.set(false)">Cancel</button>
+        <button type="submit" class="button button--primary">Create token</button>
+      </div>
+    </form>
+  </dialog>
+}
+@if (secret()) {
+  <dialog appDialog="Copy your token now" (closed)="secret.set('')">
+    <header class="dialog__head">
+      <h2>Copy your token now</h2>
+      <button type="button" class="icon-button" aria-label="Close" (click)="secret.set('')"><svg appIcon="x"></svg></button>
+    </header>
+    <p>It is shown only once. If you lose it, make a new one.</p>
+    <pre class="code code--secret"><code data-testid="token">{{ secret() }}</code><button type="button" class="icon-button" aria-label="Copy token" autofocus (click)="copy()"><svg appIcon="copy"></svg></button></pre>
+    <div class="dialog__actions"><button type="button" class="button button--primary" (click)="secret.set('')">I’ve copied it</button></div>
+  </dialog>
+}
+@if (revoking(); as token) {
+  <dialog [appDialog]="'Revoke ' + token.name + '?'" (closed)="revoking.set(null)">
+    <header class="dialog__head">
+      <h2>Revoke {{ token.name }}?</h2>
+      <button type="button" class="icon-button" aria-label="Close" (click)="revoking.set(null)"><svg appIcon="x"></svg></button>
+    </header>
+    <p>Programs using it stop working at once. Mail it already sent stays.</p>
+    <div class="dialog__actions">
+      <button type="button" class="button button--ghost" autofocus (click)="revoking.set(null)">Keep it</button>
+      <button type="button" class="button button--danger" (click)="revoke()">Revoke token</button>
+    </div>
+  </dialog>
+}

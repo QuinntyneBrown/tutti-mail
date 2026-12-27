@@ -1,0 +1,101 @@
+// Measurements from docs/mocks/assets/mock.css.
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -4rem;
+  z-index: var(--z-toast);
+  background: var(--color-bg-raised);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+}
+.skip-link:focus {
+  top: var(--space-2);
+}
+.app {
+  display: grid;
+  height: 100dvh;
+  grid-template: "side top" var(--layout-topbar) "side main" minmax(0, 1fr) / var(--layout-sidebar) minmax(0, 1fr);
+}
+.main {
+  grid-area: main;
+  display: grid;
+  grid-template-columns: var(--layout-list) minmax(0, 1fr);
+  min-height: 0;
+  margin: 0 var(--space-3) var(--space-3) 0;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+  overflow: hidden;
+}
+.app--solo .main {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fab {
+  display: none;
+}
+.app--page .main {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-y: auto;
+}
+
+@media (max-width: 74.99rem) {
+.app {
+  grid-template-columns: var(--layout-rail) minmax(0, 1fr);
+}
+.main {
+  grid-template-columns: minmax(0, 1fr);
+}
+}
+
+@media (max-width: 47.99rem) {
+.app {
+  grid-template: "top" var(--layout-topbar) "main" minmax(0, 1fr) / minmax(0, 1fr);
+}
+.main {
+  margin: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+.fab {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  z-index: var(--z-sticky);
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-xl);
+  background: var(--color-accent);
+  color: var(--color-fg-on-accent);
+  box-shadow: var(--shadow-3);
+}
+.fab .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.app--reading {
+  grid-template: "main" minmax(0, 1fr) / minmax(0, 1fr);
+}
+.app--reading .main {
+  border: 0;
+}
+}
+
+app-shell {
+  display: block;
+  height: 100%;
+}
+
+app-shell router-outlet {
+  display: none;
+}
+
+button.fab {
+  padding: 0;
+  border: 0;
+}
+
+.main:focus {
+  outline: none;
+}

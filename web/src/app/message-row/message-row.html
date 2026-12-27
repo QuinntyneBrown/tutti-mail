@@ -1,0 +1,73 @@
+<div class="row__under row__under--archive" aria-hidden="true"><svg appIcon="archive"></svg><span>Archive</span></div>
+<div class="row__under row__under--bin" aria-hidden="true"><span>Bin</span><svg appIcon="trash-2"></svg></div>
+<div class="row__body">
+  <span class="row__node">
+    @if (row().unread) {
+      <span class="sr-only">Unread</span>
+    }
+  </span>
+  <button type="button" class="row__pick" role="checkbox" [attr.aria-checked]="checked()" [attr.aria-label]="'Select ' + row().subject" (click)="ui.toggle(row().id)">
+    <span [appAvatar]="row().face"></span>
+    <span class="row__tick"><svg appIcon="check"></svg></span>
+  </button>
+  <a class="row__link" [href]="href()" (click)="follow($event)" [attr.aria-current]="open() ? 'true' : null">
+    <span class="row__who">
+      @if (row().kind === 'drafts') {
+        <span class="row__draft">Draft</span>
+      }
+      {{ row().who }}
+      @if (row().count > 1) {
+        <span class="row__count">{{ row().count }}</span>
+      }
+    </span>
+    <span class="row__subject">{{ row().subject }}</span>
+    <span class="row__third">
+      @if (row().app; as app) {
+        <span [appVia]="app"></span>
+      }
+      @if (tag(); as tag) {
+        <span [class]="'tag tag--' + (tag.colour || 'grey')">{{ tag.name }}</span>
+      }
+      @if (row().attachment) {
+        <svg appIcon="paperclip" scale="sm"></svg><span class="sr-only">Has attachments</span>
+      }
+      <span class="row__snippet">{{ row().snippet }}</span>
+    </span>
+  </a>
+  <span class="row__meta" aria-hidden="true">
+    @if (row().app; as app) {
+      <span [appVia]="app"></span>
+    }
+    @if (tag(); as tag) {
+      <span [class]="'tag tag--' + (tag.colour || 'grey')">{{ tag.name }}</span>
+    }
+    @if (row().attachment) {
+      <svg appIcon="paperclip" scale="sm"></svg>
+    }
+  </span>
+  <span class="row__time" [title]="when()">{{ time() }}</span>
+  @if (row().kind !== 'drafts') {
+    <button type="button" class="row__star" [class.row__star--on]="starred()" [attr.aria-pressed]="starred()" aria-label="Star" title="Star (S)" (click)="ui.toggleStar([row()])">
+      <svg appIcon="star" scale="sm"></svg>
+    </button>
+  }
+  <span class="row__actions">
+    @if (row().kind === 'drafts') {
+      <button type="button" class="icon-button" aria-label="Discard draft" title="Discard draft (#)" (click)="ui.act('bin', [row()])"><svg appIcon="trash-2"></svg></button>
+    } @else {
+      @if (view() === 'bin') {
+        <button type="button" class="icon-button" aria-label="Restore" title="Restore" (click)="ui.act('restore', [row()])"><svg appIcon="undo-2"></svg></button>
+        <button type="button" class="icon-button" aria-label="Delete for good" title="Delete for good" (click)="ui.act('deleteForever', [row()])"><svg appIcon="x"></svg></button>
+      } @else if (view() === 'spam') {
+        <button type="button" class="icon-button" aria-label="Not spam" title="Not spam" (click)="ui.act('notSpam', [row()])"><svg appIcon="inbox"></svg></button>
+        <button type="button" class="icon-button" aria-label="Bin" title="Bin (#)" (click)="ui.act('bin', [row()])"><svg appIcon="trash-2"></svg></button>
+      } @else {
+        <button type="button" class="icon-button" aria-label="Archive" title="Archive (E)" (click)="ui.act('archive', [row()])"><svg appIcon="archive"></svg></button>
+        <button type="button" class="icon-button" aria-label="Bin" title="Bin (#)" (click)="ui.act('bin', [row()])"><svg appIcon="trash-2"></svg></button>
+      }
+      <button type="button" class="icon-button" [attr.aria-label]="row().unread ? 'Mark as read' : 'Mark as unread'" title="Read or unread (U)" (click)="ui.toggleRead([row()])">
+        <svg appIcon="mail-open"></svg>
+      </button>
+    }
+  </span>
+</div>

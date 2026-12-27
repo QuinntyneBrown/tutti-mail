@@ -1,0 +1,9 @@
+<svg class="zero__art" viewBox="0 0 64 64" aria-hidden="true">
+  <path class="zero__lines" d="M32 9 53 27V54H11V27Z M11 27 32 43 53 27" pathLength="100" />
+  @for (node of nodes; track $index) {
+    <circle [attr.class]="'zero__node zero__node--' + $index" [attr.cx]="node[0]" [attr.cy]="node[1]" r="4" />
+  }
+</svg>
+<h2 class="zero__title">All quiet at home</h2>
+<p class="zero__text">Nothing waiting. New mail slides in here by itself.</p>
+<ng-content />

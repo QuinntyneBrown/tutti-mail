@@ -1,0 +1,57 @@
+<section class="card">
+  <header class="card__head"><h2>People and accounts</h2><p>Everyone reads only their own mail. Not even you can open theirs.</p></header>
+  <ul class="table">
+    @for (account of accounts(); track account.id) {
+      <li class="table__row" [class.table__row--off]="account.disabled">
+        <span [appAvatar]="{ address: account.address, name: account.displayName }"></span>
+        <span class="table__main"><b>{{ account.displayName }}</b><small>{{ account.address }}</small></span>
+        <span class="badge" [class.badge--accent]="account.role === 'owner'">{{ role(account) }}</span>
+        <span [appMenu]="'Manage ' + account.displayName" [items]="account.menu"></span>
+      </li>
+    }
+  </ul>
+  <div class="card__actions"><button type="button" class="button button--primary" (click)="start({ kind: 'add' })"><svg appIcon="plus"></svg><span>Add a person</span></button></div>
+</section>
+<section class="card">
+  <header class="card__head"><h2>Recent activity</h2><p>Sign-ins and changes. Never mail content.</p></header>
+  <ul class="table table--log">
+    @for (entry of log(); track $index) {
+      <li class="table__row">
+        <code>{{ time(entry) }}</code>
+        <span class="table__main"><b>{{ action(entry) }}</b><small>{{ entry.accountAddress || 'Unknown account' }}{{ entry.detail ? ' · ' + entry.detail : '' }}</small></span>
+        <code class="table__extra">{{ entry.remoteAddress }}</code>
+      </li>
+    }
+  </ul>
+</section>
+@if (task(); as task) {
+  <dialog [appDialog]="title(task)" (closed)="this.task.set(null)">
+    <header class="dialog__head">
+      <h2>{{ title(task) }}</h2>
+      <button type="button" class="icon-button" aria-label="Close" (click)="this.task.set(null)"><svg appIcon="x"></svg></button>
+    </header>
+    <form class="dialog__form" novalidate (submit)="$event.preventDefault(); confirm()">
+      @if (task.kind === 'add' || task.kind === 'rename') {
+        <div appField="Name" [(value)]="name" [maxlength]="100"></div>
+      }
+      @if (task.kind === 'add') {
+        <div appField="Address" [(value)]="localPart" [suffix]="'@' + session.setup()?.domain" help="Letters, digits, dot, dash, underscore." [maxlength]="64"></div>
+      }
+      @if (task.kind === 'add' || task.kind === 'password') {
+        <div appField="Password" type="password" [(value)]="password" help="At least 10 characters. Tell them, and they can change it." autocomplete="new-password"></div>
+      }
+      @if (task.kind === 'delete') {
+        <p>Their account and all of their mail are removed for good. This cannot be undone.</p>
+      }
+      @if (problem()) {
+        <div class="banner banner--danger" role="alert"><svg appIcon="circle-alert"></svg><span>{{ problem() }}</span></div>
+      }
+      <div class="dialog__actions">
+        <button type="button" class="button button--ghost" (click)="this.task.set(null)">Cancel</button>
+        <button type="submit" class="button" [class.button--primary]="task.kind !== 'delete'" [class.button--danger]="task.kind === 'delete'">
+          {{ task.kind === 'add' ? 'Add person' : task.kind === 'rename' ? 'Rename' : task.kind === 'password' ? 'Reset password' : 'Delete account and mail' }}
+        </button>
+      </div>
+    </form>
+  </dialog>
+}

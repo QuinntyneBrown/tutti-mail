@@ -1,0 +1,47 @@
+<div appGate="Mail that never leaves home.">
+  @if (done()) {
+    <h1>Your mail server is ready</h1>
+    <p class="lead">Keep these. Other computers need them.</p>
+    @if (session.setup(); as setup) {
+      <dl class="facts">
+        <div>
+          <dt>Address</dt>
+          <dd><code>{{ setup.url }}</code><button type="button" class="icon-button" aria-label="Copy address" (click)="copy(setup.url!)"><svg appIcon="copy"></svg></button></dd>
+        </div>
+        <div>
+          <dt>Outgoing mail (SMTP)</dt>
+          <dd><code>{{ setup.computerName }}.local : {{ setup.smtpPort }}, STARTTLS</code></dd>
+        </div>
+        @if (setup.certificateSha256) {
+          <div>
+            <dt>Certificate SHA-256</dt>
+            <dd><code>{{ print(setup.certificateSha256) }}</code><button type="button" class="icon-button" aria-label="Copy fingerprint" (click)="copy(print(setup.certificateSha256))"><svg appIcon="copy"></svg></button></dd>
+          </div>
+        }
+      </dl>
+    }
+    <button type="button" class="button button--primary" (click)="open()">Open my inbox</button>
+  } @else if (!session.setup()?.canSetUp) {
+    <h1>Finish setup on {{ session.computer() }}</h1>
+    <p class="lead">For your safety, the first account can only be created on the computer that runs the mail server.</p>
+    <ol class="steps">
+      <li>Sit at {{ session.computer() }}.</li>
+      <li>Open a browser there.</li>
+      <li>Go to <code>https://localhost:{{ port }}</code>.</li>
+    </ol>
+  } @else {
+    <p class="overline">First run on {{ session.computer() }}</p>
+    <h1>Set up your mail</h1>
+    <p class="lead">One account for you, the owner. Add your household afterwards.</p>
+    <form class="gate__form" novalidate (submit)="$event.preventDefault(); create()">
+      @if (failed()) {
+        <div class="banner banner--danger" role="alert"><svg appIcon="circle-alert"></svg><span>{{ failed() }}</span></div>
+      }
+      <div appField="Your name" [(value)]="name" [error]="errors().name" autocomplete="name" [maxlength]="100"></div>
+      <div appField="Address" [(value)]="localPart" [suffix]="'@' + domain()" help="Letters, digits, dot, dash, underscore." [error]="errors().localPart" autocomplete="username" [maxlength]="64"></div>
+      <div appField="Domain" [(value)]="domain" help="Only used inside your home. It never reaches the internet." [maxlength]="253"></div>
+      <div appField="Password" type="password" [(value)]="password" help="At least 10 characters." [error]="errors().password" autocomplete="new-password"></div>
+      <button type="submit" class="button button--primary" [disabled]="busy()">Create my mail server</button>
+    </form>
+  }
+</div>

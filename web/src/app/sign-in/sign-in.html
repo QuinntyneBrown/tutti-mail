@@ -1,0 +1,21 @@
+<div appGate="The household’s post, on your own shelf.">
+  <h1>Welcome back</h1>
+  <p class="lead">Sign in to mail on <b>{{ session.computer() }}</b>.</p>
+  <form class="gate__form" novalidate (submit)="$event.preventDefault(); submit()">
+    @if (problem(); as problem) {
+      <div [class]="'banner banner--' + problem.kind" role="alert">
+        <svg [appIcon]="problem.kind === 'warning' ? 'clock' : 'circle-alert'"></svg>
+        <span>
+          @if (problem.title) {
+            <b>{{ problem.title }}</b>
+          }
+          {{ problem.text }}
+        </span>
+      </div>
+    }
+    <div appField="Address" [(value)]="address" autocomplete="username" [maxlength]="320"></div>
+    <div appField="Password" type="password" [(value)]="password" autocomplete="current-password"></div>
+    <button type="submit" class="button button--primary" [disabled]="busy()">Sign in</button>
+  </form>
+  <p class="help">Forgot it? The owner can reset your password on {{ session.computer() }}.</p>
+</div>

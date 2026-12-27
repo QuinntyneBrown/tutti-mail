@@ -1,4 +1,10 @@
-<main class="app">
-  <h1 class="app__title">Tutti Mail</h1>
-  <p class="app__note">Private mail for your home network. It is being built.</p>
-</main>
+@if (unreachable()) {
+  <main class="unreachable">
+    <h1>Can’t reach your mail server</h1>
+    <p>Your mail is safe there. Check that the server computer is on and on this network.</p>
+    <button type="button" class="button button--primary" (click)="retry()">Try again</button>
+  </main>
+} @else {
+  <router-outlet />
+}
+<div appToast></div>

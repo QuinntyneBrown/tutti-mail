@@ -1,0 +1,43 @@
+// The <dialog> itself is the see-through frame; the panel inside is the .dialog or .palette of the mocks.
+dialog {
+  width: min(28rem, 100vw - 2rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: min(12vh, 6rem) auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-raised);
+  color: inherit;
+  box-shadow: var(--shadow-3);
+  animation: rise var(--duration-base) var(--ease-standard);
+
+  &::backdrop {
+    background: var(--color-bg-backdrop);
+  }
+
+  &.dialog--wide {
+    width: min(52rem, 100vw - 2rem);
+  }
+
+  &.palette {
+    width: min(36rem, 100vw - 2rem);
+  }
+
+  > .dialog__panel {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-6);
+  }
+
+  &.palette > .dialog__panel {
+    display: block;
+    padding: var(--space-2);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  dialog {
+    margin-top: var(--space-3);
+  }
+}

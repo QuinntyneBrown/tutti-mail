@@ -1,0 +1,19 @@
+<p class="sr-only" role="status">{{ toasts.current() && !toasts.current()!.error ? toasts.current()!.text : '' }}</p>
+<p class="sr-only" aria-live="assertive">{{ toasts.current()?.error ? toasts.current()!.text : '' }}</p>
+@for (toast of toasts.current() ? [toasts.current()!] : []; track toast.id) {
+  <div #element class="toast" [class.toast--error]="toast.error" popover="manual" [attr.data-raised]="raise(element)">
+    <span>{{ toast.text }}</span>
+    @if (toast.action) {
+      <button type="button" class="toast__action" (click)="toasts.act()">
+        {{ toast.action.label }}
+        @if (toast.action.label === 'Undo') {
+          <kbd class="kbd" aria-hidden="true">Z</kbd>
+        }
+      </button>
+    }
+    <button type="button" class="icon-button" aria-label="Dismiss" (click)="toasts.dismiss()"><svg appIcon="x"></svg></button>
+    @if (toast.duration) {
+      <span class="toast__timer" [style.animation-duration.ms]="toast.duration"></span>
+    }
+  </div>
+}

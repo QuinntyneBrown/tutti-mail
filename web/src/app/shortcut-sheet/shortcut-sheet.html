@@ -1,0 +1,26 @@
+<dialog appDialog="Keyboard shortcuts" class="dialog--wide" (closed)="ui.overlay.set(null)">
+  <header class="dialog__head">
+    <h2>Keyboard shortcuts</h2>
+    <button type="button" class="icon-button" aria-label="Close" autofocus (click)="ui.overlay.set(null)"><svg appIcon="x"></svg></button>
+  </header>
+  <div class="keys">
+    @for (group of sheet; track group[0]) {
+      <section>
+        <h3>{{ group[0] }}</h3>
+        <dl>
+          @for (entry of group[1]; track entry[0]) {
+            <div>
+              <dt>{{ entry[0] }}</dt>
+              <dd>
+                @for (key of entry[1]; track $index) {
+                  <kbd class="kbd">{{ key }}</kbd>
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+      </section>
+    }
+  </div>
+  <p class="help">On Windows, use Ctrl for ⌘. Single-key shortcuts can be turned off in Settings.</p>
+</dialog>

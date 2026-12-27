@@ -1,0 +1,47 @@
+<section class="card">
+  <header class="card__head"><h2>Profile</h2><p>How your name appears to the household.</p></header>
+  <div class="profile">
+    <span [appAvatar]="face()" scale="lg"></span>
+    <div><b>{{ session.account()?.displayName }}</b><small>{{ session.me() }}</small></div>
+  </div>
+  <div appField="Display name" [(value)]="name" [maxlength]="100"></div>
+</section>
+<section class="card">
+  <header class="card__head"><h2>Signature</h2><p>Added under new messages and replies.</p></header>
+  <div class="editor"><textarea #box aria-label="Signature" rows="3" maxlength="4000" [value]="signature()" (input)="signature.set(box.value)"></textarea></div>
+  <div class="card__actions"><button type="button" class="button button--primary" (click)="save()">Save changes</button></div>
+</section>
+<section class="card">
+  <header class="card__head"><h2>Password and devices</h2><p>Changing your password signs out other devices.</p></header>
+  <ul class="devices">
+    @for (device of devices(); track device.id) {
+      <li class="setting">
+        <span class="setting__icon"><svg [appIcon]="phone(device.userAgent) ? 'smartphone' : 'laptop'"></svg></span>
+        <span class="setting__text"><b>{{ this.device(device.userAgent) }}{{ device.current ? ' (this one)' : '' }}</b><small>{{ seen(device) }}</small></span>
+        @if (!device.current) {
+          <button type="button" class="button button--ghost" (click)="signOutDevice(device.id)">Sign out</button>
+        }
+      </li>
+    }
+  </ul>
+  <div class="card__actions">
+    <button type="button" class="button button--ghost" (click)="session.signOut()"><svg appIcon="log-out"></svg><span>Sign out here</span></button>
+    <button type="button" class="button button--secondary" (click)="changing.set(true)"><svg appIcon="key-round"></svg><span>Change password</span></button>
+  </div>
+</section>
+@if (changing()) {
+  <dialog appDialog="Change password" (closed)="closePassword()">
+    <header class="dialog__head">
+      <h2>Change password</h2>
+      <button type="button" class="icon-button" aria-label="Close" (click)="closePassword()"><svg appIcon="x"></svg></button>
+    </header>
+    <form class="dialog__form" novalidate (submit)="$event.preventDefault(); changePassword()">
+      <div appField="Current password" type="password" [(value)]="current" autocomplete="current-password"></div>
+      <div appField="New password" type="password" [(value)]="next" help="At least 10 characters." [error]="problem()" autocomplete="new-password"></div>
+      <div class="dialog__actions">
+        <button type="button" class="button button--ghost" (click)="closePassword()">Cancel</button>
+        <button type="submit" class="button button--primary">Change password</button>
+      </div>
+    </form>
+  </dialog>
+}

@@ -1,0 +1,123 @@
+// Measurements from docs/mocks/assets/mock.css.
+.gate {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  min-height: 100%;
+}
+.gate__art {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-10);
+  background: var(--color-bg-canvas);
+  border-right: 1px solid var(--color-border-default);
+}
+.gate__brand .lockup {
+  height: 2rem;
+}
+.gate__line {
+  font-size: clamp(var(--font-size-3xl), 3.4vw, 3.5rem);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  max-width: 12ch;
+  margin-top: auto;
+  text-wrap: balance;
+}
+.gate__net {
+  width: min(100%, 26rem);
+  overflow: visible;
+}
+.gate__net path {
+  fill: none;
+  stroke: var(--color-fg-default);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.gate__net circle {
+  fill: var(--color-brand);
+  stroke: var(--color-bg-canvas);
+  stroke-width: 5;
+}
+.gate__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-sm);
+}
+.gate__main {
+  display: grid;
+  place-items: center;
+  padding: var(--space-8) var(--space-5);
+  background: var(--color-bg-surface);
+}
+.gate__card {
+  display: grid;
+  gap: var(--space-4);
+  width: min(24rem, 100%);
+  min-width: 0;
+}
+.gate__card h1 {
+  font-size: var(--font-size-3xl);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-tight);
+  text-wrap: balance;
+}
+.gate__card .button {
+  min-height: var(--control-height-lg);
+}
+.gate__mobile-brand {
+  display: none;
+}
+.gate__mobile-brand .lockup__node {
+  stroke: var(--color-bg-surface);
+}
+.lead {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-lg);
+}
+.overline {
+  color: var(--color-fg-accent);
+  font: var(--font-weight-medium) var(--font-size-xs) var(--font-family-mono);
+}
+.facts {
+  display: grid;
+  gap: var(--space-3);
+}
+.facts div {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+}
+.facts dt {
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-xs);
+}
+.facts dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 47.99rem) {
+.gate {
+  grid-template-columns: minmax(0, 1fr);
+}
+.gate__art {
+  display: none;
+}
+.gate__main {
+  align-items: start;
+  padding-top: var(--space-6);
+}
+.gate__mobile-brand {
+  display: block;
+  margin-bottom: var(--space-4);
+}
+}

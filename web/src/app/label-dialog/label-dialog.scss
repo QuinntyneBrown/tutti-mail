@@ -1,0 +1,20 @@
+.label-dialog__list {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.label-dialog__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height-md);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
+
+  &:hover {
+    background: var(--color-bg-hover);
+  }
+}

@@ -1,0 +1,88 @@
+// Measurements from docs/mocks/assets/mock.css.
+.toast {
+  position: fixed;
+  z-index: var(--z-toast);
+  left: var(--space-6);
+  bottom: var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 20rem;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+  animation: rise var(--duration-base) var(--ease-standard);
+}
+.toast > span:first-child {
+  flex: 1;
+}
+.toast__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-fg-inverse-accent);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+.toast__action .kbd {
+  background: none;
+  color: inherit;
+  border-color: currentColor;
+}
+.toast .icon-button {
+  color: inherit;
+}
+.toast .icon-button:hover {
+  background: none;
+}
+.toast__timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--color-fg-inverse-accent);
+  transform-origin: left;
+  animation: drain 10s linear forwards;
+}
+@keyframes drain {
+  to { transform: scaleX(0); }
+}
+
+@media (max-width: 47.99rem) {
+.toast {
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: 5.25rem;
+  min-width: 0;
+}
+.toast__action .kbd {
+  display: none;
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+.toast__timer {
+  display: none;
+}
+}
+
+.toast[popover] {
+  inset: auto auto var(--space-6) var(--space-6);
+  margin: 0;
+  border: 0;
+  max-width: min(36rem, calc(100vw - 2 * var(--space-6)));
+}
+
+@media (max-width: 47.99rem) {
+  .toast[popover] {
+    inset: auto var(--space-3) 5.25rem var(--space-3);
+    width: auto;
+    max-width: none;
+  }
+}

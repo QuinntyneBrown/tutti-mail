@@ -1,0 +1,64 @@
+<span class="topbar__menu">
+  <button type="button" class="icon-button" aria-label="Open mailboxes" [attr.aria-expanded]="ui.drawer()" (click)="ui.drawer.set(true)"><svg appIcon="menu"></svg></button>
+</span>
+<form class="search" role="search" [class.search--open]="open()" (submit)="$event.preventDefault()" (focusout)="leave($event)">
+  <svg appIcon="search"></svg>
+  <input
+    #box
+    class="search__input"
+    type="search"
+    role="combobox"
+    aria-label="Search mail"
+    placeholder="Search mail"
+    autocomplete="off"
+    spellcheck="false"
+    maxlength="500"
+    aria-autocomplete="list"
+    aria-controls="suggestions"
+    [attr.aria-expanded]="open()"
+    [attr.aria-activedescendant]="open() && active() >= 0 ? 'suggestion-' + active() : null"
+    [value]="typed()"
+    (input)="type(box.value)"
+    (focus)="open.set(true)"
+    (keydown)="key($event)"
+  />
+  @if (typed()) {
+    <button type="button" class="icon-button icon-button--sm" aria-label="Clear search" (click)="clear()"><svg appIcon="x"></svg></button>
+  } @else {
+    <button type="button" class="search__hint" aria-label="Open command palette" (click)="ui.overlay.set('palette')"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></button>
+  }
+  @if (open()) {
+    <div class="suggest" (mousedown)="$event.preventDefault()">
+      <div class="suggest__chips">
+        @for (operator of chips; track operator) {
+          <button type="button" class="chip" (click)="chip(operator)">{{ operator }}</button>
+        }
+      </div>
+      <div id="suggestions" role="listbox" aria-label="Suggestions">
+        @for (item of suggestions(); track item.kind + item.query; let i = $index) {
+          @if (item.heading) {
+            <p class="suggest__heading" role="presentation">{{ item.heading }}</p>
+          }
+          <div class="suggest__item" role="option" [id]="'suggestion-' + i" [class.suggest__item--active]="active() === i" [attr.aria-selected]="active() === i" (click)="choose(item)">
+            @if (item.kind === 'person') {
+              <span [appAvatar]="{ address: item.query.slice(item.query.indexOf('from:') + 5), name: item.label }" scale="sm"></span>
+            } @else {
+              <svg [appIcon]="item.kind === 'label' ? 'tag' : item.kind === 'subject' ? 'mail' : 'filter'"></svg>
+            }
+            <span>{{ item.label || item.query }}</span>
+            <small>{{ item.kind === 'person' ? item.query.slice(item.query.indexOf('from:') + 5) : '' }}</small>
+          </div>
+        }
+      </div>
+      <p class="suggest__foot"><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> to move <kbd class="kbd">↵</kbd> to search</p>
+    </div>
+  }
+</form>
+<div class="topbar__actions">
+  <span class="topbar__wide"><button type="button" class="icon-button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" (click)="ui.overlay.set('shortcuts')"><svg appIcon="keyboard"></svg></button></span>
+  <span class="topbar__wide"><a class="icon-button" routerLink="/settings/profile" aria-label="Settings" title="Settings"><svg appIcon="settings"></svg></a></span>
+  <span class="account-menu">
+    <span appMenu="Account" [items]="menu()"></span>
+    <span class="account-menu__face" [appAvatar]="face()"></span>
+  </span>
+</div>

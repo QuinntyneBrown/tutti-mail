@@ -1,0 +1,11 @@
+app-sign-in,
+app-setup {
+  display: block;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.gate__form {
+  display: grid;
+  gap: var(--space-4);
+}

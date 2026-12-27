@@ -1,0 +1,218 @@
+// Measurements from docs/mocks/assets/mock.css.
+.composer {
+  position: fixed;
+  z-index: var(--z-compose);
+  right: var(--space-6);
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(36rem, calc(100vw - 2rem));
+  height: min(38rem, calc(100dvh - 5rem));
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+  animation: rise var(--duration-slow) var(--ease-standard);
+}
+.composer--full {
+  inset: var(--space-8) max(var(--space-8), calc(50vw - 32rem));
+  width: auto;
+  height: auto;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-3), 0 0 0 100vmax var(--color-bg-backdrop);
+}
+.composer__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+}
+.composer__head b {
+  flex: 1;
+  font-weight: var(--font-weight-semibold);
+}
+.composer__head .icon-button {
+  color: inherit;
+}
+.composer__head .icon-button:hover {
+  background: transparent;
+  outline: 1px solid currentColor;
+}
+.composer__saved {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-right: var(--space-2);
+  font-size: var(--font-size-xs);
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.composer__sheet {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.composer__field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height-lg);
+  margin-inline: var(--space-4);
+  border-bottom: 1px solid var(--color-border-default);
+}
+.composer__field label {
+  color: var(--color-fg-subtle);
+  min-width: 3.5rem;
+}
+.composer__field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  outline-offset: 0;
+}
+.composer__body {
+  flex: 1;
+  min-height: 6rem;
+  padding: var(--space-4);
+  border: 0;
+  resize: none;
+  background: none;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-relaxed);
+}
+.composer__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom)) var(--space-4);
+  border-top: 1px solid var(--color-border-default);
+}
+.composer__foot .button {
+  margin-right: var(--space-2);
+}
+.drop {
+  position: absolute;
+  inset: 3rem var(--space-3) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 2px dashed var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-selected);
+}
+
+@media (max-width: 47.99rem) {
+.composer,
+.composer--full {
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+.composer__size,
+.composer__minimise {
+  display: none;
+}
+.composer__format {
+  display: none;
+}
+}
+
+// The mocks draw a section; a <dialog> brings its own box to undo.
+dialog.composer {
+  inset: auto var(--space-6) 0 auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+
+  &:not([open]) {
+    display: none;
+  }
+
+  &::backdrop {
+    background: var(--color-bg-backdrop);
+  }
+
+  &.composer--full {
+    inset: var(--space-8) max(var(--space-8), calc(50vw - 32rem));
+    box-shadow: var(--shadow-3);
+  }
+
+  &.composer--min {
+    height: auto;
+  }
+}
+
+.composer__sheet[hidden] {
+  display: none;
+}
+
+.composer__title {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-height-sm);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer__head b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer__body {
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  outline-offset: -2px;
+
+  img {
+    max-width: 100%;
+  }
+
+  ul,
+  ol {
+    padding-left: var(--space-6);
+  }
+}
+
+.composer__tools {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.composer .files {
+  max-height: 9rem;
+  overflow-y: auto;
+  flex: none;
+}
+
+@media (max-width: 47.99rem) {
+  dialog.composer,
+  dialog.composer.composer--full {
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

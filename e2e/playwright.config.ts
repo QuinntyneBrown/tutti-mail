@@ -11,9 +11,21 @@ const url = `https://localhost:${port}`;
 export default defineConfig({
   testDir: './tests',
   forbidOnly: !!process.env['CI'],
-  // The server's own authority is not in this computer's trust store, and tests never add it.
-  use: { baseURL: url, trace: 'retain-on-failure', ignoreHTTPSErrors: true },
-  projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
+  // One server for the run: the first journey sets it up, then each test makes its own household member.
+  workers: 1,
+  timeout: 45_000,
+  // The server's own authority is not in this computer's trust store, and tests never add it. The flag lets
+  // the service worker register as it would on a computer that trusts the authority.
+  use: {
+    baseURL: url,
+    trace: 'retain-on-failure',
+    ignoreHTTPSErrors: true,
+    launchOptions: { args: ['--ignore-certificate-errors'] },
+  },
+  projects: [
+    { name: 'setup', testMatch: /walking-path\.spec\.ts/, use: devices['Desktop Chrome'] },
+    { name: 'chromium', testIgnore: /walking-path\.spec\.ts/, dependencies: ['setup'], use: devices['Desktop Chrome'] },
+  ],
   // The release build of the server and the web app: `npm test` builds both first.
   webServer: {
     command:

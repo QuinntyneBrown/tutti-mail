@@ -1,0 +1,9 @@
+<div class="page">
+  <h1 class="page__title">Settings</h1>
+  <nav class="subnav" aria-label="Settings">
+    @for (section of sections(); track section[0]) {
+      <a class="subnav__item" [routerLink]="section[0]" routerLinkActive="subnav__item--current" ariaCurrentWhenActive="page"><svg [appIcon]="section[2]"></svg><span>{{ section[1] }}</span></a>
+    }
+  </nav>
+  <div class="page__body"><router-outlet /></div>
+</div>

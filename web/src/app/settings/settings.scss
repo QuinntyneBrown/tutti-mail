@@ -1,0 +1,108 @@
+// Measurements from docs/mocks/assets/mock.css.
+.page {
+  display: grid;
+  grid-template: "title title" auto "nav body" 1fr / 13rem minmax(0, 44rem);
+  align-content: start;
+  gap: var(--space-5) var(--space-8);
+  padding: var(--space-8);
+}
+.page__title {
+  grid-area: title;
+  font-size: var(--font-size-3xl);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-tight);
+}
+.subnav {
+  grid-area: nav;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-self: start;
+  position: sticky;
+  top: var(--space-4);
+}
+.subnav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height-md);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-fg-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.subnav__item--current {
+  background: var(--color-bg-selected);
+  color: var(--color-fg-default);
+  font-weight: var(--font-weight-semibold);
+}
+.page__body {
+  grid-area: body;
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+@media (min-width: 100rem) {
+.page {
+  grid-template-columns: 14rem minmax(0, 52rem);
+  justify-content: center;
+}
+}
+
+@media (max-width: 74.99rem) {
+.page {
+  grid-template: "title" auto "nav" auto "body" 1fr / minmax(0, 1fr);
+  padding: var(--space-6);
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 44rem);
+  justify-content: center;
+}
+.page__title {
+  font-size: var(--font-size-2xl);
+}
+.subnav {
+  position: static;
+  flex-wrap: wrap;
+  flex-direction: row;
+  overflow-x: auto;
+  padding: var(--space-1) 0;
+  scrollbar-width: none;
+}
+.subnav__item {
+  flex: none;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+}
+}
+
+@media (max-width: 47.99rem) {
+.page {
+  padding: var(--space-4);
+}
+.subnav {
+  flex-wrap: nowrap;
+  margin-inline: calc(var(--space-4) * -1);
+  padding-inline: var(--space-4);
+}
+}
+
+app-settings {
+  display: contents;
+}
+
+.page__body > router-outlet {
+  display: none;
+}
+
+.page__body > * {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.subnav__item .icon {
+  flex: none;
+}

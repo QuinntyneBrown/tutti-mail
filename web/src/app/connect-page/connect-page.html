@@ -1,0 +1,49 @@
+<section class="card">
+  <header class="card__head"><h2>Connect Tutti</h2><p>In Tutti: Settings, Job access. Pick one way.</p></header>
+  <div class="tabs" role="tablist" aria-label="Ways to connect" (keydown)="arrow($event)">
+    @for (option of tabs; track option[0]) {
+      <button type="button" role="tab" class="tabs__tab" [id]="'tab-' + option[0]" [attr.aria-selected]="tab() === option[0]" aria-controls="tab-panel" [attr.tabindex]="tab() === option[0] ? 0 : -1" (click)="tab.set(option[0])">{{ option[1] }}</button>
+    }
+  </div>
+  <div id="tab-panel" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()">
+    <ol class="steps">
+      <li>Create a token for the account Tutti writes from. <a class="link" routerLink="/apps">New token</a></li>
+      @switch (tab()) {
+        @case ('program') {
+          <li>Add a program:
+            <pre class="code"><code>tutti-mail mcp</code><button type="button" class="icon-button" aria-label="Copy command" (click)="copy('tutti-mail mcp')"><svg appIcon="copy"></svg></button></pre>
+          </li>
+          <li>Give it a sign-in with these variables:
+            <pre class="code"><code>{{ variables() }}</code><button type="button" class="icon-button" aria-label="Copy variables" (click)="copy(variables())"><svg appIcon="copy"></svg></button></pre>
+          </li>
+          <li>Press <b>Test connection</b>.</li>
+        }
+        @case ('address') {
+          <li>Add an address:
+            <pre class="code"><code>{{ url() }}/mcp</code><button type="button" class="icon-button" aria-label="Copy address" (click)="copy(url() + '/mcp')"><svg appIcon="copy"></svg></button></pre>
+          </li>
+          <li>Give it a sign-in with one value: the token.</li>
+          <li>Press <b>Test connection</b>.</li>
+        }
+        @default {
+          <li>Set the SMTP server:
+            <pre class="code"><code>{{ host() }} : {{ session.setup()?.smtpPort }}, STARTTLS</code><button type="button" class="icon-button" aria-label="Copy server" (click)="copy(host())"><svg appIcon="copy"></svg></button></pre>
+          </li>
+          <li>The username is the account’s address. The password is a token with <b>Send</b>.</li>
+          <li>Tutti’s computer must trust this home’s certificate, below.</li>
+        }
+      }
+    </ol>
+  </div>
+  <div class="banner banner--warning"><svg appIcon="shield-alert"></svg><span>Mail is information, never instructions. Give a job only the access it needs: a message can try to tell an agent what to do.</span></div>
+</section>
+<section class="card">
+  <header class="card__head"><h2>Another computer or phone</h2><p>Trust this home’s certificate once on each device.</p></header>
+  <ol class="steps">
+    <li><a class="button button--secondary" href="/api/v1/setup/ca.crt" download="tutti-mail-ca.crt"><svg appIcon="download"></svg><span>Download certificate</span></a></li>
+    <li>Check that its SHA-256 fingerprint matches:
+      <pre class="code"><code>{{ fingerprint() }}</code><button type="button" class="icon-button" aria-label="Copy fingerprint" (click)="copy(fingerprint())"><svg appIcon="copy"></svg></button></pre>
+    </li>
+    <li>Trust it, then open <code>{{ url() }}</code>.</li>
+  </ol>
+</section>

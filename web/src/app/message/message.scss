@@ -1,0 +1,176 @@
+// Measurements from docs/mocks/assets/mock.css.
+.message {
+  position: relative;
+  padding-bottom: var(--space-6);
+}
+.message__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.message__head .avatar {
+  position: relative;
+}
+.message__who {
+  flex: 1;
+  min-width: 0;
+  line-height: var(--line-height-tight);
+}
+.message__who small,
+.message__to {
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-xs);
+}
+.message__time {
+  color: var(--color-fg-subtle);
+  font: var(--font-size-2xs) var(--font-family-mono);
+  white-space: nowrap;
+}
+.message__body {
+  padding: var(--space-4) 0 0 3rem;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-relaxed);
+}
+.message__body p {
+  margin-bottom: var(--space-3);
+}
+.message__body ul:not(.files) {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-5);
+  list-style: disc;
+}
+.message__sign {
+  color: var(--color-fg-muted);
+}
+.message--earlier .message__body {
+  font-size: var(--font-size-md);
+  color: var(--color-fg-muted);
+  padding-top: var(--space-2);
+}
+.files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+.file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-raised);
+  overflow: hidden;
+}
+.file__icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: var(--radius-md);
+  background: var(--color-label-red-bg);
+  color: var(--color-label-red-fg);
+}
+.file__icon--image {
+  background: var(--color-label-blue-bg);
+  color: var(--color-label-blue-fg);
+}
+.file__icon--file-spreadsheet {
+  background: var(--color-label-green-bg);
+  color: var(--color-label-green-fg);
+}
+.file__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.file__text b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: var(--font-weight-medium);
+}
+.file__text small {
+  color: var(--color-fg-subtle);
+  font: var(--font-size-2xs) var(--font-family-mono);
+}
+.file__progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 60%;
+  background: var(--color-accent);
+}
+.composer .files {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+@media (max-width: 47.99rem) {
+.message__head {
+  gap: var(--space-2);
+}
+.message__who small {
+  display: none;
+}
+.message__reply {
+  display: none;
+}
+.message__body {
+  padding-left: 0;
+}
+}
+
+.message__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+// HTML mail sits on a white card in both themes, as its sender expects.
+.message__frame {
+  display: block;
+  width: 100%;
+  min-height: 6rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: white;
+  color-scheme: light;
+  resize: vertical;
+}
+
+.message__blocked {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.message__expand {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.message__snippet {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message--collapsed {
+  padding-bottom: var(--space-4);
+}

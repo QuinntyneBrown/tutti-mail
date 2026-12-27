@@ -1,0 +1,26 @@
+<div class="app" [class.app--page]="page()" [class.app--reading]="reading()" [class.app--solo]="solo()" [class.app--compact]="compact()">
+  <a class="skip-link" href="#main" (click)="$event.preventDefault(); skip()">Skip to mail</a>
+  <nav appSidebar></nav>
+  <header appTopbar [attr.inert]="ui.drawer() ? '' : null"></header>
+  <main class="main" id="main" tabindex="-1" [attr.inert]="ui.drawer() ? '' : null">
+    <router-outlet />
+  </main>
+  @if (ui.drawer()) {
+    <div class="scrim scrim--drawer" (click)="ui.drawer.set(false)"></div>
+  }
+  @if (!page() && !reading() && !writing() && !ui.selection().size) {
+    <button type="button" class="fab" aria-label="Write" (click)="ui.write()"><svg appIcon="pencil"></svg></button>
+  }
+</div>
+<div appComposer></div>
+@switch (ui.overlay()) {
+  @case ('palette') {
+    <div appPalette></div>
+  }
+  @case ('shortcuts') {
+    <div appShortcuts></div>
+  }
+  @case ('labels') {
+    <div appLabelDialog></div>
+  }
+}

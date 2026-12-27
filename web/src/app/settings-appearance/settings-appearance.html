@@ -1,0 +1,27 @@
+<section class="card">
+  <header class="card__head"><h2>Theme</h2><p>System follows this device.</p></header>
+  <div class="choices" role="radiogroup" aria-label="Theme" (keydown)="arrow($event)">
+    @for (theme of themes; track theme[0]) {
+      <button type="button" class="choice" role="radio" [class.choice--on]="session.settings().theme === theme[0]" [attr.aria-checked]="session.settings().theme === theme[0]" [attr.tabindex]="session.settings().theme === theme[0] ? 0 : -1" (click)="set({ theme: theme[0] })">
+        <i [class]="'swatch swatch--' + theme[0]"></i><span>{{ theme[1] }}</span>
+      </button>
+    }
+  </div>
+</section>
+<section class="card">
+  <header class="card__head"><h2>Density</h2><p>How much mail fits on screen.</p></header>
+  <div class="choices" role="radiogroup" aria-label="Density" (keydown)="arrow($event)">
+    @for (density of densities; track density[0]) {
+      <button type="button" class="choice" role="radio" [class.choice--on]="session.settings().density === density[0]" [attr.aria-checked]="session.settings().density === density[0]" [attr.tabindex]="session.settings().density === density[0] ? 0 : -1" (click)="set({ density: density[0] })">
+        <i [class]="'swatch swatch--' + density[0]"></i><span>{{ density[1] }}</span>
+      </button>
+    }
+  </div>
+</section>
+<section class="card">
+  <header class="card__head"><h2>Conversations</h2></header>
+  <div class="setting">
+    <span class="setting__text"><b>Group replies into conversations</b><small>Off shows every message on its own row.</small></span>
+    <button type="button" class="switch" role="switch" aria-label="Group replies into conversations" [attr.aria-checked]="session.settings().conversationView" (click)="set({ conversationView: !session.settings().conversationView })"><span></span></button>
+  </div>
+</section>

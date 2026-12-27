@@ -1,12 +1,14 @@
-.app {
-  padding: var(--space-4);
+app-root {
+  display: block;
+  height: 100%;
+}
 
-  &__title {
-    margin: 0 0 var(--space-2);
-  }
-
-  &__note {
-    margin: 0;
-    color: var(--color-text-muted);
-  }
+.unreachable {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-4);
+  height: 100%;
+  padding: var(--space-6);
+  text-align: center;
 }

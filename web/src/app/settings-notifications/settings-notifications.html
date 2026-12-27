@@ -1,0 +1,14 @@
+<section class="card">
+  <header class="card__head"><h2>Notifications</h2><p>For this account, on devices where you allow them.</p></header>
+  <div class="setting">
+    <span class="setting__text"><b>Tell me about new mail</b><small>Your browser asks for permission when you turn this on.</small></span>
+    <button type="button" class="switch" role="switch" aria-label="Tell me about new mail" [attr.aria-checked]="on()" [disabled]="notifications.permission() === 'unsupported'" (click)="toggle()"><span></span></button>
+  </div>
+  @if (notifications.permission() === 'denied') {
+    <div class="banner banner--warning" role="alert"><svg appIcon="circle-alert"></svg><span>This browser blocks notifications from here. Allow them in the site settings, then turn this on.</span></div>
+  }
+  @if (notifications.permission() === 'unsupported') {
+    <div class="banner banner--info"><svg appIcon="info"></svg><span>This browser cannot show notifications.</span></div>
+  }
+  <div class="banner banner--info"><svg appIcon="info"></svg><span>Notifications stay on your network. Nothing goes through an outside service while this app is open; a closed app is not notified.</span></div>
+</section>

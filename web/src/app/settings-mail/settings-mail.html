@@ -1,0 +1,29 @@
+<section class="card">
+  <header class="card__head"><h2>Sending</h2></header>
+  <div class="setting">
+    <span class="setting__text"><b>Time to undo a send</b><small>Mail waits this long on {{ session.computer() }} before delivery.</small></span>
+    <select #delay aria-label="Time to undo a send" (change)="set({ undoSendSeconds: +delay.value })">
+      @for (seconds of delays; track seconds) {
+        <option [value]="seconds" [selected]="seconds === session.settings().undoSendSeconds">{{ seconds ? seconds + ' seconds' : 'Off' }}</option>
+      }
+    </select>
+  </div>
+  <div class="setting">
+    <span class="setting__text"><b>Time zone</b><small>Used by before: and after: in search.</small></span>
+    <select #zone aria-label="Time zone" (change)="set({ timeZone: zone.value })">
+      @for (name of zones; track name) {
+        <option [value]="name" [selected]="name === session.settings().timeZone">{{ name }}</option>
+      }
+    </select>
+  </div>
+</section>
+<section class="card">
+  <header class="card__head"><h2>Keyboard</h2></header>
+  <div class="setting">
+    <span class="setting__text"><b>Single-key shortcuts</b><small>E archives, J and K move. ⌘K and Esc always work.</small></span>
+    <button type="button" class="switch" role="switch" aria-label="Single-key shortcuts" [attr.aria-checked]="session.settings().keyboardShortcuts" (click)="set({ keyboardShortcuts: !session.settings().keyboardShortcuts })"><span></span></button>
+  </div>
+  <div class="card__actions">
+    <button type="button" class="button button--secondary" (click)="ui.overlay.set('shortcuts')"><svg appIcon="keyboard"></svg><span>Show all shortcuts</span></button>
+  </div>
+</section>

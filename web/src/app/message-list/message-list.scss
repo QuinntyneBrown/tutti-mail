@@ -1,0 +1,195 @@
+// Measurements from docs/mocks/assets/mock.css.
+.list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  border-right: 1px solid var(--color-border-default);
+  container: list / inline-size;
+}
+.list__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  height: 3.25rem;
+  padding: 0 var(--space-2) 0 1.75rem;
+  border-bottom: 1px solid var(--color-border-default);
+}
+.toolbar__title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+  margin-inline-start: var(--space-1);
+  white-space: nowrap;
+}
+.toolbar__sub {
+  margin-inline-start: var(--space-2);
+  color: var(--color-fg-subtle);
+  font: var(--font-size-2xs) var(--font-family-mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.toolbar__spacer {
+  flex: 1;
+}
+.toolbar__more {
+  display: none;
+}
+.toolbar--selection {
+  background: var(--color-bg-selected);
+}
+.filters {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border-default);
+}
+.filters .chip {
+  padding-inline: var(--space-2);
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-2) 1.75rem;
+  border-bottom: 1px solid var(--color-border-default);
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-xs);
+}
+.app--solo .list {
+  border: 0;
+}
+.group {
+  position: relative;
+  padding: var(--space-4) var(--space-4) var(--space-2) 1.75rem;
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+}
+.group:first-child {
+  padding-top: var(--space-3);
+}
+.group::before {
+  content: "";
+  position: absolute;
+  left: calc(0.875rem - 0.5px);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-border-default);
+}
+.group:first-child::before {
+  top: 50%;
+}
+.group::after {
+  content: "";
+  position: absolute;
+  left: calc(0.875rem - 0.3125rem);
+  bottom: 0.875rem;
+  width: 0.625rem;
+  height: 2px;
+  background: var(--color-fg-subtle);
+}
+.app--compact .group {
+  padding-top: var(--space-2);
+}
+
+@media (max-width: 74.99rem) {
+.list {
+  border-right: 0;
+}
+.app--reading .list {
+  display: none;
+}
+}
+
+@media (max-width: 47.99rem) {
+.list__scroll {
+  padding-bottom: 5rem;
+}
+.toolbar {
+  height: var(--control-height-lg);
+}
+.toolbar--selection {
+  gap: 0;
+  padding-left: var(--space-2);
+}
+.toolbar__extra {
+  display: none;
+}
+.toolbar__more {
+  display: inline;
+}
+.group::before {
+  left: calc(0.625rem - 0.5px);
+}
+.group::after {
+  left: 0.3125rem;
+}
+.group {
+  padding-left: 1.25rem;
+}
+}
+
+// Rows have the height the virtual list counts with.
+.rows .row > .row__body {
+  height: 100%;
+  min-height: 0;
+}
+
+.list .rows .group {
+  height: 2.5rem;
+  overflow: hidden;
+}
+
+.list .rows .group:first-child {
+  height: 2.25rem;
+}
+
+.app--compact .list .rows .group {
+  height: 2rem;
+}
+
+.list {
+  position: relative;
+}
+
+.list__new {
+  position: absolute;
+  z-index: var(--z-sticky);
+  top: 3.75rem;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-2);
+}
+
+button.chip {
+  background: none;
+  cursor: pointer;
+}
+
+button.chip.chip--on {
+  background: var(--color-bg-selected);
+}

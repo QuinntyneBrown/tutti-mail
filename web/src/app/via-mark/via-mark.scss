@@ -1,0 +1,27 @@
+.via {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--color-fg-subtle);
+  font: var(--font-size-2xs) / 1.125rem var(--font-family-mono);
+  white-space: nowrap;
+}
+
+.via__glyph {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+  fill: var(--color-brand);
+}
+
+.via__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (forced-colors: active) {
+  .via__glyph {
+    fill: CanvasText;
+  }
+}

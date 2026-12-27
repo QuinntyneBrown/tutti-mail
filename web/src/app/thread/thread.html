@@ -1,0 +1,55 @@
+@if (!threads.openId()) {
+  <div class="idle">
+    <span appBrand="mark"></span>
+    <p>{{ ui.selected().length ? ui.selected().length + ' selected' : 'Pick a conversation to read it here' }}</p>
+    <p class="idle__keys"><kbd class="kbd">J</kbd><kbd class="kbd">K</kbd> move <kbd class="kbd">↵</kbd> open <kbd class="kbd">?</kbd> all shortcuts</p>
+  </div>
+} @else {
+  <div class="pane__bar">
+    <button type="button" class="icon-button pane__back" aria-label="Back to list" title="Back to list (Esc)" (click)="ui.back()"><svg appIcon="arrow-left"></svg></button>
+    @if (view() === 'bin') {
+      <button type="button" class="icon-button" aria-label="Restore" title="Restore" (click)="ui.act('restore')"><svg appIcon="undo-2"></svg></button>
+      <button type="button" class="icon-button" aria-label="Delete for good" title="Delete for good" (click)="ui.act('deleteForever')"><svg appIcon="x"></svg></button>
+    } @else {
+      @if (view() === 'spam') {
+        <button type="button" class="icon-button" aria-label="Not spam" title="Not spam" (click)="ui.act('notSpam')"><svg appIcon="inbox"></svg></button>
+      } @else {
+        <button type="button" class="icon-button" aria-label="Archive" title="Archive (E)" (click)="ui.act('archive')"><svg appIcon="archive"></svg></button>
+      }
+      <button type="button" class="icon-button" aria-label="Bin" title="Bin (#)" (click)="ui.act('bin')"><svg appIcon="trash-2"></svg></button>
+    }
+    <button type="button" class="icon-button" aria-label="Mark unread" title="Mark unread (U)" (click)="ui.act('markUnread')"><svg appIcon="mail"></svg></button>
+    <button type="button" class="icon-button" aria-label="Label" title="Label (L)" (click)="ui.chooseLabels()"><svg appIcon="tag"></svg></button>
+    <span class="toolbar__spacer"></span>
+    <span class="pane__position">{{ position() }}</span>
+    <button type="button" class="icon-button pane__step" aria-label="Newer" title="Newer (K)" (click)="ui.move(-1)"><svg appIcon="chevron-left"></svg></button>
+    <button type="button" class="icon-button pane__step" aria-label="Older" title="Older (J)" (click)="ui.move(1)"><svg appIcon="chevron-right"></svg></button>
+  </div>
+  <div class="pane__scroll" tabindex="0">
+    <div class="thread">
+      @if (threads.current(); as conversation) {
+        <h2 class="thread__subject">
+          {{ conversation.subject || '(no subject)' }}
+          @for (tag of tags(); track tag.id) {
+            <span [class]="'tag tag--' + (tag.colour || 'grey')">{{ tag.name }}</span>
+          }
+        </h2>
+        <div class="thread__messages">
+          @for (message of messages(); track message.id; let last = $last) {
+            <article [appMessage]="message" [earlier]="!last" [collapsed]="collapsed().has(message.id)"></article>
+          }
+        </div>
+        <div class="quick">
+          <button type="button" class="button button--secondary" (click)="ui.reply()"><svg appIcon="reply"></svg><span>Reply</span></button>
+          <button type="button" class="button button--ghost" (click)="ui.reply(true)"><svg appIcon="reply-all"></svg><span>Reply all</span></button>
+          <button type="button" class="button button--ghost" (click)="ui.forward()"><svg appIcon="forward"></svg><span>Forward</span></button>
+        </div>
+      } @else if (threads.failed()) {
+        <p class="banner banner--danger" role="alert"><svg appIcon="circle-alert"></svg><span>{{ threads.failed() }}</span><button type="button" class="button button--ghost" (click)="threads.reload()">Try again</button></p>
+      } @else if (skeleton()) {
+        <span class="bone bone--title"></span><span class="bone" style="width: 30%"></span><span class="bone" style="width: 92%"></span><span class="bone" style="width: 84%"></span><span class="bone" style="width: 61%"></span>
+        <p class="sr-only" role="status">Loading the conversation</p>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,126 @@
+@if (ui.selected().length) {
+  <div class="toolbar toolbar--selection">
+    <button type="button" class="icon-button" aria-label="Clear selection" title="Clear selection (Esc)" (click)="ui.clear()"><svg appIcon="square-minus"></svg></button>
+    <h1 class="toolbar__title">{{ ui.selected().length }} selected</h1>
+    <span class="toolbar__spacer"></span>
+    @if (view().name === 'drafts') {
+      <button type="button" class="icon-button" aria-label="Discard drafts" title="Discard drafts (#)" (click)="ui.act('bin')"><svg appIcon="trash-2"></svg></button>
+    } @else {
+      @if (view().name === 'bin') {
+        <button type="button" class="icon-button" aria-label="Restore" title="Restore" (click)="ui.act('restore')"><svg appIcon="undo-2"></svg></button>
+        <button type="button" class="icon-button" aria-label="Delete for good" title="Delete for good" (click)="ui.act('deleteForever')"><svg appIcon="x"></svg></button>
+      } @else {
+        <button type="button" class="icon-button" aria-label="Archive" title="Archive (E)" (click)="ui.act('archive')"><svg appIcon="archive"></svg></button>
+        <button type="button" class="icon-button" aria-label="Bin" title="Bin (#)" (click)="ui.act('bin')"><svg appIcon="trash-2"></svg></button>
+      }
+      <button type="button" class="icon-button" aria-label="Mark as read or unread" title="Read or unread (U)" (click)="ui.toggleRead()"><svg appIcon="mail-open"></svg></button>
+      <button type="button" class="icon-button" aria-label="Label" title="Label (L)" (click)="ui.chooseLabels()"><svg appIcon="tag"></svg></button>
+      <span class="toolbar__extra">
+        @if (view().name === 'spam') {
+          <button type="button" class="icon-button" aria-label="Not spam" title="Not spam" (click)="ui.act('notSpam')"><svg appIcon="inbox"></svg></button>
+        } @else {
+          <button type="button" class="icon-button" aria-label="Report spam" title="Report spam (!)" (click)="ui.act('spam')"><svg appIcon="shield-alert"></svg></button>
+        }
+      </span>
+      <span class="toolbar__more">
+        <button type="button" class="icon-button" aria-label="More actions" title="More actions" (click)="ui.overlay.set('palette')"><svg appIcon="ellipsis-vertical"></svg></button>
+      </span>
+    }
+  </div>
+} @else {
+  <div class="toolbar">
+    <button type="button" class="icon-button" aria-label="Select all" title="Select all" [disabled]="!mail.rows().length" (click)="ui.selectAll()"><svg appIcon="square"></svg></button>
+    <h1 class="toolbar__title">{{ title() }}</h1>
+    <span class="toolbar__sub">{{ sub() }}</span>
+    <span class="toolbar__spacer"></span>
+    @if ((view().name === 'bin' || view().name === 'spam') && mail.rows().length) {
+      @if (confirming()) {
+        <button type="button" class="button button--danger" (click)="emptyFolder()">Delete for good</button>
+        <button type="button" class="button button--ghost" (click)="confirming.set(false)">Keep</button>
+      } @else {
+        <button type="button" class="button button--ghost" (click)="confirming.set(true)">Empty {{ view().name }}</button>
+      }
+    }
+    <button type="button" class="icon-button" aria-label="Check for new mail" title="Check for new mail" (click)="refresh()"><svg appIcon="refresh-cw"></svg></button>
+    <span class="topbar__wide">
+      <button type="button" class="icon-button" aria-label="Change density" title="Change density" (click)="toggleDensity()">
+        <svg [appIcon]="session.settings().density === 'compact' ? 'rows-4' : 'rows-3'"></svg>
+      </button>
+    </span>
+  </div>
+}
+
+@if (!connection.online()) {
+  <div class="banner banner--warning" role="status">
+    <svg appIcon="wifi-off"></svg>
+    <span><b>Can’t reach {{ session.computer() }}.</b> {{ since() ? 'Showing mail from ' + since() + '.' : '' }} Writing is kept here and saved when {{ session.computer() }} is back.</span>
+    <button type="button" class="button button--ghost" (click)="refresh()">Retry</button>
+  </div>
+}
+
+@if (view().name === 'bin' || view().name === 'spam') {
+  <p class="note"><svg appIcon="clock" scale="sm"></svg>Mail here is removed for good after 30 days.</p>
+}
+
+@if (view().name === 'search') {
+  <div class="filters" role="group" aria-label="Search filters">
+    @for (term of terms(); track $index) {
+      @if (term !== 'has:attachment' && term !== 'is:unread' && !term.startsWith('after:') && term.includes(':')) {
+        <button type="button" class="chip chip--on" [attr.aria-label]="'Remove ' + term" (click)="toggleTerm(term)">{{ term }} <svg appIcon="x" scale="sm"></svg></button>
+      }
+    }
+    <button type="button" class="chip" [class.chip--on]="has('has:attachment')" [attr.aria-pressed]="has('has:attachment')" (click)="toggleTerm('has:attachment')">has:attachment</button>
+    <button type="button" class="chip" [class.chip--on]="has('is:unread')" [attr.aria-pressed]="has('is:unread')" (click)="toggleTerm('is:unread')">is:unread</button>
+    <button type="button" class="chip" [class.chip--on]="!!dated()" (click)="cycleDate()">{{ dateLabel }}</button>
+  </div>
+}
+
+@if (newMail()) {
+  <button type="button" class="list__new" (click)="toTop()"><svg appIcon="arrow-up" scale="sm"></svg>New mail</button>
+}
+
+<div class="list__scroll" #scroller tabindex="0" role="region" [attr.aria-label]="title() + ' messages'" (scroll)="scrolled()">
+  @if (mail.rows().length) {
+    <ul class="rows" [style.padding-top.px]="visible().before" [style.padding-bottom.px]="visible().after">
+      @for (item of visible().items; track item.key) {
+        @if (item.row) {
+          <li appRow [row]="item.row" [style.height.px]="rowHeight()" [attr.aria-setsize]="mail.total()" [attr.aria-posinset]="item.position"></li>
+        } @else if (item.group) {
+          <li class="group">{{ item.group }}</li>
+        }
+      }
+    </ul>
+  } @else if (mail.failed()) {
+    <div appEmpty="Mail didn’t load" icon="triangle-alert" [text]="session.computer() + ' answered with an error. Your mail is safe there. Try again; if it keeps failing, check the service on ' + session.computer() + '.'">
+      <button type="button" class="button button--primary" (click)="refresh()"><svg appIcon="refresh-cw"></svg><span>Try again</span></button>
+    </div>
+  } @else if (zero()) {
+    <div appZero></div>
+  } @else if (empty()) {
+    @if (view().name === 'search') {
+      <div [appEmpty]="'No results for “' + view().query + '”'" icon="search" text="Try fewer words. Spam and bin are searched only with in:spam or in:bin.">
+        <button type="button" class="button button--secondary" (click)="ui.search('')"><svg appIcon="x"></svg><span>Clear search</span></button>
+      </div>
+    } @else {
+      <div [appEmpty]="emptyState()[1]" [icon]="emptyState()[0]" [text]="emptyState()[2]">
+        @if (view().name === 'inbox') {
+          <button type="button" class="button button--primary" (click)="ui.write()"><svg appIcon="pencil"></svg><span>Write a message</span></button>
+        }
+      </div>
+    }
+  } @else if (skeleton()) {
+    <ul class="rows" aria-hidden="true">
+      @for (bone of bones; track $index) {
+        <li class="row row--skeleton">
+          <div class="row__body">
+            <span></span><span class="bone bone--avatar"></span>
+            <span class="row__link">
+              <span class="bone" [style.width.%]="bone[0]"></span><span class="bone" [style.width.%]="bone[1]"></span><span class="bone bone--faint" [style.width.%]="bone[2]"></span>
+            </span>
+          </div>
+        </li>
+      }
+    </ul>
+    <p class="sr-only" role="status">Loading mail</p>
+  }
+</div>

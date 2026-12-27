@@ -1,14 +1,1 @@
-@use 'styles/tokens';
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: var(--font-family-body);
-}
+@use 'styles/base';

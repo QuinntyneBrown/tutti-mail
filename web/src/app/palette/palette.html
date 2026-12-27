@@ -1,0 +1,38 @@
+<dialog appDialog="Command palette" class="palette" (closed)="ui.overlay.set(null)">
+  <div class="palette__input">
+    <svg appIcon="command"></svg>
+    <input
+      #box
+      autofocus
+      role="combobox"
+      aria-label="Type a command or search"
+      aria-expanded="true"
+      aria-controls="commands"
+      autocomplete="off"
+      placeholder="Type a command or search"
+      [attr.aria-activedescendant]="entries().length ? 'command-' + active() : null"
+      (input)="type(box.value)"
+      (keydown)="key($event)"
+    />
+  </div>
+  <div class="palette__list" id="commands" role="listbox" aria-label="Commands">
+    @for (entry of entries(); track entry.title; let i = $index) {
+      @if (entry.heading) {
+        <p class="suggest__heading" role="presentation">{{ entry.heading }}</p>
+      }
+      <div class="suggest__item" role="option" [id]="'command-' + i" [class.suggest__item--active]="active() === i" [attr.aria-selected]="active() === i" (click)="run(entry)" (pointermove)="active.set(i)">
+        <svg [appIcon]="entry.icon"></svg>
+        <span>{{ entry.parts[0] }}<b>{{ entry.parts[1] }}</b>{{ entry.parts[2] }}</span>
+        @if (entry.keys) {
+          <span class="palette__keys">
+            @for (key of entry.keys; track $index) {
+              <kbd class="kbd">{{ key }}</kbd>
+            }
+          </span>
+        }
+      </div>
+    } @empty {
+      <p class="suggest__foot">Nothing found</p>
+    }
+  </div>
+</dialog>

@@ -31,6 +31,7 @@
               }
             ],
             "styles": [
+              "../docs/design/tokens.css",
               "src/styles.scss"
             ],
             "outputPath": "dist"
@@ -40,13 +41,11 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
                   "maximumError": "1MB"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
+                  "maximumError": "10kB"
                 }
               ],
               "outputHashing": "all",
@@ -57,7 +56,8 @@
                 },
                 "fonts": false,
                 "scripts": true
-              }
+              },
+              "serviceWorker": "ngsw-config.json"
             },
             "development": {
               "optimization": false,

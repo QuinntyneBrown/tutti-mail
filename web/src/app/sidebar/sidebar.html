@@ -1,0 +1,33 @@
+<a class="sidebar__brand" routerLink="/inbox" aria-label="Tutti Mail"><span class="sidebar__lockup" appBrand="lockup"></span><span class="sidebar__mark" appBrand="mark"></span></a>
+<button type="button" class="compose-button" aria-label="Write" (click)="ui.write()">
+  <svg appIcon="pencil"></svg><span class="compose-button__text">Write</span><kbd class="kbd" aria-hidden="true">C</kbd>
+</button>
+<ul class="nav">
+  @for (folder of folders; track folder[0]) {
+    <li>
+      <a class="nav__item" [routerLink]="'/' + folder[0]" routerLinkActive="nav__item--current" ariaCurrentWhenActive="page" [title]="folder[1]">
+        <svg [appIcon]="folder[2]"></svg><span class="nav__name">{{ folder[1] }}</span>
+        @if (counts()[folder[0]]) {
+          <span class="nav__count">{{ counts()[folder[0]] }}</span>
+        }
+      </a>
+    </li>
+  }
+</ul>
+<div class="nav__heading">
+  <span>Labels</span>
+  <a class="icon-button icon-button--sm" routerLink="/labels" aria-label="Manage labels" title="Manage labels"><svg appIcon="sliders-horizontal"></svg></a>
+</div>
+<ul class="nav nav--labels">
+  @for (label of labels.own(); track label.id) {
+    <li>
+      <a class="nav__item" [routerLink]="['/label', label.id]" routerLinkActive="nav__item--current" ariaCurrentWhenActive="page" [title]="label.name">
+        <span [class]="'nav__dot nav__dot--' + (label.colour || 'grey')"></span><span class="nav__name">{{ label.name }}</span>
+      </a>
+    </li>
+  }
+</ul>
+<a class="server" routerLink="/connect" title="Connection help">
+  <svg [appIcon]="connection.online() ? 'house' : 'wifi-off'"></svg>
+  <span class="server__text" role="status"><b>{{ connection.online() ? 'On your network' : 'Can’t reach ' + session.computer() }}</b><small>{{ host }}</small></span>
+</a>

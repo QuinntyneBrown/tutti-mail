@@ -1,0 +1,115 @@
+@if (state(); as state) {
+  <dialog
+    #frame
+    class="composer"
+    [class.composer--full]="compose.size() === 'full'"
+    [class.composer--min]="min()"
+    [attr.aria-label]="state.heading"
+    (cancel)="$event.preventDefault()"
+    (keydown)="key($event)"
+    (dragenter)="dragEnter($event)"
+    (dragover)="dragOver($event)"
+    (dragleave)="dragLeave()"
+    (drop)="drop($event)"
+  >
+    <header class="composer__head">
+      @if (min()) {
+        <button type="button" class="composer__title" aria-label="Show the message" (click)="compose.size.set('floating')">{{ state.heading }}</button>
+      } @else {
+        <b>{{ state.heading }}</b>
+      }
+      <span class="composer__saved" role="status">
+        @if (compose.saveState() === 'saved') {
+          <svg appIcon="check" scale="sm"></svg>
+        }
+        {{ saved() }}
+      </span>
+      <button type="button" class="icon-button composer__minimise" [attr.aria-label]="min() ? 'Show' : 'Minimise'" (click)="compose.size.set(min() ? 'floating' : 'min')"><svg appIcon="minus"></svg></button>
+      <button type="button" class="icon-button composer__size" [attr.aria-label]="compose.size() === 'full' ? 'Exit full screen' : 'Full screen'" (click)="compose.size.set(compose.size() === 'full' ? 'floating' : 'full')">
+        <svg [appIcon]="compose.size() === 'full' ? 'minimize-2' : 'maximize-2'"></svg>
+      </button>
+      <button type="button" class="icon-button" aria-label="Save and close" title="Save and close (Esc)" (click)="compose.close()"><svg appIcon="x"></svg></button>
+    </header>
+    <div class="composer__sheet" [hidden]="min()">
+      @if (compose.saveState() === 'conflict') {
+        <div class="banner banner--danger" role="alert">
+          <svg appIcon="circle-alert"></svg>
+          <span><b>This draft was changed on another device.</b></span>
+          <button type="button" class="button button--ghost" (click)="compose.keepAsNew()">Keep mine as a new draft</button>
+          <button type="button" class="button button--ghost" (click)="compose.loadOther()">Load the other</button>
+        </div>
+      }
+      @for (session of [state.session]; track session) {
+        <div appRecipients="To" [addresses]="state.to" [focused]="state.focus === 'to'" (changed)="compose.edit({ to: $event })">
+          @if (!copies()) {
+            <button type="button" class="link" (click)="copies.set(true)">Cc Bcc</button>
+          }
+        </div>
+        @if (copies()) {
+          <div appRecipients="Cc" [addresses]="state.cc" (changed)="compose.edit({ cc: $event })"></div>
+          <div appRecipients="Bcc" [addresses]="state.bcc" (changed)="compose.edit({ bcc: $event })"></div>
+        }
+      }
+      <div class="composer__field">
+        <label for="subject">Subject</label>
+        <input id="subject" #subjectBox autocomplete="off" maxlength="998" [value]="state.subject" (input)="subject(subjectBox.value)" />
+      </div>
+      <div #editor class="composer__body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message" (input)="typed()" (paste)="paste($event)"></div>
+      @if (files().length) {
+        <ul class="files" aria-label="Attachments">
+          @for (file of files(); track file.key) {
+            <li class="file" [class.file--uploading]="file.progress !== undefined">
+              <span [class]="'file__icon file__icon--' + file.icon"><svg [appIcon]="file.icon"></svg></span>
+              <span class="file__text">
+                <b>{{ file.name }}</b>
+                <small>{{ file.error ? file.error : file.progress !== undefined ? 'Uploading… ' + file.percent + '%' : file.bytes }}</small>
+              </span>
+              <button type="button" class="icon-button" [attr.aria-label]="'Remove ' + file.name" [title]="'Remove ' + file.name" (click)="compose.removeFile(file.key)"><svg appIcon="x"></svg></button>
+              @if (file.progress !== undefined) {
+                <span class="file__progress" role="progressbar" [attr.aria-valuenow]="file.percent" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Uploading ' + file.name" [style.width.%]="file.percent"></span>
+              }
+            </li>
+          }
+        </ul>
+      }
+      @if (compose.banner(); as banner) {
+        <div [class]="'banner banner--' + banner.kind" role="alert">
+          <svg appIcon="circle-alert"></svg>
+          <span>
+            @if (banner.title) {
+              <b>{{ banner.title }}</b>
+            }
+            {{ banner.text }}
+          </span>
+        </div>
+      }
+      @if (linking()) {
+        <form class="composer__field composer__link" (submit)="$event.preventDefault(); link(address.value)">
+          <label for="link">Link</label>
+          <input #address id="link" inputmode="url" autocomplete="off" placeholder="Web address" />
+          <button type="submit" class="button button--secondary">Add link</button>
+        </form>
+      }
+      <footer class="composer__foot">
+        <button type="button" class="button button--primary" title="Send (⌘↵)" [disabled]="compose.sending()" (click)="compose.send()"><span>Send</span><svg appIcon="send"></svg></button>
+        <span class="composer__tools">
+          <button type="button" class="icon-button composer__format" aria-label="Bold" title="Bold" (mousedown)="$event.preventDefault()" (click)="format('bold')"><svg appIcon="bold"></svg></button>
+          <button type="button" class="icon-button composer__format" aria-label="Italic" title="Italic" (mousedown)="$event.preventDefault()" (click)="format('italic')"><svg appIcon="italic"></svg></button>
+          <button type="button" class="icon-button composer__format" aria-label="Underline" title="Underline" (mousedown)="$event.preventDefault()" (click)="format('underline')"><svg appIcon="underline"></svg></button>
+          <button type="button" class="icon-button composer__format" aria-label="List" title="List" (mousedown)="$event.preventDefault()" (click)="format('insertUnorderedList')"><svg appIcon="list"></svg></button>
+          <button type="button" class="icon-button composer__format" aria-label="Numbered list" title="Numbered list" (mousedown)="$event.preventDefault()" (click)="format('insertOrderedList')"><svg appIcon="list-ordered"></svg></button>
+          <button type="button" class="icon-button" aria-label="Link" title="Link" (mousedown)="$event.preventDefault()" (click)="askLink()"><svg appIcon="link"></svg></button>
+          <button type="button" class="icon-button" aria-label="Insert image" title="Insert image" (click)="pictures.click()"><svg appIcon="image"></svg></button>
+          <button type="button" class="icon-button" aria-label="Attach files" title="Attach files" (click)="chooser.click()"><svg appIcon="paperclip"></svg></button>
+        </span>
+        <input #chooser type="file" multiple hidden data-testid="attach" (change)="attach(chooser)" />
+        <input #pictures type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden data-testid="image" (change)="picked(pictures)" />
+        <span class="toolbar__spacer"></span>
+        <button type="button" class="icon-button" aria-label="Discard draft" title="Discard draft" (click)="compose.discard()"><svg appIcon="trash-2"></svg></button>
+      </footer>
+    </div>
+    @if (dragging()) {
+      <div class="drop"><svg appIcon="upload" scale="lg"></svg><b>Drop to attach</b><small>Up to 25 MB for each message</small></div>
+    }
+  </dialog>
+}

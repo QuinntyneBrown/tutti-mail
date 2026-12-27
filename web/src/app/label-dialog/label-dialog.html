@@ -1,0 +1,17 @@
+<dialog appDialog="Labels" (closed)="ui.overlay.set(null)">
+  <header class="dialog__head">
+    <h2>Labels</h2>
+    <button type="button" class="icon-button" aria-label="Close" (click)="ui.overlay.set(null)"><svg appIcon="x"></svg></button>
+  </header>
+  <div class="label-dialog__list" role="group" aria-label="Labels">
+    @for (label of labels.own(); track label.id) {
+      <button type="button" class="label-dialog__item" role="checkbox" [attr.aria-checked]="state(label.id)" (click)="toggle(label.id)">
+        <svg [appIcon]="state(label.id) === 'true' ? 'square-check-big' : state(label.id) === 'mixed' ? 'square-minus' : 'square'"></svg>
+        <span [class]="'tag tag--' + (label.colour || 'grey')">{{ label.name }}</span>
+      </button>
+    } @empty {
+      <p class="help">You have no labels yet.</p>
+    }
+  </div>
+  <div class="dialog__actions"><button type="button" class="button button--ghost" (click)="manage()">Manage labels</button></div>
+</dialog>
