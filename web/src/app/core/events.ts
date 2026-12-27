@@ -53,7 +53,11 @@ export class LiveEvents {
         this.queue.push(JSON.parse((event as MessageEvent<string>).data) as Change);
         this.schedule();
       });
-    this.source.onerror = () => void this.connection.check();
+    // The server closes the stream when the session ends, so ask: a refusal signs this tab out too.
+    this.source.onerror = () =>
+      void this.connection.check().then(() => {
+        if (this.connection.online() && this.session.account()) void this.session.reload().catch(() => {});
+      });
   }
 
   stop(): void {
