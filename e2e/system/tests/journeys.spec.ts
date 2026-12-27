@@ -410,6 +410,20 @@ test('killed while mail is on its way, the server loses nothing it accepted and 
   expect(cut, 'the kills fell while mail was on its way').toBeGreaterThan(0);
 });
 
+// TM-031
+test('a tab left open catches up by itself after the server is killed and started again', async () => {
+  const mail = new MailPage(ownerPage);
+  await mail.open();
+  await expect(mail.title()).toHaveText('Inbox');
+  await ownerPage.evaluate(() => ((window as any).sameTab = true));
+  await server.kill();
+  await server.start();
+  robinApi = await Api.signIn(server, robin.address, robin.password);
+  await robinApi.post('/api/v1/send', { to: [owner.address], subject: 'While you were away', text: 'x' });
+  await expect(mail.row('While you were away')).toBeVisible({ timeout: 45_000 });
+  expect(await ownerPage.evaluate(() => (window as any).sameTab), 'without reloading').toBe(true);
+});
+
 /** Everything a person can see of their mail, in a form two servers can be compared by. */
 async function everything(api: Api) {
   const messages = [...(await api.all()), ...(await api.all('in:bin')), ...(await api.all('in:spam'))];
@@ -425,6 +439,8 @@ test('a backup made while mail flows restores into an empty folder with everythi
   const before = { owner: await everything(ownerApi), robin: await everything(robinApi) };
   expect(Object.keys(before.robin.files).length).toBeGreaterThan(2);
   const file = path.join(work, 'mail.backup');
+  // One still inside its undo time: the backup has to carry it, and the restored server send it.
+  await ownerApi.post('/api/v1/send', { to: [robin.address], subject: 'Sent after the restore', text: 'x', undoSeconds: 30 });
   let flowing = true;
   const flow = (async () => {
     for (let i = 0; flowing; i++) await ownerApi.post('/api/v1/send', { to: [robin.address], subject: `during-${i}`, text: 'x' });
@@ -457,6 +473,7 @@ test('a backup made while mail flows restores into an empty folder with everythi
     for (const [key, digest] of Object.entries(before[name].files)) expect(after.files[key], key).toBe(digest);
   }
   expect((await Api.token(server, robinToken).raw('GET', '/api/v1/messages')).status, 'tokens still work').toBe(200);
+  await expect.poll(async () => (await inbox(robinApi, 'Sent after the restore')).length, { timeout: 40_000 }).toBe(1);
   const mail = new MailPage(ownerPage);
   await mail.open();
   if (await ownerPage.getByRole('heading', { name: 'Welcome back' }).isVisible()) throw new Error('the session was not restored');
