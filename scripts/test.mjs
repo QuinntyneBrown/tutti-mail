@@ -32,6 +32,7 @@ const angular = createRequire(path.join(root, 'web', 'package.json')).resolve('@
 const web = path.join(root, 'web');
 
 run('Repository rules', node('--test', 'tests/*.test.mjs'));
+run('Alignment', node('scripts/check-alignment.mjs'));
 run('.NET format', ['dotnet', ['format', solution, '--verify-no-changes']]);
 // One test project at a time: the search timing budget is measured without the others' servers competing.
 run('.NET tests', ['dotnet', ['test', solution, '--configuration', 'Release', '--nologo', '-m:1']]);

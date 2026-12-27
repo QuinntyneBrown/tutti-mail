@@ -27,6 +27,38 @@ node docs/mocks/build.mjs                    # regenerate static HTML after temp
 python "$skill/scripts/check_mocks.py" docs/mocks --write  # regenerate the gallery and coverage
 ```
 
+## Magic Patterns
+
+Project **tutti-mail**: <https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN> (`h83FwYtwtsUHC4iUCHbEZN`). Magic Patterns wins on look and layout, within
+WCAG 2.2 AA and without another mail product's name, colours or artwork; the specs win on behaviour. The
+[alignment matrix](../alignment.md) maps every screen to its frame and records where they still differ.
+
+| Frame | Kind | ID |
+| --- | --- | --- |
+| [Page 1](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=hEkdcZYZSkoJej5r9dGhL9) | canvas | `hEkdcZYZSkoJej5r9dGhL9` |
+| [Tutti Mail](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=jNU52BagNKSSS36KRnYQ4k) | design | `jNU52BagNKSSS36KRnYQ4k` |
+| [Inbox](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=gm1vBfq5c56WB3DR3ZN8gj) | screen | `gm1vBfq5c56WB3DR3ZN8gj` |
+| [Conversation](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=eK9p6ieQ9ycFMUYKxd8223) | screen | `eK9p6ieQ9ycFMUYKxd8223` |
+| [Compose](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=unsfwr1VJ9Y6eqJBqwky3z) | screen | `unsfwr1VJ9Y6eqJBqwky3z` |
+| [Search](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=nNkaRwgun97GQfGykdVQrZ) | screen | `nNkaRwgun97GQfGykdVQrZ` |
+| [Profile](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=ms7t2jtPwUp8RDaVFQwWUi) | screen | `ms7t2jtPwUp8RDaVFQwWUi` |
+| [Appearance](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=qsRPGCHsXkwMjF7Gk78BZN) | screen | `qsRPGCHsXkwMjF7Gk78BZN` |
+| [Mail and keys](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=cbasiXKW8CXUKa4uVtyrKi) | screen | `cbasiXKW8CXUKa4uVtyrKi` |
+| [Notifications](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=tAsX6AgrgnpbG5v6Md6F2n) | screen | `tAsX6AgrgnpbG5v6Md6F2n` |
+| [Labels](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=mubaffhevd3Vdbhm526U9A) | screen | `mubaffhevd3Vdbhm526U9A` |
+| [People](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=mQayw7yEuBZQkBM9ogJ6Hv) | screen | `mQayw7yEuBZQkBM9ogJ6Hv` |
+| [Connected apps](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=u38NT6yDhMMJnYwPeB1h4s) | screen | `u38NT6yDhMMJnYwPeB1h4s` |
+| [Connection help](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=mG66PJfBrWM6F5i18fDAhy) | screen | `mG66PJfBrWM6F5i18fDAhy` |
+| [First-run setup](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=e4M8bZ4tjeSmyomNmgoW4v) | screen | `e4M8bZ4tjeSmyomNmgoW4v` |
+| [Sign in](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=hri49MxqDTtXrYDYDLxGu8) | screen | `hri49MxqDTtXrYDYDLxGu8` |
+| [Brand](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=sPqpPBKP5wZjhCpBdZtWkR) | canvas | `sPqpPBKP5wZjhCpBdZtWkR` |
+| [Logo and Wordmark](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=nVFaeoNvvkdterZSkwrvfi) | design | `nVFaeoNvvkdterZSkwrvfi` |
+| [Logo Sheet](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=rxuAaHbnna6w7jWCpPu5Ka) | screen | `rxuAaHbnna6w7jWCpPu5Ka` |
+| [Lockups](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=tEknBa9ogNpXdXJdq7bGwc) | screen | `tEknBa9ogNpXdXJdq7bGwc` |
+| [App Icon](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=g5JQE6kToxCJxgjDm5eN7i) | screen | `g5JQE6kToxCJxgjDm5eN7i` |
+| [Logo Usage](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=x82UEx9uffh83XorCBU2Kx) | screen | `x82UEx9uffh83XorCBU2Kx` |
+| [Social Preview](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=aGzqnR6bUPzju5NfqtcBcd) | screen | `aGzqnR6bUPzju5NfqtcBcd` |
+
 ## Identity
 
 **The mark** is Tutti's five Signal nodes set at the corners of an open envelope. The same shape is a

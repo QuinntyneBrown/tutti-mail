@@ -1,0 +1,109 @@
+// scripts/check-alignment.mjs keeps docs/alignment.md honest. Each test breaks one thing in a small copy.
+// Traces to: L2-038
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checkAlignment } from '../scripts/check-alignment.mjs';
+
+const osId = 'h83FwYtwtsUHC4iUCHbEZN';
+const frame = 'gm1vBfq5c56WB3DR3ZN8gj';
+const matrix = `# Alignment
+## Magic Patterns frames
+| Frame | Kind | ID |
+| --- | --- | --- |
+| Inbox | screen | \`${frame}\` |
+## Screens
+| Screen | L2 | Detailed design | Magic Patterns frame | Mock | Open items |
+| --- | --- | --- | --- | --- | --- |
+| \`inbox\` Inbox | [L2-001](specs/L2.md#l2-001-first) | [Browse](detailed-designs/mailbox/browse/README.md) | \`${frame}\` | [mock](mocks/pages/inbox/default.html) | — |
+| \`about\` About | [L2-002](specs/L2.md#l2-002-second) | — | — | [mock](mocks/pages/about/default.html) | O-1 |
+## Detailed designs
+| Design | L2 | Magic Patterns frame | Mock | Open items |
+| --- | --- | --- | --- | --- |
+| [Browse](detailed-designs/mailbox/browse/README.md) | [L2-001](specs/L2.md#l2-001-first) | \`${frame}\` | [mock](mocks/pages/inbox/default.html) | — |
+## Requirements without a detailed design
+| L2 | Reason |
+| --- | --- |
+| [L2-002](specs/L2.md#l2-002-second) | Not written yet. |
+## Open items
+- **O-1** No frame.
+`;
+const good = {
+  'docs/specs/L1.md': '# L1\n## L1-001: Root\n',
+  'docs/specs/L2.md': '# L2\n## L2-001: First\n**Traces to:** L1-001\n## L2-002: Second\nRelated: TM-001\n',
+  'docs/requirements.md': '# R\n### TM-001 One (P)\n',
+  'docs/design/README.md': `# D\nhttps://www.magicpatterns.com/os/${osId} \`${frame}\`\n`,
+  'docs/mocks/manifest.json': JSON.stringify({ screens: [
+    { id: 'inbox', kind: 'page', requirements: ['L2-001', 'TM-001'] },
+    { id: 'about', kind: 'page', requirements: ['L2-002', 'TM-001'] },
+  ] }),
+  'docs/mocks/pages/inbox/default.html': '<h1>Inbox</h1>',
+  'docs/mocks/pages/about/default.html': '<h1>About</h1>',
+  'docs/detailed-designs/mailbox/browse/README.md':
+    '# Browse\n## Requirements\n| L2 ID | Requirement |\n| --- | --- |\n| `L2-001` | First |\n## Diagrams\n',
+  'docs/alignment.md': matrix,
+};
+
+function run(changes = {}) {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'alignment-'));
+  try {
+    for (const [file, content] of Object.entries({ ...good, ...changes })) {
+      if (content === null) continue;
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), content);
+    }
+    return checkAlignment(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+const edit = (from, to) => ({ 'docs/alignment.md': matrix.replace(from, to) });
+const fails = (changes, pattern) => assert.match(run(changes).errors.join('\n'), pattern);
+
+test('a consistent set passes and reports its known gaps without failing', () => {
+  const { errors, gaps } = run();
+  assert.deepEqual(errors, []);
+  assert.match(gaps.join('\n'), /about.*no Magic Patterns frame/);
+  assert.match(gaps.join('\n'), /L2-002.*no detailed design/);
+});
+
+test('an L2 requirement is covered by a detailed design or listed with a reason', () => {
+  fails(edit('| Not written yet. |', '| |'), /L2-002/);
+  fails(edit('| [L2-002](specs/L2.md#l2-002-second) | Not written yet. |\n', ''), /L2-002.*no detailed design/);
+  fails(edit('| Not written yet. |', '| Not written yet. |\n| L2-001 | Stale. |'), /L2-001.*is covered/);
+});
+
+test('every link and requirement ID resolves', () => {
+  fails(edit('pages/about/default.html', 'pages/gone/default.html'), /gone/);
+  fails(edit('#l2-002-second', '#l2-002-gone'), /l2-002-gone/);
+  fails(edit('No frame.', 'No frame for TM-999.'), /TM-999/);
+  fails({ 'docs/design/README.md': good['docs/design/README.md'] + '[x](missing.md)\n' }, /missing\.md/);
+});
+
+test('every manifest screen and every detailed design has one row, with its requirements', () => {
+  fails(edit(/\| `about`.*\n/, ''), /about.*no row/);
+  fails(edit('`about` About', '`ghost` Ghost'), /ghost/);
+  fails(edit('[L2-002](specs/L2.md#l2-002-second) | — |', '— | — |'), /about.*L2-002/);
+  fails(edit(/\| \[Browse\]\(detailed-designs\/mailbox\/browse\/README\.md\) \| \[L2-001.*\n/, ''), /browse.*no row/);
+});
+
+test('every row has a known Magic Patterns frame or an open item', () => {
+  fails(edit('| O-1 |', '| — |'), /about.*neither/);
+  fails(edit('| O-1 |', '| O-9 |'), /O-9/);
+  fails(edit(`| \`${frame}\` | [mock]`, '| `aaaaaaaaaaaaaaaaaaaaaa` | [mock]'), /unknown frame/);
+});
+
+test('the design guide records the project link and every frame ID', () => {
+  fails({ 'docs/design/README.md': '# D\n' }, /design\/README\.md/);
+});
+
+test('each diagram has its source and its picture', () => {
+  fails({ 'docs/detailed-designs/mailbox/browse/diagrams/a.puml': '@startuml\n@enduml\n' }, /a\.png/);
+});
+
+test('this repository is aligned apart from its recorded gaps', () => {
+  assert.deepEqual(checkAlignment(fileURLToPath(new URL('..', import.meta.url))).errors, []);
+});

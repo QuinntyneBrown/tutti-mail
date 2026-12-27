@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+// Checks what a script can check about docs/alignment.md, without the network.
+// A mistake fails. A known gap (no Magic Patterns frame, no detailed design) is only reported.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const PROJECT = 'https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN';
+const requirement = /\b(?:L1|L2|TM)-\d{3}\b/g;
+const l2 = /\bL2-\d{3}\b/g;
+const frameId = /`([A-Za-z0-9]{22})`/g;
+
+export function checkAlignment(root) {
+  const errors = [];
+  const gaps = [];
+  const at = (file) => path.join(root, file);
+  const read = (file) => (existsSync(at(file)) ? readFileSync(at(file), 'utf8').replaceAll('\r\n', '\n') : '');
+  const list = (dir) =>
+    existsSync(at(dir))
+      ? readdirSync(at(dir), { recursive: true }).map((name) => `${dir}/${name.replaceAll('\\', '/')}`)
+      : [];
+  const ids = (text, pattern) => [...new Set(text.match(pattern) ?? [])].sort();
+
+  const matrix = read('docs/alignment.md');
+  if (!matrix) return { errors: ['docs/alignment.md is missing'], gaps };
+  const designFiles = list('docs/detailed-designs');
+  const documents = [
+    'docs/alignment.md',
+    'docs/requirements.md',
+    'docs/specs/L1.md',
+    'docs/specs/L2.md',
+    'docs/design/README.md',
+    'docs/mocks/README.md',
+    ...designFiles.filter((file) => file.endsWith('.md')),
+  ];
+
+  // Every requirement ID resolves.
+  const headings = (file, pattern) => [...read(file).matchAll(pattern)].map((match) => match[1]);
+  const defined = new Set([
+    ...headings('docs/specs/L1.md', /^## (L1-\d{3})\b/gm),
+    ...headings('docs/specs/L2.md', /^## (L2-\d{3})\b/gm),
+    ...headings('docs/requirements.md', /^### (TM-\d{3})\b/gm),
+  ]);
+  for (const file of [...documents, 'docs/api/openapi.yaml', 'docs/mocks/manifest.json']) {
+    for (const id of ids(read(file), requirement)) if (!defined.has(id)) errors.push(`${file}: ${id} is not a requirement`);
+  }
+
+  // Every relative link resolves, anchors included.
+  const anchors = new Map();
+  const anchorsOf = (file) => {
+    if (!anchors.has(file)) {
+      const seen = new Map();
+      const found = new Set();
+      for (const [, title] of readFileSync(file, 'utf8').replace(/^```[\s\S]*?^```/gm, '').matchAll(/^#{1,6} +(.+?)\s*$/gm)) {
+        const slug = title
+          .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N} _-]/gu, '')
+          .replaceAll(' ', '-');
+        const count = seen.get(slug) ?? 0;
+        seen.set(slug, count + 1);
+        found.add(count ? `${slug}-${count}` : slug);
+      }
+      anchors.set(file, found);
+    }
+    return anchors.get(file);
+  };
+  for (const file of documents) {
+    const prose = read(file).replace(/^```[\s\S]*?^```/gm, '').replace(/`[^`\n]*`/g, '');
+    for (const [, link] of prose.matchAll(/\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)/g)) {
+      if (/^[a-z][a-z+.-]*:/i.test(link)) continue;
+      const [target, anchor] = link.split('#');
+      const full = target ? path.resolve(at(path.dirname(file)), decodeURIComponent(target.split('?')[0])) : at(file);
+      if (!existsSync(full)) errors.push(`${file}: broken link ${link}`);
+      else if (anchor && full.endsWith('.md') && statSync(full).isFile() && !anchorsOf(full).has(anchor)) {
+        errors.push(`${file}: no heading for ${link}`);
+      }
+    }
+  }
+
+  // Each diagram has its source and its rendered picture.
+  for (const file of designFiles.filter((name) => /\.(puml|png)$/.test(name))) {
+    const other = file.endsWith('.puml') ? file.replace(/puml$/, 'png') : file.replace(/png$/, 'puml');
+    if (!designFiles.includes(other)) errors.push(`${file}: ${path.basename(other)} is missing`);
+  }
+
+  // The tables of the matrix.
+  const section = (text, title) => text.split(new RegExp(`^## ${title}$`, 'm'))[1]?.split(/^## /m)[0] ?? '';
+  const table = (title) => {
+    const lines = section(matrix, title).split('\n').filter((line) => line.startsWith('|'));
+    if (lines.length < 2) {
+      errors.push(`docs/alignment.md: no table under "${title}"`);
+      return [];
+    }
+    const cells = (line) => line.slice(1, line.lastIndexOf('|')).split('|').map((cell) => cell.trim());
+    const names = cells(lines[0]);
+    return lines.slice(2).map((line) => Object.fromEntries(cells(line).map((cell, i) => [names[i], cell])));
+  };
+  const openItems = new Set([...section(matrix, 'Open items').matchAll(/^- \*\*(O-\d+)\*\*/gm)].map((match) => match[1]));
+  for (const id of ids(matrix, /\bO-\d+\b/g)) if (!openItems.has(id)) errors.push(`docs/alignment.md: ${id} is not an open item`);
+
+  const frames = new Set([...section(matrix, 'Magic Patterns frames').matchAll(frameId)].map((match) => match[1]));
+  const guide = read('docs/design/README.md');
+  if (!guide.includes(PROJECT)) errors.push('docs/design/README.md: the Magic Patterns project link is missing');
+  for (const id of frames) if (!guide.includes(id)) errors.push(`docs/design/README.md: frame ${id} is missing`);
+
+  const checkRow = (row, name) => {
+    const used = [...(row['Magic Patterns frame'] ?? '').matchAll(frameId)].map((match) => match[1]);
+    for (const id of used) if (!frames.has(id)) errors.push(`${name}: unknown frame ${id}`);
+    if (!used.length) {
+      const items = (row['Open items'] ?? '').match(/O-\d+/g);
+      if (!items) errors.push(`${name}: neither a Magic Patterns frame nor an open item`);
+      else gaps.push(`${name}: no Magic Patterns frame (${items.join(', ')})`);
+    }
+  };
+  const sameL2 = (row, expected, name) => {
+    const actual = ids(row['L2 requirements'] ?? row.L2 ?? '', l2).join(' ');
+    const wanted = [...expected].sort().join(' ');
+    if (actual !== wanted) errors.push(`${name}: the row lists ${actual || 'no L2'} and should list ${wanted || 'none'}`);
+  };
+
+  // One row per manifest screen.
+  const manifest = JSON.parse(read('docs/mocks/manifest.json') || '{"screens":[]}');
+  const rows = new Map();
+  for (const row of table('Screens')) {
+    const id = row.Screen?.match(/`([^`]+)`/)?.[1];
+    if (rows.has(id)) errors.push(`${id}: more than one row`);
+    rows.set(id, row);
+  }
+  for (const screen of manifest.screens) {
+    const row = rows.get(screen.id);
+    rows.delete(screen.id);
+    if (!row) {
+      errors.push(`${screen.id}: no row in docs/alignment.md`);
+      continue;
+    }
+    checkRow(row, screen.id);
+    sameL2(row, screen.requirements.filter((id) => id.startsWith('L2-')), screen.id);
+    if (!row.Mock?.includes(`mocks/${screen.kind}s/${screen.id}/`)) errors.push(`${screen.id}: the row does not link its mock`);
+  }
+  for (const id of rows.keys()) errors.push(`${id}: has a row but is not in the mock manifest`);
+
+  // One row per detailed design, and every L2 covered or listed with a reason.
+  const designRows = table('Detailed designs');
+  const covered = new Set();
+  for (const file of designFiles.filter((name) => /^docs\/detailed-designs\/[^/]+\/[^/]+\/README\.md$/.test(name))) {
+    const link = `(${file.slice('docs/'.length)})`;
+    const own = ids(section(read(file), 'Requirements'), l2);
+    own.forEach((id) => covered.add(id));
+    const found = designRows.filter((row) => row.Design?.includes(link));
+    if (found.length !== 1) {
+      errors.push(`${file}: ${found.length ? 'more than one row' : 'no row'} in docs/alignment.md`);
+      continue;
+    }
+    checkRow(found[0], file);
+    sameL2(found[0], own, file);
+  }
+  const excused = new Map(table('Requirements without a detailed design').map((row) => [row.L2?.match(l2)?.[0], row.Reason]));
+  for (const id of [...defined].filter((name) => name.startsWith('L2-'))) {
+    if (covered.has(id)) {
+      if (excused.has(id)) errors.push(`${id}: listed as having no detailed design but is covered`);
+    } else if (excused.get(id)) gaps.push(`${id}: no detailed design (${excused.get(id)})`);
+    else errors.push(`${id}: no detailed design covers it and no reason is listed`);
+  }
+
+  return { errors, gaps };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const { errors, gaps } = checkAlignment(fileURLToPath(new URL('..', import.meta.url)));
+  for (const gap of gaps) console.log(`gap   ${gap}`);
+  for (const error of errors) console.error(`FAIL  ${error}`);
+  console.log(`\nAlignment: ${errors.length} problems, ${gaps.length} known gaps.`);
+  process.exitCode = errors.length ? 1 : 0;
+}
