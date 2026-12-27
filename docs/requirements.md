@@ -6,6 +6,9 @@ Name the requirement in the test that covers it (`TM-012` in the test name or a 
 
 "Signed in" means a web session. "A token" means an app token.
 
+The [L1 matrix](specs/L1.md#traceability) maps these IDs to the capabilities in the implementation.
+The [L2 requirements](specs/L2.md) link acceptance criteria to source files and related tests.
+
 ## Server and network
 
 ### TM-001 One local service (P, T)
