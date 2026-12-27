@@ -27,7 +27,13 @@ public static class ServerApp
 
     public static WebApplication Build(string[] args, Action<IServiceCollection>? replace = null)
     {
-        var builder = WebApplication.CreateBuilder(args);
+        // An installed server keeps the web app beside itself, whatever folder it is started from.
+        var installed = Directory.Exists(Path.Combine(AppContext.BaseDirectory, "wwwroot"));
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            Args = args,
+            ContentRootPath = installed ? AppContext.BaseDirectory : null,
+        });
         var options = ServerOptions.From(builder.Configuration);
 
         // Structured, and without ASP.NET's own request lines, which hold search terms (TM-008).
@@ -35,6 +41,8 @@ public static class ServerApp
         builder.Logging.AddJsonConsole();
         builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
         builder.Logging.AddFilter("ModelContextProtocol", LogLevel.Warning);
+        // Does nothing unless Windows started it as a service; then warnings and errors go to the event log.
+        builder.Services.AddWindowsService(service => service.ServiceName = "TuttiMail");
 
         builder.Services.AddSingleton(options);
         builder.Services.AddSingleton(TimeProvider.System);

@@ -1,5 +1,7 @@
 # Running the server
 
+On Windows, [install it](install.md) as a service; the rest of this page is for running it by hand.
+
 ```sh
 TuttiMail.Server [--Data=<folder>] [--Port=8443] [--SmtpPort=587] [--Smtp25Port=25] [--ComputerName=<name>]
                  [--MaxMessageBytes=26214400] [--MaxRecipients=100] [--Listen=<address>] [--webroot=<folder>]

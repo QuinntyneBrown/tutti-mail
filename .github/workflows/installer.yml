@@ -1,0 +1,52 @@
+name: Installer
+
+# Builds the Windows releases and tries the installer on real Windows runners (TM-060).
+on:
+  push:
+    branches: [main]
+    paths: ['installer/**', 'server/**', 'tools/**', 'web/**', 'Directory.Build.props', '.github/workflows/installer.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, arch: x64 }
+          - { runner: windows-11-arm, arch: arm64 }
+        shell: [powershell, pwsh]
+    name: ${{ matrix.arch }} with ${{ matrix.shell }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      NG_CLI_ANALYTICS: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build this release and a newer one
+        shell: pwsh
+        run: |
+          installer/build.ps1 -Architecture ${{ matrix.arch }} -Version 0.1.0
+          installer/build.ps1 -Architecture ${{ matrix.arch }} -Version 0.1.1
+      - name: Install, send, read, restart, update, roll back, uninstall
+        shell: pwsh
+        run: |
+          installer/test/windows-test.ps1 -Shell ${{ matrix.shell }} `
+            -Release dist/release/tutti-mail-0.1.0-win-${{ matrix.arch }} `
+            -Newer dist/release/tutti-mail-0.1.1-win-${{ matrix.arch }}
+      - name: Server errors, if it failed
+        if: failure()
+        shell: pwsh
+        run: Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-30) } | Where-Object ProviderName -match 'TuttiMail|\.NET Runtime|Application Error' | Select-Object -First 20 | Format-List TimeCreated, ProviderName, Message
