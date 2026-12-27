@@ -364,7 +364,7 @@ await shoot('inbox-suggest', 'inbox:suggest', me, async (page) => {
 await shoot('search', 'search', me, open('/search?q=from%3Asam'));
 await shoot('search-empty', 'search:empty', me, open('/search?q=boiler%20warranty'));
 await shoot('palette', 'palette', me, async (page) => {
-  await open('/inbox')(page);
+  await reading(page);
   await page.keyboard.press('Control+k');
   await page.getByRole('combobox', { name: 'Type a command or search' }).fill('arch');
 });

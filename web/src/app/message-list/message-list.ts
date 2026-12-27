@@ -38,7 +38,8 @@ const EMPTY: Record<string, [IconName, string, string]> = {
   selector: 'section[appList]',
   imports: [EmptyState, Icon, InboxZero, MessageRow],
   templateUrl: './message-list.html',
-  styleUrl: './message-list.scss',
+  // The skeleton rows are drawn before any row component has brought its styles.
+  styleUrls: ['./message-list.scss', '../message-row/message-row.scss'],
   encapsulation: ViewEncapsulation.None,
   host: { class: 'list', '[attr.aria-label]': 'title()' },
 })

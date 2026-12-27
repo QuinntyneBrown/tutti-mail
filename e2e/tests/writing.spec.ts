@@ -39,6 +39,8 @@ test('formatting, a picture in the text, and files added or dropped all arrive',
   });
   await expect(composer.getByRole('list', { name: 'Attachments' })).toContainText('dropped.txt');
   await expect(composer.getByRole('progressbar')).toHaveCount(0);
+  // Styled here too, before any received message with files has ever been shown.
+  await expect(composer.getByRole('listitem').filter({ hasText: 'list.txt' })).toHaveCSS('display', 'flex');
   await mail.send();
   await expect(mail.toast()).toContainText('Sending in');
   // Ten seconds to change your mind, then it is delivered.

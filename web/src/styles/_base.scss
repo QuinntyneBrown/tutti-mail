@@ -939,3 +939,73 @@ select {
   fill: CanvasText;
 }
 }
+
+// Used by more than one component, and needed before the other one has ever been shown.
+.files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+.file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-raised);
+  overflow: hidden;
+}
+.file__icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: var(--radius-md);
+  background: var(--color-label-red-bg);
+  color: var(--color-label-red-fg);
+}
+.file__icon--image {
+  background: var(--color-label-blue-bg);
+  color: var(--color-label-blue-fg);
+}
+.file__icon--file-spreadsheet {
+  background: var(--color-label-green-bg);
+  color: var(--color-label-green-fg);
+}
+.file__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.file__text b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: var(--font-weight-medium);
+}
+.file__text small {
+  color: var(--color-fg-subtle);
+  font: var(--font-size-2xs) var(--font-family-mono);
+}
+.file__progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 60%;
+  background: var(--color-accent);
+}
+.toolbar__spacer {
+  flex: 1;
+}
+.dialog__form {
+  display: grid;
+  gap: var(--space-4);
+}

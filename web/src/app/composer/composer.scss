@@ -201,6 +201,8 @@ dialog.composer {
 }
 
 .composer .files {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
   max-height: 9rem;
   overflow-y: auto;
   flex: none;

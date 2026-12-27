@@ -51,7 +51,7 @@ export function fromMessage(item: MessageSummary, view: View): Row {
     id: item.id,
     kind: 'messages',
     conversationId: item.conversationId,
-    face: item.from,
+    face: (sent && item.to[0]) || item.from,
     who: sent ? `To ${to}` : nameOf(item.from),
     subject: item.subject || '(no subject)',
     snippet: item.snippet,

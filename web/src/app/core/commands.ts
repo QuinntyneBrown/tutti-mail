@@ -78,7 +78,7 @@ export class Commands {
     go('Starred', 'star', '/starred', ['G', 'S']);
     go('Sent', 'send', '/sent', ['G', 'T']);
     go('Drafts', 'file-text', '/drafts', ['G', 'D']);
-    go('All mail', 'archive', '/all', ['G', 'A']);
+    go('All mail (archive)', 'archive', '/all', ['G', 'A']);
     go('Spam', 'shield-alert', '/spam');
     go('Bin', 'trash-2', '/bin');
     for (const label of this.labels.own()) go(`Label: ${label.name}`, 'tag', `/label/${label.id}`);

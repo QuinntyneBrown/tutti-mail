@@ -37,7 +37,7 @@
         @for (option of scopes; track option.scope) {
           <label class="check">
             <input #box type="checkbox" [checked]="chosen().has(option.scope)" (change)="choose(option.scope, box.checked)" />
-            <span><b>{{ option.name }}</b> <code>{{ option.scope }}</code><small>{{ option.help }}</small></span>
+            <span><b>{{ option.name }}</b>&ngsp;<code>{{ option.scope }}</code><small>{{ option.help }}</small></span>
           </label>
         }
       </fieldset>
