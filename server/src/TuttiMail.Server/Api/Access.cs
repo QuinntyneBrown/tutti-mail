@@ -34,12 +34,16 @@ public static class Authentication
 
     public static IApplicationBuilder UseCallers(this IApplicationBuilder app) => app.Use(async (context, next) =>
     {
-        if (context.GetEndpoint() is null || !context.Request.Path.StartsWithSegments("/api"))
+        var mcp = context.Request.Path.StartsWithSegments("/mcp");
+        if (context.GetEndpoint() is null || !(mcp || context.Request.Path.StartsWithSegments("/api")))
         {
             await next(context);
             return;
         }
         var access = context.GetEndpoint()!.Metadata.GetMetadata<Access>() ?? throw ApiException.Forbidden("This route is closed.");
+        // /mcp is for programs: only an app token counts, never a browser's session.
+        if (mcp && !context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            throw ApiException.Unauthenticated();
         var request = context.Request;
         var unsafeMethod = !(HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method));
         // A page from elsewhere must not act here, signed in or not.

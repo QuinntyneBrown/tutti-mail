@@ -6,6 +6,7 @@
     <Project Path="tests/TuttiMail.Server.Tests/TuttiMail.Server.Tests.csproj" />
   </Folder>
   <Project Path="../tools/src/TuttiMail.Cli/TuttiMail.Cli.csproj" />
+  <Project Path="../tools/src/TuttiMail.Client/TuttiMail.Client.csproj" />
   <Project Path="../tools/src/TuttiMail.Mcp/TuttiMail.Mcp.csproj" />
   <Project Path="../tools/tests/TuttiMail.Tools.Tests/TuttiMail.Tools.Tests.csproj" />
 </Solution>

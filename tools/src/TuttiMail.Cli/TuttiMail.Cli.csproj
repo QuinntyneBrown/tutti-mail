@@ -3,4 +3,8 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>tutti-mail</AssemblyName>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TuttiMail.Client/TuttiMail.Client.csproj" />
+    <ProjectReference Include="../TuttiMail.Mcp/TuttiMail.Mcp.csproj" />
+  </ItemGroup>
 </Project>

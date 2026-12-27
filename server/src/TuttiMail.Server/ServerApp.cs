@@ -34,6 +34,7 @@ public static class ServerApp
         builder.Logging.ClearProviders();
         builder.Logging.AddJsonConsole();
         builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
+        builder.Logging.AddFilter("ModelContextProtocol", LogLevel.Warning);
 
         builder.Services.AddSingleton(options);
         builder.Services.AddSingleton(TimeProvider.System);
@@ -57,6 +58,7 @@ public static class ServerApp
         builder.Services.AddHostedService(services => services.GetRequiredService<Housekeeping>());
         builder.Services.AddHostedService<DeliveryWorker>();
         builder.Services.AddHostedService<Smtp.SmtpService>();
+        builder.Services.AddMailMcp(options);
         replace?.Invoke(builder.Services);
 
         // Unknown fields in a request are refused; see the API contract.
@@ -127,6 +129,7 @@ public static class ServerApp
         app.MapAccounts();
         app.MapMail();
         app.MapEvents();
+        app.MapMailMcp();
         app.Map("/api/{**path}", IResult () => throw new ApiException(404, "not_found", "There is no such route.")).Allow(Access.Public);
         app.MapFallbackToFile("index.html");
 
