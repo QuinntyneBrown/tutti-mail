@@ -11,6 +11,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { AxeBuilder } from '@axe-core/playwright';
+import { mockURL } from '../../docs/mocks/catalog.mjs';
 import { chromium } from '@playwright/test';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -105,10 +106,8 @@ async function shoot(name, mock, as, prepare, { widths = Object.keys(SIZES).map(
         problems.push(`${name} ${width} ${theme}: ${error.message.split('\n')[0]}`);
         app = await page.screenshot().catch(() => null);
       }
-      const [screen, state = ''] = mock.split(':');
-      const url = new URL('../../docs/mocks/app.html', import.meta.url);
-      url.search = new URLSearchParams({ screen, state, theme });
-      await page.goto(url.href);
+      const [screen, state] = mock.split(':');
+      await page.goto(mockURL(screen, state, theme));
       await page.evaluate(() => document.fonts.ready);
       const drawn = await page.screenshot({ animations: 'disabled' });
       const pair = await context.newPage();
@@ -128,14 +127,14 @@ const open = (path) => async (page) => {
 };
 
 // ---------- before anyone exists ----------
-await shoot('setup', 'setup', null, async (page) => {
+await shoot('setup', 'setup:invalid', null, async (page) => {
   await page.goto('/');
   await page.getByLabel('Your name').fill('Quinntyne');
   await page.getByLabel('Address').fill('quinntyne');
   await page.getByLabel('Password', { exact: true }).fill('short-one');
   await page.getByRole('button', { name: 'Create my mail server' }).click();
 });
-await shoot('setup-remote', 'setup:remote', null, async (page) => {
+await shoot('setup-remote', 'setup:forbidden', null, async (page) => {
   await page.route('**/api/v1/setup', async (route) => route.fulfill({ json: { ...(await (await route.fetch()).json()), canSetUp: false } }));
   await page.goto('/');
   await page.getByRole('heading', { name: /Finish setup/ }).waitFor();
@@ -147,7 +146,7 @@ const people = { tutti: 'Tutti', avery: 'Avery Chen', sam: 'Sam Okafor', priya: 
 const accounts = {};
 for (const [localPart, displayName] of Object.entries(people)) accounts[localPart] = await owner.call('post', '/api/v1/accounts', { localPart, displayName, password });
 
-await shoot('setup-done', 'setup:done', null, async (page) => {
+await shoot('setup-done', 'setup:success', null, async (page) => {
   // The state right after creating the owner, drawn from the real setup answer.
   let created = false;
   await page.route('**/api/v1/setup', async (route) => {
@@ -294,13 +293,13 @@ const reading = async (page) => {
   await page.getByRole('heading', { name: /Furnace filter/ }).waitFor();
 };
 await shoot('conversation', 'conversation', me, reading);
-await shoot('attachments', 'attachments', me, async (page) => {
+await shoot('attachments', 'conversation:attachments', me, async (page) => {
   await reading(page);
   await page.locator('.files').first().scrollIntoViewIfNeeded();
 });
 for (const [name, url, mock] of [['starred', '/starred', 'starred'], ['sent', '/sent', 'sent'], ['drafts', '/drafts', 'drafts'], ['archive', '/all', 'archive'], ['spam', '/spam', 'spam'], ['bin', '/bin', 'bin'], ['label', `/label/${labels.Garden}`, 'label']])
   await shoot(name, mock, me, open(url));
-await shoot('bulk', 'bulk', me, async (page) => {
+await shoot('bulk', 'inbox:selected', me, async (page) => {
   await open('/inbox')(page);
   for (const i of [0, 2, 3]) await page.locator('.row__pick').nth(i).click();
 });
@@ -349,7 +348,7 @@ await shoot('compose-drop', 'compose:drop', me, async (page) => {
   });
 });
 await clearDrafts();
-await shoot('compose-refused', 'compose:refused', me, async (page) => {
+await shoot('compose-refused', 'compose:invalid', me, async (page) => {
   const composer = await composing(page);
   await composer.getByRole('combobox', { name: 'To' }).fill('friend@example.com');
   await composer.getByRole('combobox', { name: 'To' }).press('Enter');
@@ -364,7 +363,7 @@ await shoot('inbox-suggest', 'inbox:suggest', me, async (page) => {
   await page.getByRole('option').first().waitFor();
 });
 await shoot('search', 'search', me, open('/search?q=from%3Asam'));
-await shoot('search-empty', 'search:empty', me, open('/search?q=boiler%20warranty'));
+await shoot('search-empty', 'search:no-results', me, open('/search?q=boiler%20warranty'));
 await shoot('palette', 'palette', me, async (page) => {
   await reading(page);
   await page.keyboard.press('Control+k');
@@ -403,7 +402,7 @@ await shoot('inbox-zero', 'inbox:zero', 'priya@home.arpa', async (page) => {
   await page.getByRole('heading', { name: 'All quiet at home' }).waitFor();
   await page.getByRole('button', { name: 'Dismiss' }).click();
 });
-await shoot('inbox-undo', 'inbox:undo', me, async (page, width) => {
+await shoot('inbox-undo', 'mail-toast:success', me, async (page, width) => {
   await owner.call('post', '/api/v1/actions', { action: 'moveToInbox', conversationIds: Object.values(conversations) });
   await openSam(page, width);
   await page.locator('.row__link').first().focus();
@@ -413,34 +412,34 @@ await shoot('inbox-undo', 'inbox:undo', me, async (page, width) => {
   await page.waitForTimeout(600);
 });
 await owner.call('post', '/api/v1/actions', { action: 'moveToInbox', conversationIds: Object.values(conversations) });
-await shoot('inbox-sending', 'inbox:sending', me, async (page) => {
+await shoot('inbox-sending', 'mail-toast:with-action', me, async (page) => {
   const composer = await composing(page);
   await composer.getByRole('button', { name: 'Send' }).click();
   await page.locator('.toast').waitFor();
 });
 await new Promise((resolve) => setTimeout(resolve, 11_000));
-await shoot('inbox-drawer', 'inbox:drawer', me, async (page) => {
+await shoot('inbox-drawer', 'drawer', me, async (page) => {
   await open('/inbox')(page);
   await page.getByRole('button', { name: 'Open mailboxes' }).click();
 }, { widths: [360] });
 
 for (const [name, url, mock] of [
-  ['settings', '/settings/profile', 'settings'],
-  ['settings-appearance', '/settings/appearance', 'settings:appearance'],
-  ['settings-mail', '/settings/mail', 'settings:mail'],
-  ['settings-notifications', '/settings/notifications', 'settings:notifications'],
+  ['settings', '/settings/profile', 'profile'],
+  ['settings-appearance', '/settings/appearance', 'appearance'],
+  ['settings-mail', '/settings/mail', 'mail'],
+  ['settings-notifications', '/settings/notifications', 'notifications'],
   ['labels', '/labels', 'labels'],
   ['people', '/people', 'people'],
   ['apps', '/apps', 'apps'],
   ['connect', '/connect', 'connect'],
 ])
   await shoot(name, mock, me, open(url));
-await shoot('apps-new', 'apps:new', me, async (page) => {
+await shoot('apps-new', 'new-token', me, async (page) => {
   await open('/apps')(page);
   await page.getByRole('button', { name: 'New token' }).click();
   await page.getByLabel('Name').fill('tutti-jobs');
 });
-await shoot('apps-created', 'apps:created', me, async (page) => {
+await shoot('apps-created', 'new-token:success', me, async (page) => {
   await open('/apps')(page);
   await page.getByRole('button', { name: 'New token' }).click();
   await page.getByLabel('Name').fill('screen capture');
@@ -449,7 +448,7 @@ await shoot('apps-created', 'apps:created', me, async (page) => {
   // Never a real token in a picture.
   await page.getByTestId('token').evaluate((e) => (e.textContent = 'tmail_••••••••••••-example-only'));
 });
-await shoot('apps-revoke', 'apps:revoke', me, async (page) => {
+await shoot('apps-revoke', 'revoke:confirm', me, async (page) => {
   await open('/apps')(page);
   await page.getByRole('button', { name: 'Revoke' }).last().click();
 });

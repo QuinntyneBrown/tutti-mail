@@ -1,0 +1,168 @@
+import { D } from './data.mjs';
+import { I, href, link, btn, button, avatar, kbd, field, summary, notice, busyButton } from './ui.mjs';
+import { files, sidebar } from './mail.mjs';
+
+const KEYS = [['Move', [['Next / previous', ['J', 'K']], ['Open', ['↵']], ['Back to list', ['Esc']], ['Go to inbox', ['G', 'I']], ['Go to starred', ['G', 'S']], ['Go to sent', ['G', 'T']], ['Go to drafts', ['G', 'D']]]],
+  ['Act', [['Archive', ['E']], ['Bin', ['#']], ['Report spam', ['!']], ['Read / unread', ['U']], ['Star', ['S']], ['Label', ['L']], ['Select', ['X']], ['Undo', ['Z']]]],
+  ['Write and find', [['Write', ['C']], ['Reply', ['R']], ['Reply all', ['A']], ['Forward', ['F']], ['Send', ['⌘', '↵']], ['Search', ['/']], ['Command palette', ['⌘', 'K']], ['This sheet', ['?']]]]];
+const keysTable = () => `<div class="keys">${KEYS.map(([h, items]) => `<section><h3>${h}</h3><dl>${items.map(([n, k]) => `<div><dt>${n}</dt><dd>${k.map(kbd).join('')}</dd></div>`).join('')}</dl></section>`).join('')}</div>`;
+
+const close = (parent) => `<a class="icon-button" data-close href="${href(parent)}" aria-label="Close" title="Close (Esc)">${I('x')}</a>`;
+const submit = (label, danger = false) => `<button type="submit" class="button button--${danger ? 'danger' : 'primary'}">${label}</button>`;
+
+function compose(state) {
+  const full = state === 'full';
+  const busy = state === 'busy';
+  const min = state === 'minimised';
+  const invalid = ['invalid','missing-recipient','unknown-recipient'].includes(state);
+  const error = state === 'missing-recipient' ? 'Enter at least one recipient.' :
+    state === 'unknown-recipient' ? 'No one on M5 uses casey@home.arpa. Check the spelling.' : 'friend@example.com is outside your home. Remove it to send within @home.arpa.';
+  const notices = {
+    recovered: notice('info','Draft recovered on this device. Attach your files again before sending.'),
+    'forward-failed': notice('warning','One attachment couldn’t be copied.',link('compose','Retry','forward')),
+    failed: notice('danger', 'M5 didn’t accept the message. Check the address and retry. Your draft is safe.'),
+    conflict: notice('danger','This draft was changed on another device.',link('compose','Keep mine as a new draft') + link('compose','Load the other')),
+    offline: notice('warning','Offline. Reconnect to save this draft on M5.',link('compose','Retry')),
+    'upload-failed': notice('danger','The attachment exceeds the 25 MiB message limit. Remove it or choose a smaller file.',link('compose','Remove file')),
+  };
+  const forwarding = state.startsWith('forward');
+  const recipient = {invalid:'friend@example.com','unknown-recipient':'casey@home.arpa',suggest:'sa'}[state] || '';
+  const subject = (state === 'reply' ? 'Re: ' : forwarding ? 'Fwd: ' : '') +
+    ((state === 'reply' || forwarding) ? 'Furnace filter and the thermostat schedule' : 'Thermostat: weekends are perfect');
+  const status = {saving:'Saving…',offline:'Local draft',conflict:'Two versions',busy:'Sending…'}[state] || 'Draft saved';
+  const message = forwarding ? `Can you check the schedule below?
+
+Forwarded message
+From Sam Okafor · 27 Dec 2026, 06:05
+To quinntyne@home.arpa
+Subject: Furnace filter and the thermostat schedule
+
+I swapped the filter and attached the new schedule. Weekends start an hour later now.` : `Thank you for doing the filter.
+
+The later start is great. Could we try 19° at night for a week?
+
+Quinntyne`;
+  const title = forwarding ? 'Forward message' : { reply:'Reply to Sam',forward:'Forward message' }[state] || 'New message';
+  const upload = forwarding || ['attach','attached','upload-failed'].includes(state);
+  return `<section class="composer${full ? ' composer--full' : ''}${min ? ' composer--min' : ''}" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="description">
+    <header class="composer__head"><h2 id="dialog-title">${title}</h2><span class="composer__saved" id="description" role="status">${status}</span>
+    ${min ? link('compose','Restore') : btn('minus','Minimise')}
+    <a class="icon-button composer__size" href="${href('compose',full ? 'default' : 'full')}" aria-label="${full ? 'Exit full screen' : 'Full screen'}">${I(full ? 'minimize-2' : 'maximize-2')}</a>
+    ${close('inbox')}</header>
+    ${min ? '' : `<form class="composer__sheet" action="${href('mail-toast','with-action')}" novalidate>
+      ${invalid ? summary('to',error) : notices[state] || ''}
+      <div class="composer__field"><label for="to">To <span class="sr-only">(required)</span></label>
+        ${['forward','forward-failed','suggest','missing-recipient'].includes(state) ? '' : `<span class="person">${avatar(D.people.sam, 'avatar--xs')}Sam Okafor ${btn('x','Remove Sam')}</span>`}
+        <input id="to" value="${recipient}" aria-required="true"${invalid ? ' aria-invalid="true" aria-describedby="to-help"' : ''}>
+        <a class="link" href="${href('compose','copies')}">Cc Bcc</a></div>
+      ${invalid ? '<p class="recipient-error" id="to-help">Check the recipient before sending.</p>' : ''}
+      ${state === 'copies' ? '<div class="composer__field"><label for="cc">Cc</label><input id="cc" value="avery@home.arpa"></div><div class="composer__field"><label for="bcc">Bcc</label><input id="bcc"></div>' : ''}
+      ${state === 'suggest' ? `<a class="suggest__item" href="${href('compose')}">${avatar(D.people.sam)}Sam Okafor · sam@home.arpa</a>` : ''}
+      <div class="composer__field"><label for="subject">Subject</label><input id="subject" value="${subject}"></div>
+      <textarea class="composer__body" aria-label="Message">${state === 'scroll' ? message + '\n\n' + D.mail.map((m) => m[2]+'\n'+m[3]).join('\n\n') : message}</textarea>
+      ${state === 'inline-image' ? '<img class="inline-picture" src="../../../design/brand/mark.svg" alt="Tutti Mail envelope">' : ''}
+      ${upload ? files(true,state) : ''}
+      ${state === 'link' ? '<div class="composer__field"><label for="url">Link</label><input id="url" value="https://example.org/schedule"><button class="button button--secondary" type="button">Add link</button></div>' : ''}
+      <footer class="composer__foot">
+        ${busy ? busyButton('Sending…') : ['offline','attach','conflict','upload-failed'].includes(state) ? button('Send','secondary','send','disabled') : submit(state === 'failed' ? 'Retry send' : 'Send')}
+        ${btn('bold','Bold')}${btn('italic','Italic')}${btn('underline','Underline')}${btn('list','List')}${btn('list-ordered','Numbered list')}${btn('image','Insert image')}${btn('link','Link')}${btn('paperclip','Attach files')}
+        <span class="toolbar__spacer"></span>${btn('trash-2','Discard draft')}
+      </footer>
+    </form>`}
+    ${state === 'drop' ? `<div class="drop">${I('upload','icon--lg')}<b>Drop to attach</b><small>Up to 25 MiB per message</small></div>` : ''}
+  </section>`;
+}
+
+const decisions = {
+  revoke: ['Revoke tutti-jobs?', 'Programs using this token lose access immediately. Sent mail stays.', 'Revoke token','apps','revoked'],
+  'delete-account': ['Delete Morgan Lee?', 'The account and all its mail will be removed permanently. This cannot be undone.', 'Delete account and mail','people'],
+  disable: ['Disable Morgan Lee?', 'Morgan will be signed out. Mail stays on M5 until you enable the account again.', 'Disable account','people'],
+  signout: ['Sign out here?', 'You will need your password to open mail on this device.', 'Sign out','signin','signed-out'],
+  'empty-bin': ['Empty the bin?', 'Both conversations and their attachments will be permanently deleted.', 'Delete forever','bin','empty'],
+};
+
+const edits = {
+  'add-person': ['Add person','Create a local account for Casey.','address','This address is in use. Choose another one.'],
+  rename: ['Save name','Change how Morgan appears in the household.','name','Enter a display name.'],
+  'change-password': ['Change password','Changing your password signs out other devices.','new-password','Use at least 10 characters.'],
+  'reset-password': ['Reset password','Give Morgan the new password in person.','new-password','Use at least 10 characters.'],
+  'new-token': ['Create token','Choose the access this program needs.','name','Enter a name for this program.'],
+  'apply-label': ['Apply labels','Choose labels for the selected conversations.','label-0','Select a label to apply.'],
+};
+
+function fields(id, state, error) {
+  const invalid = state === 'invalid';
+  const password = field('New password','',{type:'password',help:'At least 10 characters.',error});
+  switch (id) {
+    case 'add-person':
+      return field('Name','Casey Park') + field('Address',invalid ? 'avery' : 'casey',{suffix:'@home.arpa',error}) +
+        field('Password','',{type:'password',help:'At least 10 characters.'});
+    case 'rename': return field('Name',invalid ? '' : 'Morgan Lee',{error});
+    case 'change-password': return field('Current password','',{type:'password'}) + password;
+    case 'reset-password': return password;
+    case 'new-token':
+      return field('Name',invalid ? '' : 'tutti-jobs',{error,help:'Shown on mail this program sends.'}) +
+        `<fieldset class="checks"><legend>Access</legend>${[['Read','mail.read','List and read this account’s mail'],['Send','mail.send','Send mail as this account'],['Organise','mail.modify','Label, archive and manage drafts']].map(([name,scope,help],i) =>
+          `<label class="check"><input type="checkbox" id="access-${i}"${state === 'no-access' ? !i ? ' aria-invalid="true" aria-describedby="access-help"' : '' : i < 2 ? ' checked' : ''}><span><b>${name}</b> <code>${scope}</code><small>${help}</small></span></label>`).join('')}${state === 'no-access' ? '<small id="access-help">Choose at least one permission.</small>' : ''}</fieldset>`;
+    case 'apply-label': {
+      const names = Object.values(D.labels).map(([name]) => name);
+      if (state === 'scroll') for (const year of [2025,2024,2023,2022]) names.push(...names.slice(0,6).map((name) => name + ' · ' + year));
+      return `<fieldset class="checks"><legend>Labels</legend>${names.map((name,i) =>
+        `<label class="check"><input type="checkbox" id="label-${i}"${!i ? invalid ? ' aria-invalid="true" aria-describedby="label-help"' : ' checked' : ''}>${name}</label>`).join('')}
+        ${error ? `<small id="label-help">${error}</small>` : ''}</fieldset>`;
+    }
+  }
+}
+
+function panel(id,state) {
+  if (id === 'drawer') return sidebar('inbox','default',true);
+  if (id === 'shortcuts') return keysTable() + '<p class="help">On Windows, use Ctrl for ⌘. Turn off single keys in Settings.</p>';
+  if (id === 'palette') {
+    const none = state === 'no-results';
+    return `<div class="palette__input">${I('command')}<input aria-label="Type a command or search" value="${none ? 'cabin keys' : 'arch'}"></div>
+      ${none ? '<p>No matching commands. Try fewer words or search mail.</p>' + link('search','Search mail','no-results') :
+        `<a class="suggest__item suggest__item--active" href="${href('mail-toast','success')}">${I('archive')}Archive this conversation ${kbd('E')}</a>
+        <a class="suggest__item" href="${href('archive')}">${I('archive')}Go to All mail ${kbd('G')}${kbd('A')}</a>
+        <a class="suggest__item" href="${href('search')}">${I('search')}Search all mail for “arch”</a>`}`;
+  }
+  if (id === 'account-menu') return link('rename','Rename Morgan') + link('reset-password','Reset password') + link('disable','Disable account') + link('delete-account','Delete account','default','quiet-danger');
+  if (id === 'more') return link('compose','Reply','reply') + link('compose','Forward','forward') + link('apply-label','Label') + link('spam','Report spam') + button('Download original','secondary','download');
+}
+
+export function dialog({ id, title, state, opens_from: parent }) {
+  if (id === 'compose') return compose(state);
+  let description = 'Press Escape to return to mail.';
+  let content = '', actions = '', destination = href(parent);
+  const busy = state === 'busy';
+  if (id === 'new-token' && state === 'success') {
+    title = 'Copy your token now';
+    description = 'It is shown only once. If you lose it, create a new one.';
+    content = `<pre class="code code--secret"><code>tmail_••••••••••••-example-only</code>${btn('copy','Copy token')}</pre>`;
+    actions = link('apps','I’ve copied it','default','primary');
+  } else if (decisions[id]) {
+    const [question, warning, action, target, next] = decisions[id];
+    const confirm = state !== 'default';
+    title = confirm ? question : title;
+    description = warning;
+    destination = confirm ? href(target,next) : href(id,'confirm');
+    actions = link(parent,'Cancel','default','ghost') + (busy ? busyButton('Working…') : submit(confirm ? action : 'Review', confirm));
+  } else if (edits[id]) {
+    const [action, hint, fieldId, error] = edits[id];
+    description = hint;
+    const invalid = state === 'invalid';
+    content = (state === 'no-access' ? summary('access-0','Choose at least one permission.') : invalid ? summary(fieldId,error) : '') + fields(id,state,invalid ? error : '');
+    actions = link(parent, 'Cancel','default','ghost') + (busy ? busyButton('Saving…') : submit(action));
+    if (id === 'new-token') destination = href('new-token','success');
+    if (id === 'change-password') destination = href('profile','success');
+  } else content = panel(id,state);
+  if (state === 'failed') content = notice('danger', 'M5 didn’t save this change. Check the connection and try again.') + content;
+  const variant = {shortcuts:'dialog--wide',drawer:'dialog--drawer',palette:'palette'}[id] || '';
+  return `<div class="scrim"><form class="dialog ${variant}" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="description" action="${destination}" novalidate>
+    <header class="dialog__head"><h2 id="dialog-title">${title}</h2>${close(parent)}</header>
+    <div class="dialog__body stack"${id === 'shortcuts' ? ' tabindex="0" role="region" aria-label="Key bindings"' : ''}>
+      <p class="${edits[id] || decisions[id] ? 'help' : 'sr-only'}" id="description">${description}</p>
+      ${content}
+    </div>
+    ${actions ? `<footer class="dialog__actions">${actions}</footer>` : ''}
+  </form></div>`;
+}

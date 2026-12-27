@@ -1,0 +1,419 @@
+{
+  "project": "Tutti Mail",
+  "screens": [
+    {
+      "id": "setup",
+      "kind": "page",
+      "title": "First-run setup",
+      "route": "/setup",
+      "requirements": ["L2-005", "L2-003", "TM-010", "TM-004", "TM-003", "TM-012"],
+      "states": ["default", "loading", "error", "invalid", "submitting", "success", "forbidden"],
+      "not_applicable": {
+        "empty": "Setup creates the first account and has no collection."
+      }
+    },
+    {
+      "id": "signin",
+      "kind": "page",
+      "title": "Sign in",
+      "route": "/signin",
+      "requirements": ["L2-010", "L2-011", "L2-013", "TM-012", "TM-013"],
+      "states": ["default", "loading", "error", "invalid", "submitting", "success", "limited", "expired", "forgot", "signed-out"],
+      "not_applicable": {
+        "empty": "A sign-in form is always available."
+      }
+    },
+    {
+      "id": "inbox",
+      "kind": "page",
+      "title": "Inbox",
+      "route": "/inbox",
+      "requirements": ["L2-038", "L2-036", "L2-037", "L2-046", "L2-069", "TM-040", "TM-042", "TM-023", "TM-031", "TM-046", "TM-047", "TM-025", "TM-030"],
+      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected", "compact", "zero", "swipe", "arrive", "suggest", "partial"]
+    },
+    {
+      "id": "starred",
+      "kind": "page",
+      "title": "Starred",
+      "route": "/starred",
+      "requirements": ["L2-032", "L2-038", "TM-040", "TM-025", "TM-030"],
+      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
+    },
+    {
+      "id": "sent",
+      "kind": "page",
+      "title": "Sent",
+      "route": "/sent",
+      "requirements": ["L2-022", "L2-038", "TM-023", "TM-025", "TM-030"],
+      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
+    },
+    {
+      "id": "drafts",
+      "kind": "page",
+      "title": "Drafts",
+      "route": "/drafts",
+      "requirements": ["L2-024", "L2-038", "TM-026", "TM-025", "TM-030"],
+      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
+    },
+    {
+      "id": "archive",
+      "kind": "page",
+      "title": "All mail",
+      "route": "/all",
+      "requirements": ["L2-032", "L2-038", "TM-040", "TM-025", "TM-030"],
+      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
+    },
+    {
+      "id": "spam",
+      "kind": "page",
+      "title": "Spam",
+      "route": "/spam",
+      "requirements": ["L2-032", "L2-038", "TM-040", "TM-025", "TM-030"],
+      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
+    },
+    {
+      "id": "bin",
+      "kind": "page",
+      "title": "Bin",
+      "route": "/bin",
+      "requirements": ["L2-032", "L2-038", "TM-040", "TM-025", "TM-030"],
+      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
+    },
+    {
+      "id": "label",
+      "kind": "page",
+      "title": "Mail by label",
+      "route": "/label/:labelId",
+      "requirements": ["L2-033", "L2-038", "TM-040", "TM-025", "TM-030"],
+      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
+    },
+    {
+      "id": "search",
+      "kind": "page",
+      "title": "Search mail",
+      "route": "/search?q=",
+      "requirements": ["L2-035", "L2-036", "L2-039", "TM-029", "TM-046", "TM-025", "TM-030"],
+      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected", "no-results"]
+    },
+    {
+      "id": "conversation",
+      "kind": "page",
+      "title": "Conversation",
+      "route": "/inbox/c/:conversationId",
+      "requirements": ["L2-030", "L2-040", "L2-041", "TM-024", "TM-027", "TM-032", "TM-040", "TM-047"],
+      "states": ["default", "loading", "error", "attachments", "partial", "offline", "blocked", "edge", "archived", "deleted", "program", "collapsed"],
+      "not_applicable": {
+        "empty": "A conversation needs at least one message. A deleted thread has a recovery screen."
+      }
+    },
+    {
+      "id": "profile",
+      "kind": "page",
+      "title": "Profile and devices",
+      "route": "/settings/profile",
+      "requirements": ["L2-008", "L2-012", "TM-011", "TM-012"],
+      "states": ["default", "loading", "error", "invalid", "submitting", "success", "partial", "edge"],
+      "not_applicable": {
+        "empty": "The current session always exists."
+      }
+    },
+    {
+      "id": "appearance",
+      "kind": "page",
+      "title": "Appearance",
+      "route": "/settings/appearance",
+      "requirements": ["L2-008", "L2-047", "TM-040", "TM-042"],
+      "states": ["default", "loading", "error", "submitting", "success", "compact"],
+      "not_applicable": {
+        "empty": "Appearance always has defaults."
+      }
+    },
+    {
+      "id": "mail",
+      "kind": "page",
+      "title": "Mail and keys",
+      "route": "/settings/mail",
+      "requirements": ["L2-008", "L2-027", "L2-048", "TM-028", "TM-041", "TM-029"],
+      "states": ["default", "loading", "error", "invalid", "submitting", "success"],
+      "not_applicable": {
+        "empty": "Mail preferences always have defaults."
+      }
+    },
+    {
+      "id": "notifications",
+      "kind": "page",
+      "title": "Notification preferences",
+      "route": "/settings/notifications",
+      "requirements": ["L2-008", "L2-052", "TM-043"],
+      "states": ["default", "loading", "error", "submitting", "success", "blocked", "unsupported"],
+      "not_applicable": {
+        "empty": "The browser always has a permission status."
+      }
+    },
+    {
+      "id": "labels",
+      "kind": "page",
+      "title": "Manage labels",
+      "route": "/labels",
+      "requirements": ["L2-033", "TM-025"],
+      "states": ["default", "loading", "error", "invalid", "submitting", "success", "empty", "edit", "confirm", "edge", "long"]
+    },
+    {
+      "id": "people",
+      "kind": "page",
+      "title": "People and activity",
+      "route": "/people",
+      "requirements": ["L2-006", "L2-007", "L2-009", "TM-011", "TM-012", "TM-015"],
+      "states": ["default", "loading", "error", "forbidden", "partial", "long", "edge", "owner-only"],
+      "not_applicable": {
+        "empty": "The owner cannot remove their own account."
+      }
+    },
+    {
+      "id": "apps",
+      "kind": "page",
+      "title": "Connected apps",
+      "route": "/apps",
+      "requirements": ["L2-014", "L2-015", "TM-014"],
+      "states": ["default", "loading", "empty", "error", "long", "edge", "revoked"]
+    },
+    {
+      "id": "connect",
+      "kind": "page",
+      "title": "Connection help",
+      "route": "/connect",
+      "requirements": ["L2-003", "L2-018", "L2-050", "L2-053", "L2-054", "TM-003", "TM-004", "TM-022", "TM-052", "TM-054"],
+      "states": ["default", "loading", "error", "address", "alerts", "install"],
+      "not_applicable": {
+        "empty": "Local setup instructions are always present."
+      }
+    },
+    {
+      "id": "activity",
+      "kind": "page",
+      "title": "Notification centre",
+      "route": "/activity",
+      "requirements": ["L2-037", "L2-052", "TM-031", "TM-043"],
+      "states": ["default", "loading", "empty", "error", "unread", "read"]
+    },
+    {
+      "id": "status",
+      "kind": "page",
+      "title": "Service and access",
+      "route": "/*",
+      "requirements": ["L2-002", "L2-004", "L2-050", "TM-001", "TM-002", "TM-040", "TM-042"],
+      "states": ["default", "loading", "error", "not-found", "forbidden", "offline", "maintenance", "unsupported"],
+      "not_applicable": {
+        "empty": "A service status always has an explanation."
+      }
+    },
+    {
+      "id": "about",
+      "kind": "page",
+      "title": "About Tutti Mail",
+      "route": "/about",
+      "requirements": ["L2-011", "L2-045", "TM-002", "TM-008", "TM-012", "TM-045"],
+      "states": ["default", "privacy", "terms"],
+      "not_applicable": {
+        "loading": "Local information ships with the page.",
+        "empty": "The local policy is fixed text.",
+        "error": "There is no remote data to load."
+      }
+    },
+    {
+      "id": "compose",
+      "kind": "dialog",
+      "title": "Write a message",
+      "opens_from": "inbox",
+      "requirements": ["L2-016", "L2-024", "L2-025", "L2-042", "L2-043", "L2-044", "L2-051", "TM-006", "TM-020", "TM-021", "TM-023", "TM-026", "TM-027", "TM-028", "TM-040"],
+      "states": ["default", "busy", "invalid", "failed", "full", "minimised", "copies", "attach", "attached", "drop", "upload-failed", "conflict", "saving", "offline", "link", "reply", "forward", "scroll", "suggest", "missing-recipient", "unknown-recipient", "inline-image", "forward-failed", "recovered"]
+    },
+    {
+      "id": "palette",
+      "kind": "dialog",
+      "title": "Command palette",
+      "opens_from": "inbox",
+      "requirements": ["L2-049", "TM-041"],
+      "states": ["default", "no-results"],
+      "not_applicable": {
+        "busy": "Commands filter locally as you type.",
+        "invalid": "Any query is valid."
+      }
+    },
+    {
+      "id": "shortcuts",
+      "kind": "dialog",
+      "title": "Keyboard shortcuts",
+      "opens_from": "inbox",
+      "requirements": ["L2-048", "L2-049", "TM-041"],
+      "states": ["default"],
+      "not_applicable": {
+        "busy": "This panel only offers local navigation.",
+        "invalid": "No editable fields."
+      }
+    },
+    {
+      "id": "drawer",
+      "kind": "dialog",
+      "title": "Mailboxes",
+      "opens_from": "inbox",
+      "requirements": ["L2-046", "L2-047", "TM-040", "TM-042"],
+      "states": ["default"],
+      "not_applicable": {
+        "busy": "This panel only offers local navigation.",
+        "invalid": "No editable fields."
+      }
+    },
+    {
+      "id": "more",
+      "kind": "dialog",
+      "title": "More actions",
+      "opens_from": "conversation",
+      "requirements": ["L2-040", "L2-044", "TM-025", "TM-041"],
+      "states": ["default"],
+      "not_applicable": {
+        "busy": "This panel only offers local navigation.",
+        "invalid": "No editable fields."
+      }
+    },
+    {
+      "id": "account-menu",
+      "kind": "dialog",
+      "title": "Manage a person",
+      "opens_from": "people",
+      "requirements": ["L2-007", "TM-011"],
+      "states": ["default"],
+      "not_applicable": {
+        "busy": "This panel only offers local navigation.",
+        "invalid": "No editable fields."
+      }
+    },
+    {
+      "id": "apply-label",
+      "kind": "dialog",
+      "title": "Label conversations",
+      "opens_from": "inbox",
+      "requirements": ["L2-033", "L2-034", "TM-025", "TM-030"],
+      "states": ["default", "busy", "invalid", "failed", "scroll"]
+    },
+    {
+      "id": "new-token",
+      "kind": "dialog",
+      "title": "New token",
+      "opens_from": "apps",
+      "requirements": ["L2-014", "TM-014"],
+      "states": ["default", "busy", "invalid", "failed", "success", "no-access"]
+    },
+    {
+      "id": "add-person",
+      "kind": "dialog",
+      "title": "Add a person",
+      "opens_from": "people",
+      "requirements": ["L2-006", "L2-007", "TM-011", "TM-012"],
+      "states": ["default", "busy", "invalid", "failed"]
+    },
+    {
+      "id": "rename",
+      "kind": "dialog",
+      "title": "Rename a person",
+      "opens_from": "people",
+      "requirements": ["L2-007", "TM-011"],
+      "states": ["default", "busy", "invalid", "failed"]
+    },
+    {
+      "id": "reset-password",
+      "kind": "dialog",
+      "title": "Reset a password",
+      "opens_from": "people",
+      "requirements": ["L2-007", "L2-012", "TM-011", "TM-012"],
+      "states": ["default", "busy", "invalid", "failed"]
+    },
+    {
+      "id": "change-password",
+      "kind": "dialog",
+      "title": "Change password",
+      "opens_from": "profile",
+      "requirements": ["L2-012", "TM-012"],
+      "states": ["default", "busy", "invalid", "failed"]
+    },
+    {
+      "id": "revoke",
+      "kind": "dialog",
+      "title": "Revoke token",
+      "opens_from": "apps",
+      "requirements": ["L2-014", "TM-014"],
+      "states": ["default", "confirm", "busy", "failed"],
+      "not_applicable": {
+        "invalid": "Only a choice between keeping and confirming is offered."
+      }
+    },
+    {
+      "id": "delete-account",
+      "kind": "dialog",
+      "title": "Delete account",
+      "opens_from": "people",
+      "requirements": ["L2-007", "TM-011"],
+      "states": ["default", "confirm", "busy", "failed"],
+      "not_applicable": {
+        "invalid": "Only a choice between keeping and confirming is offered."
+      }
+    },
+    {
+      "id": "disable",
+      "kind": "dialog",
+      "title": "Disable account",
+      "opens_from": "people",
+      "requirements": ["L2-007", "TM-011"],
+      "states": ["default", "confirm", "busy", "failed"],
+      "not_applicable": {
+        "invalid": "Only a choice between keeping and confirming is offered."
+      }
+    },
+    {
+      "id": "signout",
+      "kind": "dialog",
+      "title": "Sign out",
+      "opens_from": "profile",
+      "requirements": ["L2-012", "TM-012"],
+      "states": ["default", "confirm", "busy", "failed"],
+      "not_applicable": {
+        "invalid": "Only a choice between keeping and confirming is offered."
+      }
+    },
+    {
+      "id": "empty-bin",
+      "kind": "dialog",
+      "title": "Empty bin",
+      "opens_from": "bin",
+      "requirements": ["L2-032", "TM-025"],
+      "states": ["default", "confirm", "busy", "failed"],
+      "not_applicable": {
+        "invalid": "Only a choice between keeping and confirming is offered."
+      }
+    },
+    {
+      "id": "mail-toast",
+      "kind": "notification",
+      "title": "Mail updates",
+      "opens_from": "inbox",
+      "requirements": ["L2-028", "L2-034", "L2-037", "TM-025", "TM-028", "TM-030", "TM-031", "TM-040"],
+      "states": ["info", "success", "warning", "danger", "with-action", "stacked", "delivered"]
+    },
+    {
+      "id": "mail-banner",
+      "kind": "notification",
+      "title": "Connection and delivery",
+      "opens_from": "inbox",
+      "requirements": ["L2-021", "L2-037", "L2-050", "TM-005", "TM-031", "TM-040"],
+      "states": ["info", "success", "warning", "danger", "persistent", "with-action"]
+    },
+    {
+      "id": "permission",
+      "kind": "notification",
+      "title": "Desktop notifications",
+      "opens_from": "notifications",
+      "requirements": ["L2-052", "TM-043"],
+      "states": ["info", "success", "warning", "danger", "with-action"]
+    }
+  ]
+}

@@ -1,20 +1,18 @@
+// Traces to: L2-038, L2-046, L2-047, L2-048, L2-049
 // Drives the moments and runs axe on every mock: node docs/mocks/check.mjs (after npm ci)
 import assert from 'node:assert/strict';
 import { chromium } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
-import { SCREENS } from './screens.mjs';
+import { examples, mockURL as at } from './catalog.mjs';
 
-const at = (screen, state = '', theme = 'light') => {
-  const url = new URL('app.html', import.meta.url);
-  url.search = new URLSearchParams({ screen, state, theme });
-  return url.href;
-};
 const browser = await chromium.launch();
 const failures = [];
 const step = async (name, run, options = {}) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', ...options });
   try {
-    await run(await context.newPage(), context);
+    const page = await context.newPage();
+    page.setDefaultTimeout(10000);
+    await run(page, context);
     console.log(`ok   ${name}`);
   } catch (error) {
     failures.push(name);
@@ -42,6 +40,7 @@ await step('? opens the shortcut sheet and Esc closes it', async (page) => {
   await page.keyboard.press('?');
   await page.getByRole('dialog', { name: 'Keyboard shortcuts' }).waitFor();
   await page.keyboard.press('Escape');
+  await page.waitForURL('**/inbox/default.html*');
   assert.equal(await page.getByRole('dialog').count(), 0);
 });
 await step('Ctrl K opens the command palette', async (page) => {
@@ -53,7 +52,7 @@ await step('G then S goes to starred', async (page) => {
   await page.goto(at('inbox'));
   await page.keyboard.press('g');
   await page.keyboard.press('s');
-  await page.waitForURL(/screen=starred/);
+  await page.waitForURL(/\/starred\/default\.html/);
 });
 await step('swipe right archives, a short swipe does nothing', async (page, context) => {
   await page.goto(at('inbox'));
@@ -77,20 +76,61 @@ await step('reduced motion leaves no long animation', async (page) => {
   assert.ok((await page.locator('.row--arriving').evaluate((e) => parseFloat(getComputedStyle(e).animationDuration))) < 0.01);
 });
 
+
+await step('TM-040: content and state navigation are present without JavaScript', async (page) => {
+  await page.goto(at('inbox'));
+  assert.equal(await count(page), 12);
+  await page.getByRole('navigation', { name: 'Mock navigation' }).getByText('compact').click();
+  await page.locator('.app--compact').waitFor();
+}, { javaScriptEnabled: false });
+
+await step('TM-041: tab through page, dialog, and undo notification', async (page) => {
+  await page.goto(at('inbox'));
+  await page.keyboard.press('Tab');
+  assert.ok(await page.locator('.skip-link:focus').count());
+  await page.keyboard.press('c');
+  await page.locator('#to:focus').waitFor();
+  await page.keyboard.press('Shift+Tab');
+  assert.ok(await page.locator('[role=dialog] :focus').count());
+  await page.keyboard.press('Escape');
+  await page.waitForURL('**/inbox/default.html*');
+  await page.goto(at('mail-toast', 'with-action'));
+  await page.locator('.toast__action').focus();
+  await page.keyboard.press('Tab');
+  assert.ok(await page.locator('[data-dismiss]:focus').count());
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Enter');
+  await page.locator('.composer').waitFor();
+});
+
+await step('TM-042: review controls carry theme to siblings and hide on request', async (page) => {
+  const url = new URL(at('inbox'));
+  url.searchParams.delete('chrome');
+  await page.goto(url.href);
+  await page.locator('[data-theme-toggle]').click();
+  await page.locator('.mock-bar a[href="loading.html"]').click();
+  await page.locator('html[data-theme="dark"]').waitFor();
+  await page.locator('[data-chrome-toggle]').click();
+  assert.ok(await page.locator('.mock-bar').isHidden());
+});
+
+const audits = [];
 for (const theme of ['light', 'dark']) {
   for (const width of [360, 1280]) {
-    await step(`axe WCAG 2.2 AA, every screen, ${width}px ${theme}`, async (page) => {
+    audits.push(step(`axe WCAG 2.2 AA, every screen, ${width}px ${theme}`, async (page) => {
       const found = [];
-      for (const [screen, state] of SCREENS.flatMap(([, items]) => items)) {
+      for (const { id: screen, state } of examples) {
         await page.goto(at(screen, state, theme));
         await page.evaluate(() => document.fonts.ready);
+        if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) found.push(screen + ' ' + state + ': horizontal overflow');
         const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
         for (const v of violations) found.push(`${screen} ${state}: ${v.id} ${v.nodes[0].target} (${v.nodes.length})`);
       }
       assert.ok(!found.length, '\n' + found.join('\n'));
-    }, { viewport: { width, height: 780 } });
+    }, { viewport: { width, height: 780 } }));
   }
 }
+await Promise.all(audits);
 await browser.close();
 console.log(failures.length ? `\n${failures.length} failed.` : '\nAll checks passed.');
 process.exit(failures.length ? 1 : 0);

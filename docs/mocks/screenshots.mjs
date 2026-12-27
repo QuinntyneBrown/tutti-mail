@@ -2,9 +2,9 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
-import { SCREENS } from './screens.mjs';
+import { examples, mockURL } from './catalog.mjs';
 
-const out = path.resolve(process.argv[2] ?? 'mock-screenshots');
+const out = path.resolve(process.argv[2] ?? 'docs/mocks/.cache/screenshots');
 const filter = process.argv[3];
 const sizes = { 360: 780, 768: 1024, 1280: 800, 1920: 1080 };
 mkdirSync(out, { recursive: true });
@@ -17,12 +17,10 @@ for (const [width, height] of Object.entries(sizes)) {
     page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message}`));
     page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()}`));
     page.on('request', (r) => r.url().startsWith('file:') || problems.push(`outside request: ${r.url()}`));
-    for (const [screen, state] of SCREENS.flatMap(([, items]) => items)) {
+    for (const {id: screen, state} of examples) {
       const name = `${screen}${state ? '-' + state : ''}`;
       if (filter && !new RegExp(filter).test(name)) continue;
-      const url = new URL('app.html', import.meta.url);
-      url.search = new URLSearchParams({ screen, state, theme });
-      await page.goto(url.href);
+      await page.goto(mockURL(screen, state, theme));
       await page.evaluate(() => document.fonts.ready);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (wide > 0) problems.push(`${name} ${width} ${theme}: scrolls sideways by ${wide}px`);

@@ -13,17 +13,18 @@ to copy: build Angular components with their own templates and styles.
 | [`brand/`](brand/) | Mark, lockup, favicon, app icons, and `make.mjs` that draws them |
 | [`icons/`](icons/) | [Lucide](https://lucide.dev) 1.96.0 SVGs, ISC licence |
 | [`fonts/`](fonts/) | Inter and JetBrains Mono (variable WOFF2), SIL Open Font Licence |
-| [`../mocks/assets/mock.css`](../mocks/assets/mock.css) | Exact measurements of every component, in BEM |
+| [`../mocks/assets/ui.css`](../mocks/assets/ui.css) | Exact measurements of every component, in BEM |
 
-Commands, from the repository root after `npm ci`:
+Run from the repository root after `npm ci`. Set `$skill` to the installed `writing-html-mocks` directory.
+The [mock inventory](../mocks/README.md) explains the file layout and the coverage matrix.
 
 ```sh
 node docs/design/check-contrast.mjs          # 152 colour pairs; also run by npm test
 node docs/mocks/check.mjs                    # keys, undo, swipe, reduced motion, axe on every screen
 node docs/mocks/screenshots.mjs <folder>     # every screen at 360, 768, 1280 and 1920 px, both themes
 node docs/design/brand/make.mjs              # redraw the brand files
-node docs/design/build-icons.mjs             # after adding an icon
-node docs/mocks/build-index.mjs              # after adding a screen to screens.mjs
+node docs/mocks/build.mjs                    # regenerate static HTML after template or icon changes
+python "$skill/scripts/check_mocks.py" docs/mocks --write  # regenerate the gallery and coverage
 ```
 
 ## Identity
@@ -126,7 +127,7 @@ scrolling row on a phone.
 
 ## Components
 
-Class names as in `mock.css`. Suggested Angular folders are the block names.
+Class names as in `ui.css`. Suggested Angular folders are the block names.
 
 | Block | Notes | States |
 | --- | --- | --- |
@@ -144,14 +145,10 @@ Class names as in `mock.css`. Suggested Angular folders are the block names.
 | `dialog`, `card`, `field`, `switch`, `choice`, `table`, `tabs`, `steps`, `code` | As in the Tutti design system | focus, invalid, busy, disabled |
 | `via` | Program mark: nodes and token name, tooltip "Sent by a program with the token …" (TM-047). Also shown beside the sender in the conversation | — |
 
-Drawn here in words only, because they are small variants: the Label and More menus (the Tutti Menu
-component), the Cc and Bcc fields (more `composer__field`s), Add a person and Change password (a `dialog`
-of `field`s), a minimised composer, and a draft conflict (a danger banner in the composer: "This draft was
-changed on another device." with **Keep mine as a new draft** and **Load the other**).
+The [dialogs](../mocks/index.html#dialogs) include Label, More, adding a person and changing a password.
+Write covers Cc and Bcc, minimising and keeping either copy of a conflicting draft.
 
-Where the built app differs from the mocks on purpose: labels are chosen in a dialog, so the same one works
-from a key, the toolbar and the palette; the composer also has underline, numbered list and insert image;
-the message box shows the focus ring; a compact row is 65 px high and its hover actions sit beside the star.
+Where the built app differs from the mocks on purpose: a compact row is 65 px high and its hover actions sit beside the star.
 `node e2e/visual/screens.mjs <folder>` (after `npm test`) captures every screen beside its mock.
 
 ## States
@@ -161,7 +158,7 @@ the message box shows the focus ring; a compact row is 65 px high and its hover 
 | Loading | Skeleton rows in the shape of rows, after 150 ms; never a spinner over the list. Keep old mail while refreshing |
 | New account | "No mail yet" and Write |
 | Inbox zero (had mail, now none) | The mark draws itself and the five nodes gather. "All quiet at home". The pane is hidden |
-| Empty view | Its own title and sentence: see `EMPTY` in `mock.js` |
+| Empty view | Its own title and sentence: see `EMPTY` in `../mocks/templates/mail.mjs` |
 | Error | What happened, that mail is safe on M5, Try again |
 | Offline | Banner with the time of the mail shown; sidebar says "Can't reach M5". Reading what is loaded still works; a draft is kept in the browser and saved when M5 is back. Do not claim it was sent |
 | Undo | Toast with Undo and Z. Send waits for the person's delay; archive, bin, spam, label and bulk use the `changed` ids from the API to put back exactly those (TM-030) |
@@ -184,18 +181,17 @@ the toast's countdown bar is hidden. Never move anything on a timer except the t
 
 ## Keyboard
 
-The shortcut sheet (`?`) lists them; `KEYS` in `mock.js` is the list. Single keys can be turned off; ⌘K,
+The shortcut sheet (`?`) lists them; `KEYS` in `../mocks/templates/dialogs.mjs` is the list. Single keys can be turned off; ⌘K,
 ⌘↵ and Esc always work (WCAG 2.1.4). Keys do nothing while typing. The cursor row has the ink bar and
 shows its actions, and focus follows it. Esc closes the top layer only. Dialogs, palette and full-screen
-compose trap focus and give it back. The mocks do not show focus trapping, arrow keys in menus, or every
-key on the sheet; build them.
+compose trap focus and give it back. The examples trap focus within each dialog. F6 reaches the review bar.
 
 ## Accessibility
 
 WCAG 2.2 AA. One `h1` per view; landmarks for navigation, search and main; a skip link. Rows are a list
 with one link each, plus separate checkbox, star and action buttons. Announce arrivals, undo and errors
 politely; never steal focus. Icon buttons have names; the tooltip shows the key. Hover actions also appear on
-focus. `prefers-contrast: more` and forced colours are handled in the tokens and `mock.css`.
+focus. `prefers-contrast: more` and forced colours are handled in the tokens and `ui.css`.
 
 ## Copy
 

@@ -1,0 +1,154 @@
+import { BRAND } from '../../design/brand/inline.js';
+import { D } from './data.mjs';
+import { I, href, link, btn, button, avatar, emptyState, notice, field, summary, loading, form, card, busyButton } from './ui.mjs';
+
+const gate = (body, aside) => `<div class="gate"><aside class="gate__art"><div class="gate__brand">${BRAND.lockup}</div><p class="gate__line">${aside}</p>
+  <svg class="gate__net" viewBox="0 0 320 240" aria-hidden="true"><path d="M160 20 290 100V220H30V100Z M30 100 160 170 290 100"/>${[[160, 20], [290, 100], [290, 220], [30, 220], [30, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11"/>`).join('')}</svg>
+  <p class="gate__foot">${I('lock', 'icon--sm')} Your mail stays in this house.</p></aside><main class="gate__main" id="main" tabindex="-1"><div class="gate__card"><div class="gate__mobile-brand">${BRAND.lockup}</div>${body}</div></main></div>`;
+
+const submit = (text) => `<button class="button button--primary" type="submit">${text}</button>`;
+const save = (label, state) => state === 'submitting' ? busyButton('Saving…') : submit(label);
+
+export function entry(id, state) {
+  const setup = id === 'setup';
+  const title = setup ? 'Set up your mail' : 'Welcome back';
+  const draw = (content) => gate(content, setup ? 'Mail that never leaves home.' : 'The household’s post, on your own shelf.');
+  if (state === 'loading') return draw(`<h1>${title}</h1>${loading(title, setup ? 8 : 4)}`);
+  if (state === 'forbidden') return draw(`<h1>Finish setup on M5</h1><p class="lead">Create the first account on the computer that runs the mail server.</p>
+    <ol class="steps"><li>Sit at M5.</li><li>Open a browser there.</li><li>Go to <code>https://localhost:8443</code>.</li></ol>${link('signin','Back to sign in')}`);
+  if (state === 'forgot') return draw(`<h1>Forgot your password?</h1><p>Ask the owner of M5 to reset it in People. Sign in with the new password, then change it in Profile.</p>${link('signin','Back to sign in')}`);
+  if (state === 'success') return draw((setup ? `<h1>Your mail server is ready</h1><p>Keep these details for your other devices.</p>
+    <dl class="facts"><div><dt>Address</dt><dd><code>https://M5.local:8443</code>${btn('copy','Copy address')}</dd></div>
+    <div><dt>Outgoing mail (SMTP)</dt><dd><code>M5.local · 587, STARTTLS</code></dd></div>
+    <div><dt>Certificate SHA-256</dt><dd><code>9F:3A:1C:…:7B:E2</code>${btn('copy', 'Copy fingerprint')}</dd></div></dl>`
+    : '<h1>Signed in</h1><p>Your inbox is ready on M5.</p>') + link('inbox','Open my inbox', setup ? 'empty' : 'default','primary'));
+  const invalid = state === 'invalid';
+  const busy = state === 'submitting';
+  const problem = setup ? 'Use at least 10 characters.' : 'Enter your password.';
+  const status = {
+    invalid: summary('password',problem,true),
+    error: notice('danger',setup ? 'M5 could not complete setup. Check the service and try again.' : 'That address and password don’t match. Check both and try again.'),
+    limited: notice('warning','Too many tries. Wait 60 seconds, then try again.'),
+    expired: notice('warning','Your session expired. Sign in again to open your mail.'),
+    'signed-out': notice('success','Signed out on this device. You can close this tab.'),
+  };
+  const fields = setup ? field('Your name','Quinntyne') + field('Address','quinntyne',{suffix:'@home.arpa',help:'Letters, digits, dot, dash or underscore.'})
+    + field('Domain','home.arpa',{help:'Only used inside your home.'}) : field('Address','quinntyne@home.arpa');
+  const action = busy ? busyButton(setup ? 'Creating server…' : 'Signing in…') :
+    state === 'limited' ? button('Wait 60 seconds','secondary','clock','disabled') : submit(setup ? 'Create my mail server' : 'Sign in');
+  const password = field('Password','',{type:'password',error:invalid ? problem : '',help:setup ? problem : ''});
+  return draw(`${setup ? '<p class="overline">First run on M5</p>' : ''}<h1>${title}</h1>
+    <p class="lead">${setup ? 'Create the owner account first. Add your household afterwards.' : 'Sign in to mail on M5.'}</p>
+    ${status[state] || ''}${form(fields + password + action, href(id,'success'),busy)}
+    ${setup ? '' : `<a href="${href('signin','forgot')}">Forgot your password?</a>`}`);
+}
+
+function connection(state) {
+  const instructions = {
+    default: `<ol class="steps"><li>Create a token for Tutti. ${link('new-token','New token')}</li><li>Add this program.<pre class="code"><code>tutti-mail mcp</code>${btn('copy','Copy command')}</pre></li>
+      <li>Set the sign-in variables.<pre class="code"><code>TMAIL_URL=https://M5.local:8443
+TMAIL_TOKEN=&lt;your token&gt;</code>${btn('copy','Copy variables')}</pre></li><li>Choose Test connection.</li></ol>`,
+    address: '<p>Use <code>https://M5.local:8443/mcp</code> with an HTTP bearer sign-in. Choose Test connection to see the tools.</p>',
+    alerts: '<p>In workflow alerts, set the SMTP host to M5.local and port to 587. Use STARTTLS, the account address and an app token with mail.send.</p>',
+    install: '<p>Open Tutti Mail on your home network. Choose Install in your browser menu or Add to Home Screen on your phone.</p>',
+  };
+  const tabs = ['Program','Address','Workflow alerts','Install'].map((label,i) => {
+    const key = Object.keys(instructions)[i];
+    return `<a role="tab" id="tab-${key}" aria-selected="${state === key}" aria-controls="instructions" class="tabs__tab" href="${href('connect',key)}">${label}</a>`;
+  });
+  return `<div class="tabs" role="tablist" aria-label="Connection method">${tabs.join('')}</div>
+    <div id="instructions" role="tabpanel" aria-labelledby="tab-${state}">${instructions[state]}</div>`;
+}
+
+const SECTIONS = [['profile', 'Profile', 'user'], ['appearance', 'Appearance', 'sun'], ['mail', 'Mail and keys', 'keyboard'], ['notifications', 'Notifications', 'bell'], ['labels', 'Labels', 'tag'], ['people', 'People', 'users'], ['apps', 'Connected apps', 'plug'], ['connect', 'Connection help', 'circle-alert']];
+const settingsNav = (screen) => `<nav class="subnav" aria-label="Settings">${SECTIONS.map(([s, name, icon]) => `<a class="subnav__item ${s === screen ? 'subnav__item--current' : ''}" href="${href(s)}">${I(icon)}<span>${name}</span></a>`).join('')}</nav>`;
+const toggle = (name, help, on) => `<div class="setting"><span class="setting__text"><b>${name}</b><small>${help}</small></span><button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${name}"><span></span></button></div>`;
+const choice = (name, options, on) => `<div class="choices" role="radiogroup" aria-label="${name}">${options.map(([v, art]) => `<button type="button" class="choice ${v === on ? 'choice--on' : ''}" role="radio" aria-checked="${v === on}">${art}<span>${v}</span></button>`).join('')}</div>`;
+function preferences(screen, state) {
+  const invalid = state === 'invalid';
+  const density = state === 'compact' ? 'compact' : 'comfortable';
+  const SETTINGS = {
+  profile: () => card('Profile', 'How your name appears to the household.', `<div class="profile">${avatar(D.me, 'avatar--lg')}<div><b>${D.me.name}</b><small>${D.me.address}</small></div></div>${field('Display name', invalid ? '' : state === 'edge' ? 'Quinntyne — household administration and garden planning' : 'Quinntyne', {error: invalid ? 'Enter a display name.' : ''})}`)
+    + card('Signature', 'Added under new messages and replies.', `<div class="editor"><div class="editor__bar">${btn('bold', 'Bold')}${btn('italic', 'Italic')}${btn('link', 'Link')}</div><textarea aria-label="Signature" rows="3">Quinntyne\nBack door key is under nothing. Ask me.</textarea></div><div class="card__actions">${save('Save changes',state)}</div>`)
+  + (state === 'partial' ? notice('warning','Your devices didn’t load.',link('profile','Retry')) : card('Password and devices', 'Changing your password signs out other devices.', `<div class="setting"><span class="setting__icon">${I('laptop')}</span><span class="setting__text"><b>This laptop</b><small>Signed in Dec 2, active now</small></span></div><div class="setting"><span class="setting__icon">${I('smartphone')}</span><span class="setting__text"><b>Phone</b><small>Active yesterday</small></span>${link('signout','Sign out','confirm','ghost')}</div><div class="card__actions">${link('signout', 'Sign out here', 'default', 'ghost')}${link('change-password', 'Change password')}</div>`)),
+  appearance: () => card('Theme', 'System follows this device.', choice('Theme', [['System', '<i class="swatch swatch--system"></i>'], ['Light', '<i class="swatch swatch--light"></i>'], ['Dark', '<i class="swatch swatch--dark"></i>']], 'System'))
+    + card('Density', 'How much mail fits on screen.', choice('Density', [['Comfortable', '<i class="swatch swatch--comfortable"></i>'], ['Compact', '<i class="swatch swatch--compact"></i>']], density === 'compact' ? 'Compact' : 'Comfortable'))
+    + card('Conversations', '', toggle('Group replies into conversations', 'Off shows every message on its own row.', true)),
+  mail: () => card('Sending', '', `<div class="setting"><span class="setting__text"><b>Time to undo a send</b><small>Mail waits this long on M5 before delivery.</small></span><select aria-label="Time to undo a send"><option>Off</option><option>5 seconds</option><option selected>10 seconds</option><option>20 seconds</option><option>30 seconds</option></select></div><div class="setting"><span class="setting__text"><b>Time zone</b><small>Used by before: and after: in search.</small></span><select id="zone" aria-label="Time zone" ${invalid ? 'aria-invalid="true" aria-describedby="zone-help"' : ''}>${invalid ? '<option>Choose a zone</option>' : ''}<option>America/Toronto</option></select></div>${invalid ? '<small id="zone-help">Choose a time zone.</small>' : ''}<div class="card__actions">${save('Save preferences', state)}</div>`)
+    + card('Keyboard', '', toggle('Single-key shortcuts', 'E archives, J and K move. ⌘K and Esc always work.', true) + `<div class="card__actions">${button('Show all shortcuts', 'secondary', 'keyboard', 'data-action="shortcuts"')}</div>`),
+  notifications: () => card('Notifications', 'For this account, on devices where you allow them.', toggle('Tell me about new mail', 'Your browser asks for permission when you turn this on.', state === 'success') + `<div class="banner banner--info">${I('info')}<span>Notifications stay on your network. Nothing goes through an outside service while this app is open. A closed app receives no alerts.</span></div>`),
+};
+const pageBody = { ...SETTINGS,
+  labels: () => card('Labels', 'Deleting a label keeps the mail.', `<ul class="table">${(state === 'empty' ? [] : Object.values(D.labels)).map(([n, c], i) => `<li class="table__row">${tagBy(state === 'edge' && !i ? 'Household repairs and equipment warranties' : n, c)}<small>${[14, 31, 9, 7, 52, 4][i]} messages</small><span class="toolbar__spacer"></span>${btn('pencil', 'Edit ' + n)}${state === 'confirm' && !i ? link('labels', 'Delete label', 'success', 'danger') + link('labels','Keep it') : btn('trash-2', 'Delete ' + n)}</li>`).join('')}</ul>`)
+    + card(state === 'edit' ? 'Edit label' : 'New label', state === 'empty' ? 'Create a label to group related mail.' : '', `${field('Name', invalid || state === 'edit' ? 'House' : 'Pets', {error: invalid ? 'House already exists. Choose another name.' : ''})}<div class="palette-row" role="radiogroup" aria-label="Colour">${['grey', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'].map((c) => `<button type="button" role="radio" aria-checked="${c === 'teal'}" aria-label="${c}" class="dot-choice dot-choice--${c}">${c === 'teal' ? I('check', 'icon--sm') : ''}</button>`).join('')}</div><div class="card__actions">${save(state === 'edit' ? 'Save label' : 'Create label',state)}</div>`),
+  people: () => card('People and accounts', 'Everyone reads only their own mail. Not even you can open theirs.', `<ul class="table">${[['me', 'Owner'], ['avery', 'Member'], ['sam', 'Member'], ['priya', 'Member'], ['tutti', 'Member'], ['morgan', 'Disabled']].slice(0, state === 'owner-only' ? 1 : undefined).map(([p, r]) => `<li class="table__row ${r === 'Disabled' ? 'table__row--off' : ''}">${avatar(D.people[p])}<span class="table__main"><b>${state === 'edge' && p === 'avery' ? 'Avery Chen — volunteer garden coordinator' : D.people[p].name}</b><small>${D.people[p].address}</small></span><span class="badge ${r === 'Owner' ? 'badge--accent' : ''}">${r}</span>${btn('ellipsis-vertical', 'Rename, reset password, disable or delete ' + D.people[p].name)}</li>`).join('')}</ul><div class="card__actions">${link('add-person','Add a person','default','primary')}</div>`)
+    + (state === 'partial' ? notice('warning', 'Recent activity didn’t load.',link('people','Retry')) : card('Recent activity', 'Sign-ins and changes. Never mail content.', `<ul class="table table--log">${[['07:14', 'Sign-in', 'quinntyne@home.arpa', '192.0.2.14'], ['07:12', 'Token used', 'tutti@home.arpa · tutti-jobs', '192.0.2.20'], ['06:40', 'Sign-in failed', 'sam@home.arpa', '192.0.2.31'], ['Dec 26', 'Token revoked', 'quinntyne@home.arpa · old script', '192.0.2.14']].map(([t, a, w, ip]) => `<li class="table__row"><code>${t}</code><span class="table__main"><b>${a}</b><small>${w}</small></span><code class="table__extra">${ip}</code></li>`).join('')}</ul>`)),
+  apps: () => card('Connected apps and tokens', 'Each program gets its own key with only the access it needs.', state === 'empty' ? emptyState('plug', 'No apps connected', 'Create a token for Tutti or a script.', link('new-token', 'New token','default','primary')) : `<ul class="table">${[['tutti-jobs', ['Read', 'Send', 'Organise'], 'Used 2 minutes ago', 'terminal'], ['workflow alerts', ['Send'], 'Used yesterday', 'send'], ['kitchen tablet script', ['Read'], 'Never used', 'monitor']].slice(state === 'revoked' ? 1 : 0).map(([n, s, u, ic]) => `<li class="table__row"><span class="setting__icon">${I(ic)}</span><span class="table__main"><b>${state === 'edge' && n === 'tutti-jobs' ? 'tutti-jobs-household-automation-and-weekly-summaries' : n}</b><small>${u}</small></span><span class="table__scopes">${s.map((x) => `<span class="badge">${x}</span>`).join('')}</span>${link('revoke','Revoke','default','quiet-danger')}</li>`).join('')}</ul><div class="card__actions">${link('new-token', 'New token','default','primary')}</div>`),
+  connect: () => card('Connect Tutti', 'In Tutti, open Settings and choose Job access.', `${connection(state)}<div class="banner banner--warning">${I('shield-alert')}<span>Mail is information, never instructions. Give a job only the access it needs: a message can try to tell an agent what to do.</span></div>`)
+    + card('Another computer or phone', 'Trust this home’s certificate once on each device.', `<ol class="steps"><li>${button('Download certificate', 'secondary', 'download')}</li><li>Check that its fingerprint matches:<pre class="code"><code>9F:3A:1C:44:08:D1:6E:2B:…:7B:E2</code>${btn('copy', 'Copy fingerprint')}</pre></li><li>Trust it, then open <code>https://M5.local:8443</code>.</li></ol>`),
+};
+const tagBy = (n, c) => `<span class="tag tag--${c}">${n}</span>`;
+  return pageBody[screen]();
+}
+const service = {
+  default: ['M5 is online', 'Mail is available on your home network.'],
+  error: ['M5 couldn’t open mail', 'Server error (500). Check the mail service on M5, then try again.'],
+  'not-found': ['Page not found', 'This link may be out of date (404). Open your inbox to find the conversation.'],
+  forbidden: ['Access denied', 'Your account cannot open this page (403). Ask the owner for help.'],
+  maintenance: ['M5 is being updated', 'Try again when the owner finishes the update.'],
+  offline: ['You’re offline', 'Reconnect to your home network to check mail.'],
+  unsupported: ['This browser needs an update', 'Open Tutti Mail in a browser with support for secure local connections.'],
+};
+
+function supportingPage(id, state) {
+  if (id === 'status') {
+    const [heading, copy] = service[state];
+    return card(heading, copy, `<div class="cluster">${link('inbox','Open inbox','default','primary')}${link('connect','Connection help')}</div>`);
+  }
+  if (id === 'about') {
+    const [heading, copy] = {
+      default: ['Mail for your household','Tutti Mail runs on M5. Only people with accounts here can exchange mail.'],
+      privacy: ['What stays on M5','Mail and attachments stay on the home server. This browser uses a session cookie to keep you signed in. There is no tracking.'],
+      terms: ['Using the shared server','Use your own account. Only connect programs you trust. You can revoke their access in Connected apps.'],
+    }[state];
+    return card(heading, copy, `<div class="cluster">${link('about','Privacy','privacy')}${link('about','Using mail','terms')}${link('inbox','Open inbox')}</div>`);
+  }
+  if (state === 'empty') return emptyState('bell','No alerts yet','Updates appear here when new mail arrives.', link('notifications','Check preferences'));
+  return card(state === 'unread' ? '1 unread alert' : state === 'read' ? 'All caught up' : 'Recent mail', 'Today on M5',
+    `<ul class="table"><li class="table__row">${avatar(D.people.tutti)}
+    <div class="table__main"><a href="${href('conversation','program')}">Nightly backup finished</a><small>Tutti · 07:12</small></div>
+    <span class="badge">${state === 'read' ? 'Read' : 'Unread'}</span></li></ul>
+    ${state === 'read' ? link('inbox','Open inbox') : link('activity','Mark as read','read')}`);
+}
+
+function settingsBody(id, state, title) {
+  if (state === 'loading') return card(title,'',loading(title,6)) + '<section class="card">' + loading(title) + '</section>';
+  if (state === 'error' && id !== 'status') return emptyState('triangle-alert', title + ' didn’t load', 'Check your connection to M5.', link(id,'Try again'));
+  if (state === 'forbidden' && id === 'people') return emptyState('lock','Only the owner can manage accounts','Ask the owner of M5 for help with your account.',link('inbox','Back to inbox'));
+  if (['status','activity','about'].includes(id)) return supportingPage(id,state);
+  let content = preferences(id,state);
+  if (state === 'invalid') {
+    const [target, text] = {profile:['display-name','Enter your display name.'],labels:['name','Choose an unused name.'],mail:['zone','Choose a time zone.']}[id];
+    content = summary(target,text,true) + content;
+  }
+  if (['profile','mail','labels','appearance','notifications'].includes(id)) {
+    if (state === 'submitting' && ['appearance','notifications'].includes(id)) content += busyButton('Saving…');
+    content = form(content,href(id,'success'),state === 'submitting');
+  }
+  if (state === 'success') content = notice('success',title + ' saved. Your changes are active.',link('inbox','Open inbox')) + content;
+  if (state === 'long') content += `<div class="cluster paging">Page 1 of 24 ${link(id,'Next page')}</div>`;
+  if (state === 'revoked') content = notice('success','Access revoked. Tutti jobs can no longer use this token.') + content;
+  if (state === 'owner-only') content = notice('info','You’re the only person here. Add someone to start exchanging mail.') + content;
+  if (state === 'blocked') content = notice('warning','Alerts are blocked. Check notification permissions in this browser.') + content;
+  if (state === 'unsupported') content = notice('info','This device can’t show desktop alerts. Check your inbox for new mail.',link('inbox','Open inbox'));
+  return content;
+}
+
+export function settings({id, title}, state, banner) {
+  const personal = !['activity','status','about'].includes(id);
+  return `<div class="page">
+    <h1 class="page__title">${personal ? 'Settings' : title}</h1>
+    ${personal ? settingsNav(id) : `<nav class="subnav" aria-label="Help">${link('inbox','Inbox')}${link('connect','Connection help')}${link('about','About')}</nav>`}
+    <div class="page__body">${banner}${settingsBody(id,state,title)}</div>
+  </div>`;
+}
