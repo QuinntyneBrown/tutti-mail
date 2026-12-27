@@ -6,7 +6,7 @@ Private email for a home network: a local mail server, a web app, and mail tools
 **In development.** So far there is the design of the system and a scaffold; it cannot handle mail yet.
 
 - [Brief](docs/brief.md) · [Requirements](docs/requirements.md) · [Architecture](docs/architecture.md) ·
-  [API contract](docs/api/openapi.yaml)
+  [API contract](docs/api/openapi.yaml) · [Design](docs/design/README.md) and [mocks](docs/mocks/index.html)
 
 ## Build and test
 

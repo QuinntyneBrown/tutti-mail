@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tutti Mail mock</title>
+<link rel="icon" href="../design/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../design/tokens.css">
+<link rel="stylesheet" href="assets/mock.css">
+<script>
+  // Set a chosen theme before the first paint, so nothing flashes or animates from the other theme.
+  const theme = new URLSearchParams(location.search).get('theme');
+  if (theme) document.documentElement.dataset.theme = theme;
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script src="assets/icons.js"></script>
+<script src="../design/brand/inline.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/mock.js"></script>
+</body>
+</html>

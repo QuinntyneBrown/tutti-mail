@@ -1,0 +1,208 @@
+# Tutti Mail design
+
+How the web app looks, moves and speaks. The [requirements](../requirements.md) and
+[API contract](../api/openapi.yaml) decide behaviour; this decides look and layout.
+
+Open [`../mocks/index.html`](../mocks/index.html) in a browser. It works from `file://`, loads nothing from
+outside, and every screen and state is there in both themes. The mocks are a picture to build from, not code
+to copy: build Angular components with their own templates and styles.
+
+| File | What it is |
+| --- | --- |
+| [`tokens.css`](tokens.css) | Every colour, size, radius, shadow and duration. The source of truth |
+| [`brand/`](brand/) | Mark, lockup, favicon, app icons, and `make.mjs` that draws them |
+| [`icons/`](icons/) | [Lucide](https://lucide.dev) 1.96.0 SVGs, ISC licence |
+| [`fonts/`](fonts/) | Inter and JetBrains Mono (variable WOFF2), SIL Open Font Licence |
+| [`../mocks/assets/mock.css`](../mocks/assets/mock.css) | Exact measurements of every component, in BEM |
+
+Commands, from the repository root after `npm ci`:
+
+```sh
+node docs/design/check-contrast.mjs          # 152 colour pairs; also run by npm test
+node docs/mocks/check.mjs                    # keys, undo, swipe, reduced motion, axe on every screen
+node docs/mocks/screenshots.mjs <folder>     # every screen at 360, 768, 1280 and 1920 px, both themes
+node docs/design/brand/make.mjs              # redraw the brand files
+node docs/design/build-icons.mjs             # after adding an icon
+node docs/mocks/build-index.mjs              # after adding a screen to screens.mjs
+```
+
+## Identity
+
+**The mark** is Tutti's five Signal nodes set at the corners of an open envelope. The same shape is a
+house: mail that stays home. Do not redraw it, rotate it, recolour the nodes or add a sixth.
+
+**The lockup** is the mark, the Tutti wordmark and "mail" drawn with the same 10 px rounded stroke. It is
+a drawing: never type it in a font. The product name in text is **Tutti Mail**.
+
+| Use | File | Smallest |
+| --- | --- | --- |
+| Sidebar, setup, sign in | lockup | 24 px high |
+| Icon rail, idle pane, inbox zero | mark | 32 px |
+| Browser tab | `favicon.svg` (one node: five merge when small) | 16 px |
+| Installed app | `app-icon.svg`, `app-icon-maskable.svg` (export PNG 192 and 512 at build) | 48 px |
+
+Inside the app, inline the SVG (`brand/inline.js` shows the markup) and set `.lockup__ring`,
+`.lockup__letters` and `.lockup__ink` to the text colour, `.lockup__node` fill to `--color-brand`, and its
+halo stroke to whatever is behind it.
+
+What makes it ours, beyond the colours:
+
+- **The day rail.** A 1 px line runs down the list. Each conversation is a node on it: a filled Signal
+  node when unread, a small hollow one when read. Day headings are ticks on the line.
+- **The thread line.** In a conversation a line joins the senders, oldest to newest.
+- **The program mark.** Five tiny nodes and the token's name, for mail a program sent.
+- **The server is a place.** The sidebar foot says whether M5 is reachable, in words.
+
+## Colour
+
+Semantic tokens only; never a raw value in a component. Light is the base, dark applies when the system
+asks or the person chose it. **Set `data-theme` on `<html>` before the first paint** (an inline script or
+the server), or the whole page fades from the wrong theme.
+
+| Token | Light | Dark | For |
+| --- | --- | --- | --- |
+| `--color-bg-canvas` | `#f3efe8` | `#0e0d12` | Sidebar, top bar |
+| `--color-bg-surface` | `#fdfcfa` | `#16151b` | List, reading pane, unread rows |
+| `--color-bg-raised` | `#ffffff` | `#201f26` | Compose, menus, dialogs, cards |
+| `--color-bg-read` | `#f8f6f1` | `#121116` | Read rows, idle pane |
+| `--color-bg-selected` | `#f1e7da` | `#302a2a` | Open and selected rows, current section |
+| `--color-fg-default` | `#16151a` | `#f4f1ec` | Text |
+| `--color-fg-muted` | `#4f4a43` | `#bdb7ae` | Read mail, secondary controls |
+| `--color-fg-subtle` | `#69645c` | `#9d978d` | Snippets, times, help |
+| `--color-accent` | `#c4321b` | `#c9381f` | Write, primary button, checked |
+| `--color-fg-accent` | `#ac2b17` | `#f4806b` | Links, "Draft" |
+| `--color-brand` | `#e8432a` | `#e8432a` | Nodes only: logo, unread, program mark |
+
+**Spend Signal carefully.** A screen has one filled accent button. Unread is carried by the node and bold
+type, not by red text. The open row has an ink bar, not a red one.
+
+Label colours are the API's nine (`grey` to `pink`), each with `--color-label-<name>-fg` and `-bg`. Text in
+a tag uses both; a sidebar dot uses `fg`. Avatars use the same pairs: pick one from a stable hash of the
+address. Colour never stands alone: tags show their name, unread is also bold, errors have an icon and words.
+
+## Type
+
+Inter for words. JetBrains Mono for machine facts: times, counts, addresses of computers, file sizes,
+tokens, the program mark. Self-host the files in `fonts/`.
+
+| Role | Size token | Weight |
+| --- | --- | --- |
+| Setup and page titles | `3xl` 32 (phone page title `2xl`) | 600 |
+| Conversation subject | `2xl` 24 (phone `xl`) | 600 |
+| View title | `lg` 16 | 600 |
+| Mail body, composer, inputs | `lg` 16, line 1.65 | 400 |
+| Interface, rows | `md` 14 | 400; unread sender and subject 700 |
+| Snippet, compact rows | `sm` 13 | 400 |
+| Time, file size, program mark, group heading | `2xs` 11 | 400; group headings 600, caps, +0.06em |
+
+Inputs are 16 px so phones do not zoom. Text must survive 200% zoom: use rem.
+
+## Space, shape, elevation
+
+- 4 px grid: `--space-1` 4 to `--space-16` 64.
+- Radius: tags and key caps 4, chips of people 6, controls and avatars 8, panels and files 12, the main
+  panel, compose and dialogs 16.
+- Controls are 32, 36 and 44 px; on touch (`pointer: coarse`) 44, 44 and 48. Nothing to tap is under 24 px.
+- Flat by default: 1 px borders separate. `--shadow-1` current nav item and Write, `--shadow-2` hover
+  actions and suggestions, `--shadow-3` compose, menus, dialogs, toast.
+
+## Layout
+
+| Width | Shell |
+| --- | --- |
+| under 768 | Top bar, one column. Sidebar is a drawer; Write is a floating button. A conversation hides the top bar and keeps Reply at the bottom. Compose fills the screen |
+| 768 to 1199 | 68 px icon rail. The list, **or** the conversation with a Back button |
+| 1200 to 1599 | Sidebar 248, list 416, reading pane |
+| 1600 and up | Sidebar 264, list 512; message text stops at 50 rem and is centred |
+
+The list is a CSS container. From 704 px wide a row becomes one line (sender, subject, tags, time); from
+960 px the snippet joins it. Settings use a side list from 1200 px, a wrapping row of pills below, and a
+scrolling row on a phone.
+
+| Row height | Stacked | One line |
+| --- | --- | --- |
+| Comfortable | 88 px: sender, subject, tags and snippet | 48 px |
+| Compact | 56 px: sender, subject | 34 px |
+
+## Components
+
+Class names as in `mock.css`. Suggested Angular folders are the block names.
+
+| Block | Notes | States |
+| --- | --- | --- |
+| `sidebar`, `nav` | Folders with unread counts (drafts: total), labels, server status | current, drawer open, server unreachable |
+| `topbar`, `search`, `suggest` | Search first. Suggestions: operators, people, subjects (`/search/suggestions`) | focus, open, has query |
+| `toolbar` | View title and count; becomes the selection bar. Phone: Archive, Bin, Read, Label, More | normal, selection |
+| `row` | One conversation. Avatar is also its checkbox. Third line: program mark or tag, paperclip, snippet. Star at the right | unread, read, hover (archive, bin, read), keyboard cursor, open, selected, arriving, swiping, leaving |
+| `thread`, `message` | Older messages are quieter; collapse all but the last and unread ones. HTML mail goes in the sandboxed frame on a white card in both themes | loading, blocked remote images note |
+| `composer` | Floating (576 x 608), full screen, minimised to its title bar. Ink title bar. "Draft saved" after each save | saving, saved, conflict, drag over, uploading, refused, sending |
+| `file` | Icon tinted by kind, name, size | ready, uploading with bar, failed |
+| `palette` | ⌘K or Ctrl K. Actions first, then places, then "Search for…" | filtering, nothing found |
+| `toast` | Bottom left; above Write on a phone. One at a time. 10 s bar | with Undo, leaving |
+| `banner` | Under the toolbar, stays until the cause goes | info, warning, danger |
+| `empty`, `zero`, `idle` | Icon, title, one sentence, at most one button | per view, see below |
+| `dialog`, `card`, `field`, `switch`, `choice`, `table`, `tabs`, `steps`, `code` | As in the Tutti design system | focus, invalid, busy, disabled |
+| `via` | Program mark: nodes and token name, tooltip "Sent by a program with the token …" (TM-047). Also shown beside the sender in the conversation | — |
+
+Drawn here in words only, because they are small variants: the Label and More menus (the Tutti Menu
+component), the Cc and Bcc fields (more `composer__field`s), Add a person and Change password (a `dialog`
+of `field`s), a minimised composer, and a draft conflict (a danger banner in the composer: "This draft was
+changed on another device." with **Keep mine as a new draft** and **Load the other**).
+
+## States
+
+| State | What shows |
+| --- | --- |
+| Loading | Skeleton rows in the shape of rows, after 150 ms; never a spinner over the list. Keep old mail while refreshing |
+| New account | "No mail yet" and Write |
+| Inbox zero (had mail, now none) | The mark draws itself and the five nodes gather. "All quiet at home". The pane is hidden |
+| Empty view | Its own title and sentence: see `EMPTY` in `mock.js` |
+| Error | What happened, that mail is safe on M5, Try again |
+| Offline | Banner with the time of the mail shown; sidebar says "Can't reach M5". Reading what is loaded still works; a draft is kept in the browser and saved when M5 is back. Do not claim it was sent |
+| Undo | Toast with Undo and Z. Send waits for the person's delay; archive, bin, spam, label and bulk use the `changed` ids from the API to put back exactly those (TM-030) |
+| Refused send | Stays in the composer; names the address and what to do |
+
+## The moments
+
+| Moment | Behaviour | Motion |
+| --- | --- | --- |
+| Instant response | Change the list at once, then call the API. On failure put the row back and say why | Press: scale 0.98, `instant` 90 ms |
+| Archive, bin | Row closes up; cursor goes to the next one (previous at the end) | Height and opacity, `base` 220 ms |
+| Undo | Row returns to its place | Same, reversed |
+| New mail | Slides in at the top; its node pulses twice. If the person has scrolled down, show "New mail" at the top and do not move the list | `slow` 320 ms, spring |
+| Compose | Rises from the corner | `slow`, standard ease |
+| Swipe (touch only) | Right: Archive (green). Left: Bin (red). Acts past 35% of the width, else springs back. Vertical scrolling wins (`touch-action: pan-y`). Every swipe has a button and a key too (WCAG 2.5.1) | Follows the finger |
+| Inbox zero | Lines draw, nodes gather, once | 1.1 s |
+
+With `prefers-reduced-motion: reduce` nothing slides, grows, draws or pulses: changes are immediate, and
+the toast's countdown bar is hidden. Never move anything on a timer except the toast bar and skeleton.
+
+## Keyboard
+
+The shortcut sheet (`?`) lists them; `KEYS` in `mock.js` is the list. Single keys can be turned off; ⌘K,
+⌘↵ and Esc always work (WCAG 2.1.4). Keys do nothing while typing. The cursor row has the ink bar and
+shows its actions, and focus follows it. Esc closes the top layer only. Dialogs, palette and full-screen
+compose trap focus and give it back. The mocks do not show focus trapping, arrow keys in menus, or every
+key on the sheet; build them.
+
+## Accessibility
+
+WCAG 2.2 AA. One `h1` per view; landmarks for navigation, search and main; a skip link. Rows are a list
+with one link each, plus separate checkbox, star and action buttons. Announce arrivals, undo and errors
+politely; never steal focus. Icon buttons have names; the tooltip shows the key. Hover actions also appear on
+focus. `prefers-contrast: more` and forced colours are handled in the tokens and `mock.css`.
+
+## Copy
+
+- Plain and short. Sentence case. No exclamation marks, no "Oops", no "please".
+- Say **Write** (not compose), **Bin**, **Spam**, **All mail**, **conversation**, **M5** (use the server's
+  real computer name).
+- Buttons are verbs that name the result: "Revoke token", "Create my mail server".
+- Errors: what happened, then what to do. "friend@example.com is outside your home. This server only sends
+  to addresses ending in @home.arpa. Remove it to send."
+- Times: `07:12` today, "Yesterday", weekday within a week, then `Dec 18`, then `18 Dec 2025`; full date
+  and time on hover. Follow the person's locale.
+- Say what is true: "Draft saved" only after the server answered; "Sent" only after delivery.
+- Mail is data. Never show text from mail as if the app said it. In connection help, keep the warning that
+  a message can try to tell an agent what to do.
+- Never use another mail product's name, logo, colours or artwork (TM-044).
