@@ -91,7 +91,6 @@ const edits = {
   'change-password': ['Change password','Changing your password signs out other devices.','new-password','Use at least 10 characters.'],
   'reset-password': ['Reset password','Give Morgan the new password in person.','new-password','Use at least 10 characters.'],
   'new-token': ['Create token','Choose the access this program needs.','name','Enter a name for this program.'],
-  'apply-label': ['Apply labels','Choose labels for the selected conversations.','label-0','Select a label to apply.'],
 };
 
 function fields(id, state, error) {
@@ -108,15 +107,23 @@ function fields(id, state, error) {
       return field('Name',invalid ? '' : 'tutti-jobs',{error,help:'Shown on mail this program sends.'}) +
         `<fieldset class="checks"><legend>Access</legend>${[['Read','mail.read','List and read this account’s mail'],['Send','mail.send','Send mail as this account'],['Organise','mail.modify','Label, archive and manage drafts']].map(([name,scope,help],i) =>
           `<label class="check"><input type="checkbox" id="access-${i}"${state === 'no-access' ? !i ? ' aria-invalid="true" aria-describedby="access-help"' : '' : i < 2 ? ' checked' : ''}><span><b>${name}</b> <code>${scope}</code><small>${help}</small></span></label>`).join('')}${state === 'no-access' ? '<small id="access-help">Choose at least one permission.</small>' : ''}</fieldset>`;
-    case 'apply-label': {
-      const names = Object.values(D.labels).map(([name]) => name);
-      if (state === 'scroll') for (const year of [2025,2024,2023,2022]) names.push(...names.slice(0,6).map((name) => name + ' · ' + year));
-      return `<fieldset class="checks"><legend>Labels</legend>${names.map((name,i) =>
-        `<label class="check"><input type="checkbox" id="label-${i}"${!i ? invalid ? ' aria-invalid="true" aria-describedby="label-help"' : ' checked' : ''}>${name}</label>`).join('')}
-        ${error ? `<small id="label-help">${error}</small>` : ''}</fieldset>`;
-    }
   }
 }
+
+/** Each tick applies at once. A mixed box means only some of the selection has the label. */
+function labelList(state) {
+  const names = state === 'empty' ? [] : Object.values(D.labels);
+  if (state === 'scroll') for (const year of [2025,2024,2023,2022]) names.push(...Object.values(D.labels).map(([name, colour]) => [name + ' · ' + year, colour]));
+  const items = names.map(([name, colour], i) => {
+    const checked = i === 0 ? 'true' : i === 3 ? 'mixed' : 'false';
+    const icon = { true: 'square-check-big', mixed: 'square-minus', false: 'square' }[checked];
+    return `<button type="button" class="label-dialog__item" role="checkbox" aria-checked="${checked}">${I(icon)}<span class="tag tag--${colour}">${name}</span></button>`;
+  });
+  return names.length ? `<div class="label-dialog__list" role="group" aria-label="Labels">${items.join('')}</div>` : '<p class="help">You have no labels yet.</p>';
+}
+
+const item = (screen, icon, text, state = 'default') => `<a class="suggest__item" href="${href(screen, state)}">${I(icon)}${text}</a>`;
+const action = (icon, text) => `<button type="button" class="suggest__item">${I(icon)}${text}</button>`;
 
 function panel(id,state) {
   if (id === 'drawer') return sidebar('inbox','default',true);
@@ -130,7 +137,7 @@ function panel(id,state) {
         <a class="suggest__item" href="${href('search')}">${I('search')}Search all mail for “arch”</a>`}`;
   }
   if (id === 'account-menu') return link('rename','Rename Morgan') + link('reset-password','Reset password') + link('disable','Disable account') + link('delete-account','Delete account','default','quiet-danger');
-  if (id === 'more') return link('compose','Reply','reply') + link('compose','Reply all','reply') + link('compose','Forward','forward') + button('Star','secondary','star') + link('apply-label','Label') + link('spam','Report spam') + button('Download original','secondary','download');
+  if (id === 'more') return `<div class="menu__list">${item('compose','reply','Reply','reply')}${item('compose','reply-all','Reply all','reply-all')}${item('compose','forward','Forward','forward')}${action('star','Star')}${item('apply-label','tag','Label')}${item('spam','shield-alert','Report spam')}${action('download','Download original')}</div>`;
 }
 
 export function dialog({ id, title, state, opens_from: parent }) {
@@ -158,9 +165,13 @@ export function dialog({ id, title, state, opens_from: parent }) {
     actions = link(parent, 'Cancel','default','ghost') + (busy ? busyButton('Saving…') : submit(action));
     if (id === 'new-token') destination = href('new-token','success');
     if (id === 'change-password') destination = href('profile','success');
+  } else if (id === 'apply-label') {
+    title = 'Labels';
+    content = labelList(state);
+    actions = link('labels','Manage labels','default','ghost');
   } else content = panel(id,state);
   if (state === 'failed') content = notice('danger', 'M5 didn’t save this change. Check the connection and try again.') + content;
-  const variant = {shortcuts:'dialog--wide',drawer:'dialog--drawer',palette:'palette'}[id] || '';
+  const variant = {shortcuts:'dialog--wide',drawer:'dialog--drawer',more:'dialog--menu',palette:'palette'}[id] || '';
   return `<div class="scrim"><form class="dialog ${variant}" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="description" action="${destination}" novalidate>
     <header class="dialog__head"><h2 id="dialog-title">${title}</h2>${close(parent)}</header>
     <div class="dialog__body stack"${id === 'shortcuts' ? ' tabindex="0" role="region" aria-label="Key bindings"' : ''}>

@@ -8,6 +8,11 @@ A system folder collects mail in a particular state. Archive removes Inbox membe
 
 `LabelStore` loads folder counts and creates, edits and removes personal labels. `Mailbox.SaveLabel` checks the name and palette. Names occupy 1 to 60 characters after trimming and exclude control characters and double quotes. Duplicate and reserved names conflict regardless of case. Renaming preserves the ID. Deletion removes associations and preserves mail.
 
+`LabelDialog` opens from the toolbar or with `l` and lists the personal labels for what is selected. A box is
+ticked when every selected conversation has the label, mixed when only some have it, and empty otherwise. Choosing
+a box applies `addLabel` or `removeLabel` at once, so there is nothing to submit. Manage labels opens the Labels
+page, which creates, renames, recolours and deletes labels and asks before deleting one.
+
 `MailStore.act` updates visible rows immediately. The browser fixture allows 150 ms for archive feedback. `Mailbox.Apply` checks the action, label and targets in one write transaction. Each ID array allows up to 1,000 entries. Overlapping targets produce a single list of changed message IDs. Undo waits for that list before sending the inverse action. Rejection restores the active view.
 
 Star and read state survive archiving. Restoring a binned spam entry exposes it in Spam again. Moving to Inbox clears both states. Permanent deletion requires a session and an entry in Spam or Bin. Each list offers only the actions that fit it: Bin offers Restore and Delete for
@@ -16,7 +21,7 @@ Empty in the toolbar. Empty processes up to 200 messages per request and stops o
 
 `Housekeeping` removes copies that have spent more than 30 days in Spam or Bin. Deletion removes the account's search result and leaves other accounts' entries intact. Draft counts come from the draft collection.
 
-**Implementation** · [Mailbox.cs](../../../../server/src/TuttiMail.Server/Mail/Mailbox.cs) · [Housekeeping.cs](../../../../server/src/TuttiMail.Server/Mail/Housekeeping.cs) · [labels-page.ts](../../../../web/src/app/labels-page/labels-page.ts) · [mail.ts](../../../../web/src/app/core/mail.ts) · [message-list.html](../../../../web/src/app/message-list/message-list.html) · [virtual.ts](../../../../web/src/app/message-list/virtual.ts)
+**Implementation** · [Mailbox.cs](../../../../server/src/TuttiMail.Server/Mail/Mailbox.cs) · [Housekeeping.cs](../../../../server/src/TuttiMail.Server/Mail/Housekeeping.cs) · [labels-page.ts](../../../../web/src/app/labels-page/labels-page.ts) · [label-dialog.ts](../../../../web/src/app/label-dialog/label-dialog.ts) · [mail.ts](../../../../web/src/app/core/mail.ts) · [message-list.html](../../../../web/src/app/message-list/message-list.html) · [virtual.ts](../../../../web/src/app/message-list/virtual.ts)
 
 **Related checks** · [MailTests.cs](../../../../server/tests/TuttiMail.Server.Tests/MailTests.cs) · [settings.spec.ts](../../../../e2e/tests/settings.spec.ts) · [keyboard.spec.ts](../../../../e2e/tests/keyboard.spec.ts) · [performance.spec.ts](../../../../e2e/tests/performance.spec.ts)
 

@@ -295,7 +295,7 @@
       "title": "Label conversations",
       "opens_from": "inbox",
       "requirements": ["L2-033", "L2-034", "TM-025", "TM-030"],
-      "states": ["default", "busy", "invalid", "failed", "scroll"]
+      "states": ["default",  "failed",  "scroll",  "empty"], "not_applicable": {"busy": "Each tick applies at once and shows before M5 answers.", "invalid": "Nothing is typed or submitted."}
     },
     {
       "id": "new-token",

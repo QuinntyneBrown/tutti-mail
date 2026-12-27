@@ -38,7 +38,7 @@ function review({ title, id, state, states, kind }) {
 function overlay(example) {
   let html = dialog(example);
   if (example.state === 'busy') html = html.replaceAll('<input ', '<input disabled ').replace('<textarea ', '<textarea readonly ');
-  const target = [example.state.startsWith('reply') ? '<textarea ' : '<input [^>]*aria-invalid', '<input (?!disabled)', '<a class="button ', '<a class="icon-button" data-close']
+  const target = [example.state.startsWith('reply') ? '<textarea ' : '<input [^>]*aria-invalid', '<button type="button" class="label-dialog__item"', '<input (?!disabled)', '<a class="button ', '<a class="icon-button" data-close']
     .map((prefix) => html.match(new RegExp(prefix))?.[0]).find(Boolean);
   if (!target) throw new Error('Missing focus target in ' + example.id);
   return html.replace(target, target.replace(' ', ' autofocus '));

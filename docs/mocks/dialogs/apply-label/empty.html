@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Label conversations · busy — Tutti Mail mocks</title>
+<title>Label conversations · empty — Tutti Mail mocks</title>
 <meta name="mock:kind" content="dialog">
 <meta name="mock:screen" content="apply-label">
-<meta name="mock:state" content="busy">
+<meta name="mock:state" content="empty">
 <meta name="mock:requirements" content="L2-033 L2-034 TM-025 TM-030">
-<meta name="description" content="Tutti Mail · Label conversations · busy.">
+<meta name="description" content="Tutti Mail · Label conversations · empty.">
 <link rel="icon" href="../../../design/brand/favicon.svg" type="image/svg+xml">
 <script src="../../assets/mock.js"></script>
 <link rel="stylesheet" href="../../assets/tokens.css">
@@ -272,13 +272,12 @@
   <a class="fab" href="../../dialogs/compose/default.html" aria-label="Write"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg></a>
 </div>
 <div class="scrim"><form class="dialog " role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="description" action="../../pages/inbox/default.html" novalidate>
-    <header class="dialog__head"><h2 id="dialog-title">Label conversations</h2><a class="icon-button" data-close href="../../pages/inbox/default.html" aria-label="Close" title="Close (Esc)"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></a></header>
+    <header class="dialog__head"><h2 id="dialog-title">Labels</h2><a class="icon-button" data-close href="../../pages/inbox/default.html" aria-label="Close" title="Close (Esc)"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></a></header>
     <div class="dialog__body stack">
-      <p class="help" id="description">Choose labels for the selected conversations.</p>
-      <fieldset class="checks"><legend>Labels</legend><label class="check"><input disabled type="checkbox" id="label-0" checked>House</label><label class="check"><input disabled type="checkbox" id="label-1">Receipts</label><label class="check"><input disabled type="checkbox" id="label-2">School</label><label class="check"><input disabled type="checkbox" id="label-3">Garden</label><label class="check"><input disabled type="checkbox" id="label-4">Tutti runs</label><label class="check"><input disabled type="checkbox" id="label-5">Travel</label>
-        </fieldset>
+      <p class="sr-only" id="description">Press Escape to return to mail.</p>
+      <p class="help">You have no labels yet.</p>
     </div>
-    <footer class="dialog__actions"><a autofocus class="button button--ghost" href="../../pages/inbox/default.html">Cancel</a><button class="button button--primary" type="button" disabled aria-busy="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg><span>Saving…</span></button></footer>
+    <footer class="dialog__actions"><a autofocus class="button button--ghost" href="../../pages/labels/default.html">Manage labels</a></footer>
   </form></div>
 <div class="toast-region" role="status" aria-live="polite"></div>
 <template id="feedback"><div class="toast toast--success">
@@ -289,12 +288,11 @@
   <span class="mock-bar__screen">Label conversations</span>
   <ul class="mock-bar__states">
     <li><a href="default.html">default</a></li>
-    <li><a href="busy.html" aria-current="page">busy</a></li>
-    <li><a href="invalid.html">invalid</a></li>
     <li><a href="failed.html">failed</a></li>
     <li><a href="scroll.html">scroll</a></li>
+    <li><a href="empty.html" aria-current="page">empty</a></li>
   </ul>
-  <details><summary aria-label="Review note">Note</summary><p class="mock-note">Submitting again is disabled. Close returns to the example behind this dialog.</p></details>
+  <details><summary aria-label="Review note">Note</summary><p class="mock-note">Tab stays within the dialog. F6 reaches the review controls. Escape returns to the parent page.</p></details>
   <button type="button" data-theme-toggle aria-pressed="false">Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock controls">×</button>
 </nav>

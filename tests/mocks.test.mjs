@@ -110,3 +110,26 @@ test('TM-028: a send reports its countdown, undo, delivery and failure', () => {
   assert.match(toast('already-sent'), /It has already been sent\./);
   assert.match(toast('send-failed'), /role="alert"[\s\S]*Not sent\.[\s\S]*It is in your drafts\./);
 });
+
+// Traces to: L2-033, L2-034
+test('TM-025: labels apply at once, and Manage labels keeps the name limit and says when there are none', () => {
+  const picker = (state) => read(`dialogs/apply-label/${state}.html`).match(/role="dialog"[\s\S]*?<\/form>/)[0];
+  assert.match(picker('default'), /role="checkbox" aria-checked="true"[\s\S]*role="checkbox" aria-checked="mixed"/);
+  assert.match(picker('default'), />Manage labels</);
+  assert.doesNotMatch(picker('default'), /type="submit"/);
+  assert.match(picker('empty'), /You have no labels yet\./);
+  assert.match(picker('failed'), /role="alert"/);
+
+  const page = (state) => read(`pages/labels/${state}.html`).match(/<main\b[\s\S]*?<\/main>/)[0];
+  assert.match(page('default'), /<input id="name"[^>]*maxlength="60"/);
+  assert.match(page('empty'), /No labels yet\./);
+  assert.match(page('edit'), />Cancel</);
+  assert.doesNotMatch(page('long'), /Next page/);
+});
+
+// Traces to: L2-040, L2-044
+test('TM-025: More actions is a menu of the message actions, and Reply all addresses everyone', () => {
+  const more = read('dialogs/more/default.html').match(/role="dialog"[\s\S]*?<\/form>/)[0];
+  assert.match(more, /class="menu__list"/);
+  assert.match(more, /href="[^"]*compose\/reply-all\.html"[^>]*>(?:<svg[\s\S]*?<\/svg>)?Reply all</);
+});

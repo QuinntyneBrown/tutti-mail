@@ -134,3 +134,17 @@ test('a notification row may list the states of its mock under the frame argumen
   assert.deepEqual(run(row('`toast=default`')).errors, []);
   fails(row('`toast=default,done`'), /inbox.*state done is not in the mock/);
 });
+
+test('a label picker row lists its states under labels=, and a one-state screen may name its host argument', () => {
+  const rows = (states) => (value) => {
+    const manifest = JSON.stringify({ screens: [
+      { id: 'inbox', kind: 'page', states, requirements: ['L2-001', 'TM-001'] },
+      { id: 'about', kind: 'page', requirements: ['L2-002', 'TM-001'] },
+    ] });
+    return { 'docs/mocks/manifest.json': manifest, ...edit(`\`${frame}\` | [mock]`, `\`${frame}\` ${value} | [mock]`) };
+  };
+  const picker = rows(['default', 'failed']);
+  assert.deepEqual(run(picker('`labels=default,failed`')).errors, []);
+  fails(picker('`labels=default`'), /inbox.*missing state failed/);
+  assert.deepEqual(run(rows(['default'])('`state=drawer`')).errors, []);
+});

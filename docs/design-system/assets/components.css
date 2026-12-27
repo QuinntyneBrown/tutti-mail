@@ -561,6 +561,21 @@ h1, h2, p, code, .table__main, .dialog, .setting__text, .banner { overflow-wrap:
 .dialog--drawer .sidebar { position: static; visibility: visible; transform: none; box-shadow: none; width: 100%; background: transparent; }
 .dialog--drawer .sidebar__brand { display: none; }
 .dialog--drawer .nav__item { height: var(--target-comfortable); }
+.scrim:has(> .dialog--drawer) { justify-content: flex-start; align-items: stretch; padding: 0; }
+.scrim > .dialog.dialog--drawer { width: min(var(--size-288), 85vw); max-height: 100%; align-content: start; margin: 0; border-radius: 0; background: var(--color-bg-canvas); }
+.table__row:has(> .tag):not(:has(> .button)) { flex-wrap: nowrap; }
+.table__row:has(> .tag) > .button:first-of-type { margin-inline-start: auto; }
+.table__row > .tag { flex: 0 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.table__row:has(> .tag) > small { flex: 1 0 auto; }
+.table__row:has(> .tag) > .toolbar__spacer { display: none; }
+.label-dialog__list { display: grid; gap: var(--space-1); }
+.label-dialog__item { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-height-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.label-dialog__item:hover { background: var(--color-bg-hover); }
+.scrim:has(> .dialog--menu) { justify-content: flex-end; }
+.dialog--menu { width: min(var(--size-240), 100%); gap: var(--space-2); padding: var(--space-3); }
+.dialog--menu .menu__list { display: grid; gap: var(--space-1); }
+.dialog--menu .suggest__item { border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.dialog--menu .suggest__item:is(:hover, :focus-visible) { background: var(--color-bg-hover); }
 .dialog .suggest__item { width: 100%; text-decoration: none; color: inherit; }
 .composer__head h2 { flex: 1; font-size: var(--font-size-md); }
 .composer__sheet { overflow-y: auto; }
