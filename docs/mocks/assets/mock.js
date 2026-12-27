@@ -157,6 +157,9 @@
         return;
       }
       if (/^Archive/.test(name)) return leave(row, 'archived');
+      if (name === 'Restore') return leave(row, 'restored');
+      if (name === 'Delete for good') return leave(row, 'deleted');
+      if (name === 'Not spam') return leave(row, 'moved to Inbox');
       if (/^Bin/.test(name)) return leave(row, 'moved to the bin');
       if (/^Mark/.test(name)) return row?.classList.toggle('row--unread');
       if (/^Label/.test(name)) return openDialog('apply-label');
@@ -168,7 +171,7 @@
       if (/^Remove /.test(name)) return t.closest('.file,.person')?.remove();
       if (name === 'Minimise') return openDialog('compose','minimised');
       if (name === 'Link' && modal) return openDialog('compose','link');
-      if (name === 'Discard draft') return openPage('drafts','empty');
+      if (/^Discard draft/.test(name)) return openPage('drafts','empty');
       if (name === 'Insert image') return openDialog('compose','inline-image');
       if (name === 'Attach files') return openDialog('compose','attach');
       if (name === 'Change density') return $('.app').classList.toggle('app--compact');

@@ -42,3 +42,24 @@ test('TM-040, TM-042, TM-045: gallery links open standalone, themed mail states 
     }
   }
 });
+
+// Traces to: L2-032, L2-034
+test('TM-025: each folder offers its own actions, and Bin and Spam confirm before emptying', () => {
+  const list = (path) => read(path).match(/<section class="list"[^>]*>([\s\S]*?)<\/section>/)[1];
+  const offers = (html, name) => new RegExp(`aria-label="${name}(?: \\([^)]*\\))?"`).test(html);
+  const only = (folder, present, absent) => {
+    for (const state of ['default', 'selected']) {
+      const html = list(`pages/${folder}/${state}.html`);
+      for (const name of present) assert.ok(offers(html, name), `${folder}/${state} offers ${name}`);
+      for (const name of absent) assert.ok(!offers(html, name), `${folder}/${state} must not offer ${name}`);
+    }
+  };
+  only('bin', ['Restore', 'Delete for good'], ['Archive', 'Bin']);
+  only('spam', ['Not spam'], ['Report spam']);
+  only('drafts', [], ['Archive', 'Star', 'Report spam']);
+  for (const folder of ['bin', 'spam']) {
+    assert.match(list(`pages/${folder}/default.html`), new RegExp(`href="[^"]*confirm\\.html">(?:<[^>]+>)*Empty ${folder}<`), folder);
+    assert.match(list(`pages/${folder}/confirm.html`), /Delete for good<[\s\S]*Keep</, folder);
+    assert.match(read(`pages/${folder}/failed.html`), /Not everything could be deleted/, folder);
+  }
+});

@@ -78,7 +78,6 @@ const decisions = {
   'delete-account': ['Delete Morgan Lee?', 'The account and all its mail will be removed permanently. This cannot be undone.', 'Delete account and mail','people'],
   disable: ['Disable Morgan Lee?', 'Morgan will be signed out. Mail stays on M5 until you enable the account again.', 'Disable account','people'],
   signout: ['Sign out here?', 'You will need your password to open mail on this device.', 'Sign out','signin','signed-out'],
-  'empty-bin': ['Empty the bin?', 'Both conversations and their attachments will be permanently deleted.', 'Delete forever','bin','empty'],
 };
 
 const edits = {

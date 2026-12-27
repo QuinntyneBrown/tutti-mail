@@ -10,7 +10,9 @@ A system folder collects mail in a particular state. Archive removes Inbox membe
 
 `MailStore.act` updates visible rows immediately. The browser fixture allows 150 ms for archive feedback. `Mailbox.Apply` checks the action, label and targets in one write transaction. Each ID array allows up to 1,000 entries. Overlapping targets produce a single list of changed message IDs. Undo waits for that list before sending the inverse action. Rejection restores the active view.
 
-Star and read state survive archiving. Restoring a binned spam entry exposes it in Spam again. Moving to Inbox clears both states. Permanent deletion requires a session and an entry in Spam or Bin. Empty processes up to 200 messages per request and stops on error.
+Star and read state survive archiving. Restoring a binned spam entry exposes it in Spam again. Moving to Inbox clears both states. Permanent deletion requires a session and an entry in Spam or Bin. Each list offers only the actions that fit it: Bin offers Restore and Delete for
+good, Spam offers Not spam, and Drafts offers only Discard. In Bin and Spam, `MessageList` asks the person to confirm
+Empty in the toolbar. Empty processes up to 200 messages per request and stops on error, which a message reports.
 
 `Housekeeping` removes copies that have spent more than 30 days in Spam or Bin. Deletion removes the account's search result and leaves other accounts' entries intact. Draft counts come from the draft collection.
 

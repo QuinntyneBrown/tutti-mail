@@ -7,7 +7,7 @@
 <meta name="mock:kind" content="page">
 <meta name="mock:screen" content="spam">
 <meta name="mock:state" content="offline">
-<meta name="mock:requirements" content="L2-032 L2-038 TM-040 TM-025 TM-030">
+<meta name="mock:requirements" content="L2-032 L2-038 L2-034 TM-040 TM-025 TM-030">
 <meta name="description" content="Tutti Mail · Spam · offline.">
 <link rel="icon" href="../../../design/brand/favicon.svg" type="image/svg+xml">
 <script src="../../assets/mock.js"></script>
@@ -43,9 +43,9 @@
 </header>
   <main class="main" id="main" tabindex="-1"><section class="list" aria-label="Spam"><div class="toolbar"><button class="icon-button" type="button" aria-label="Select all" title="Select all" ><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /></svg></button><h1 class="toolbar__title">Spam</h1>
     <span class="toolbar__sub">1</span><span class="toolbar__spacer"></span>
-
-    <button class="icon-button" type="button" aria-label="Check for new mail" title="Check for new mail" ><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg></button><span class="topbar__wide"><button class="icon-button" type="button" aria-label="Change density" title="Change density" ><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M21 9H3" /><path d="M21 15H3" /></svg></button></span></div><div class="banner banner--warning" role="status" aria-live="polite"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg><span>Can’t reach M5. Showing mail from 07:14. Drafts stay on this device until you reconnect.</span><a class="button button--secondary" href="../../pages/spam/default.html">Retry</a></div>
-
+    <a class="button button--ghost" href="../../pages/spam/confirm.html">Empty spam</a>
+    <button class="icon-button" type="button" aria-label="Check for new mail" title="Check for new mail" ><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg></button><span class="topbar__wide"><button class="icon-button" type="button" aria-label="Change density" title="Change density" ><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M21 9H3" /><path d="M21 15H3" /></svg></button></span></div><div class="banner banner--warning" role="status" aria-live="polite"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg><span>Can’t reach M5. Showing mail from 07:14. Writing is kept here and saved when M5 is back.</span><a class="button button--secondary" href="../../pages/spam/default.html">Retry</a></div>
+    <p class="note"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>Mail here is removed for good after 30 days.</p>
     <div class="list__scroll" tabindex="0" role="region" aria-label="Spam messages"><ul class="rows"><li class="group">Earlier this week</li>
   <li class="row      " data-id="j1">
     <div class="row__under row__under--archive" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></svg><span>Archive</span></div>
@@ -61,7 +61,7 @@
       <span class="row__meta"></span>
       <span class="row__time" title="22 December 2026">Tue</span>
       <button type="button" class="row__star " aria-pressed="false" aria-label="Star" title="Star (S)"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></svg></button>
-      <span class="row__actions"><button class="icon-button" type="button" aria-label="Archive (E)" title="Archive (E)" data-action="archive"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></svg></button><button class="icon-button" type="button" aria-label="Bin (#)" title="Bin (#)" data-action="bin"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></button><button class="icon-button" type="button" aria-label="Mark read or unread (U)" title="Mark read or unread (U)" data-action="read"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0z" /><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10" /></svg></button></span>
+      <span class="row__actions"><button class="icon-button" type="button" aria-label="Not spam" title="Not spam" ><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></svg></button><button class="icon-button" type="button" aria-label="Bin (#)" title="Bin (#)" data-action="bin"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></button><button class="icon-button" type="button" aria-label="Mark read or unread (U)" title="Mark read or unread (U)" data-action="read"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0z" /><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10" /></svg></button></span>
     </div>
   </li></ul></div></section>
     <section class="pane pane--idle"><div class="idle"><svg class="lockup lockup--mark" viewBox="0 0 64 64" role="img" aria-label="Tutti Mail"><path class="lockup__ring" d="M32 9 53 27V54H11V27Z M11 27 32 43 53 27" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="lockup__node" cx="32" cy="9" r="6" stroke-width="1.5"/><circle class="lockup__node" cx="53" cy="27" r="6" stroke-width="1.5"/><circle class="lockup__node" cx="53" cy="54" r="6" stroke-width="1.5"/><circle class="lockup__node" cx="11" cy="54" r="6" stroke-width="1.5"/><circle class="lockup__node" cx="11" cy="27" r="6" stroke-width="1.5"/></svg>
@@ -86,6 +86,8 @@
     <li><a href="long.html">long</a></li>
     <li><a href="edge.html">edge</a></li>
     <li><a href="selected.html">selected</a></li>
+    <li><a href="confirm.html">confirm</a></li>
+    <li><a href="failed.html">failed</a></li>
   </ul>
   <details><summary aria-label="Review note">Note</summary><p class="mock-note">Reading remains available. Draft changes wait for reconnection.</p></details>
   <button type="button" data-theme-toggle aria-pressed="false">Dark</button>

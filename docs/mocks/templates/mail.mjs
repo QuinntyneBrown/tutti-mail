@@ -68,6 +68,22 @@ const timestamp = (time) => ({
 }[time] || (time.includes(':') ? '27 December 2026, ' + time : time + ' 2026'));
 
 const extras = (m) => `${m.app ? viaMark(m.app) : ''}${m.labels.slice(0, 1).map(tag).join('')}${m.clip ? I('paperclip', 'icon--sm') : ''}`;
+const markRead = () => btn('mail-open', 'Mark read or unread (U)', 'data-action="read"');
+const binIt = () => btn('trash-2', 'Bin (#)', 'data-action="bin"');
+// Each folder offers only what makes sense there.
+const rowActions = (m, screen) => {
+  if (m.draft) return btn('trash-2', 'Discard draft');
+  if (screen === 'bin') return btn('undo-2', 'Restore') + btn('x', 'Delete for good') + markRead();
+  const first = screen === 'spam' ? btn('inbox', 'Not spam') : btn('archive', 'Archive (E)', 'data-action="archive"');
+  return first + binIt() + markRead();
+};
+const selectionActions = (screen) => {
+  if (screen === 'drafts') return btn('trash-2', 'Discard drafts');
+  const move = screen === 'bin' ? btn('undo-2', 'Restore') + btn('x', 'Delete for good') : btn('archive', 'Archive') + btn('trash-2', 'Bin');
+  const spam = screen === 'spam' ? btn('inbox', 'Not spam') : btn('shield-alert', 'Report spam');
+  return `${move}${btn('mail-open', 'Mark as read or unread')}${btn('tag', 'Label')}
+    <span class="toolbar__extra">${spam}</span><span class="toolbar__more">${btn('ellipsis-vertical', 'More actions')}</span>`;
+};
 const row = (m, i, screen, state) => {
   const selected = state === 'selected' && i < 4 && (screen !== 'inbox' || i !== 1);
   const open = state !== 'selected' && m.id === (state === 'program' ? 'm1' : 'm3') && ['inbox', 'conversation', 'search'].includes(screen);
@@ -86,8 +102,8 @@ const row = (m, i, screen, state) => {
       </a>
       <span class="row__meta">${extras(m)}</span>
       <span class="row__time" title="${timestamp(m.time)}">${m.time}</span>
-      <button type="button" class="row__star ${m.star ? 'row__star--on' : ''}" aria-pressed="${!!m.star}" aria-label="Star" title="Star (S)">${I('star', 'icon--sm')}</button>
-      <span class="row__actions">${btn('archive', 'Archive (E)', 'data-action="archive"')}${btn('trash-2', 'Bin (#)', 'data-action="bin"')}${btn('mail-open', 'Mark read or unread (U)', 'data-action="read"')}</span>
+      ${m.draft ? '' : `<button type="button" class="row__star ${m.star ? 'row__star--on' : ''}" aria-pressed="${!!m.star}" aria-label="Star" title="Star (S)">${I('star', 'icon--sm')}</button>`}
+      <span class="row__actions">${rowActions(m, screen)}</span>
     </div>
   </li>`;
 };
@@ -164,20 +180,22 @@ function pane(screen, state, count) {
   </section>`;
 };
 
-const offline = (id) => notice('warning', 'Can’t reach M5. Showing mail from 07:14. Drafts stay on this device until you reconnect.', link(id, 'Retry'));
+const offline = (id) => notice('warning', 'Can’t reach M5. Showing mail from 07:14. Writing is kept here and saved when M5 is back.', link(id, 'Retry'));
 
 function toolbar(id, state, title, count) {
   const heading = id === 'conversation' ? 'b' : 'h1';
   if (state === 'selected') return `<div class="toolbar toolbar--selection">
     ${btn('square-minus', 'Clear selection')}<h1 class="toolbar__title">${count} selected</h1>
-    <span class="toolbar__spacer"></span>${btn('archive', 'Archive')}${btn('trash-2', 'Bin')}${btn('mail-open', 'Mark as read')}${btn('tag', 'Label')}
-    <span class="toolbar__extra">${btn('shield-alert', 'Report spam')}</span><span class="toolbar__more">${btn('ellipsis-vertical', 'More actions')}</span></div>`;
+    <span class="toolbar__spacer"></span>${selectionActions(id)}</div>`;
   const number = ['loading','error','empty','no-results','zero'].includes(state) ? '' :
-    state === 'long' ? `1–${count} of 1,284` : id === 'inbox' ? '3 unread' : id === 'search' ? count + ' results' : count;
+    id === 'inbox' ? '3 unread' : id === 'search' ? (state === 'long' ? '1,284' : count) + ' results' : state === 'long' ? '1,284' : count;
+  const emptying = !['bin', 'spam'].includes(id) || !number ? ''
+    : state === 'confirm' ? link(id, 'Delete for good', 'empty', 'danger') + link(id, 'Keep', 'default', 'ghost')
+    : link(id, `Empty ${id}`, 'confirm', 'ghost');
   return `<div class="toolbar">${btn('square', 'Select all')}<${heading} class="toolbar__title">${title}</${heading}>
-    <span class="toolbar__sub">${number}</span><span class="toolbar__spacer"></span>
-    ${id === 'bin' && number ? link('empty-bin', 'Empty bin', 'default', 'ghost') : ''}
-    ${btn('refresh-cw', 'Check for new mail')}<span class="topbar__wide">${btn('rows-3', 'Change density')}</span></div>`;
+    <span class="toolbar__sub">${state === 'confirm' ? '' : number}</span><span class="toolbar__spacer"></span>
+    ${emptying}
+    ${state === 'confirm' ? '' : `${btn('refresh-cw', 'Check for new mail')}<span class="topbar__wide">${btn('rows-3', 'Change density')}</span>`}</div>`;
 }
 
 export function mailbox(id, state, banner = '') {
@@ -195,16 +213,15 @@ export function mailbox(id, state, banner = '') {
     const [icon, heading, copy, action] = id === 'search' && state === 'empty'
       ? ['search', 'Find a message', 'Use a name, a subject or a phrase to search mail.', link('inbox', 'See suggestions', 'suggest')]
       : EMPTY[id];
-    body = emptyState(icon, heading, copy, action || (['drafts','sent','archive'].includes(id) ? link('compose','Write a message') : link('inbox','Go to inbox')));
+    body = emptyState(icon, heading, copy, action);
   }
-  if (listState === 'long') body += `<div class="cluster paging">Showing ${count} of 1,284 ${link(id, 'Next page')}</div>`;
   if (listState === 'offline') banner = offline(id);
   if (listState === 'partial') banner = notice('warning', 'Label counts are unavailable. You can still read mail.', link('inbox', 'Retry'));
   const filter = id === 'search' && state !== 'empty' ? `<div class="filters" role="group" aria-label="Search filters">
     <a class="chip chip--on" href="${href('inbox')}" aria-label="Clear search">${state === 'no-results' ? 'boiler warranty' : 'from:sam'} ${I('x','icon--sm')}</a>
     <span class="chip">has:attachment</span><span class="chip">is:unread</span><span class="chip">Any date</span></div>` : '';
   return `<section class="list" aria-label="${title}">${toolbar(id, listState, title, count)}${banner}
-    ${['spam','bin'].includes(id) && state === 'default' ? `<p class="note">${I('clock', 'icon--sm')}Mail here is removed for good after 30 days.</p>` : ''}
+    ${['spam','bin'].includes(id) ? `<p class="note">${I('clock', 'icon--sm')}Mail here is removed for good after 30 days.</p>` : ''}
     ${filter}<div class="list__scroll" tabindex="0" role="region" aria-label="${title} messages">${body}</div></section>
     ${pane(id, state, count)}`;
 }

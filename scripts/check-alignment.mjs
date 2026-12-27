@@ -146,6 +146,14 @@ export function checkAlignment(root) {
   }
   for (const id of rows.keys()) errors.push(`${id}: has a row but is not in the mock manifest`);
 
+  // No mock page is left behind after its screen or state leaves the manifest.
+  for (const file of list('docs/mocks').sort()) {
+    const [, kind, id, state] = file.match(/^docs\/mocks\/(page|dialog|notification)s\/([^/]+)\/([^/]+)\.html$/) ?? [];
+    if (!id) continue;
+    const screen = manifest.screens.find((entry) => entry.id === id && entry.kind === kind);
+    if (!screen || (screen.states && !screen.states.includes(state))) errors.push(`${file}: not in the mock manifest`);
+  }
+
   // One row per detailed design, and every L2 covered or listed with a reason.
   const designRows = table('Detailed designs');
   const covered = new Set();

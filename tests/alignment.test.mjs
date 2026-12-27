@@ -76,6 +76,11 @@ test('an L2 requirement is covered by a detailed design or listed with a reason'
   fails(edit('| Not written yet. |', '| Not written yet. |\n| L2-001 | Stale. |'), /L2-001.*is covered/);
 });
 
+test('a mock page that the manifest does not list is an orphan', () => {
+  fails({ 'docs/mocks/pages/gone/default.html': '<h1>Gone</h1>' }, /pages\/gone\/default\.html.*not in the mock manifest/);
+  fails({ 'docs/mocks/dialogs/inbox/default.html': '<h1>Inbox</h1>' }, /dialogs\/inbox.*not in the mock manifest/);
+});
+
 test('every link and requirement ID resolves', () => {
   fails(edit('pages/about/default.html', 'pages/gone/default.html'), /gone/);
   fails(edit('#l2-002-second', '#l2-002-gone'), /l2-002-gone/);
@@ -99,7 +104,7 @@ test('every row has a known Magic Patterns frame or an open item', () => {
 test('a row with no open item lists exactly the states of its mock', () => {
   const manifest = JSON.stringify({ screens: [
     { id: 'inbox', kind: 'page', states: ['default', 'error'], requirements: ['L2-001', 'TM-001'] },
-    { id: 'about', kind: 'page', states: ['default'], requirements: ['L2-002', 'TM-001'] },
+    { id: 'about', kind: 'page', requirements: ['L2-002', 'TM-001'] },
   ] });
   const row = (states) => ({ 'docs/mocks/manifest.json': manifest, ...edit(`\`${frame}\` | [mock]`, `\`${frame}\` ${states} | [mock]`) });
   assert.deepEqual(run(row('`state=default,error`')).errors, []);

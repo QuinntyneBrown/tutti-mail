@@ -29,7 +29,7 @@
       "kind": "page",
       "title": "Inbox",
       "route": "/inbox",
-      "requirements": ["L2-038", "L2-036", "L2-037", "L2-046", "L2-069", "TM-040", "TM-042", "TM-023", "TM-031", "TM-046", "TM-047", "TM-025", "TM-030"],
+      "requirements": ["L2-038", "L2-036", "L2-037", "L2-046", "L2-069", "L2-031", "TM-040", "TM-042", "TM-023", "TM-031", "TM-046", "TM-047", "TM-025", "TM-030"],
       "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected", "compact", "zero", "swipe", "arrive", "suggest", "partial"]
     },
     {
@@ -69,16 +69,16 @@
       "kind": "page",
       "title": "Spam",
       "route": "/spam",
-      "requirements": ["L2-032", "L2-038", "TM-040", "TM-025", "TM-030"],
-      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
+      "requirements": ["L2-032", "L2-038", "L2-034", "TM-040", "TM-025", "TM-030"],
+      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected", "confirm", "failed"]
     },
     {
       "id": "bin",
       "kind": "page",
       "title": "Bin",
       "route": "/bin",
-      "requirements": ["L2-032", "L2-038", "TM-040", "TM-025", "TM-030"],
-      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
+      "requirements": ["L2-032", "L2-038", "L2-034", "TM-040", "TM-025", "TM-030"],
+      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected", "confirm", "failed"]
     },
     {
       "id": "label",
@@ -376,17 +376,6 @@
       "title": "Sign out",
       "opens_from": "profile",
       "requirements": ["L2-012", "TM-012"],
-      "states": ["default", "confirm", "busy", "failed"],
-      "not_applicable": {
-        "invalid": "Only a choice between keeping and confirming is offered."
-      }
-    },
-    {
-      "id": "empty-bin",
-      "kind": "dialog",
-      "title": "Empty bin",
-      "opens_from": "bin",
-      "requirements": ["L2-032", "TM-025"],
       "states": ["default", "confirm", "busy", "failed"],
       "not_applicable": {
         "invalid": "Only a choice between keeping and confirming is offered."

@@ -14,6 +14,7 @@ const notes = {
   offline: 'Reading remains available. Draft changes wait for reconnection.',
   busy: 'Submitting again is disabled. Close returns to the example behind this dialog.',
   submitting: 'Fields stay locked while M5 saves the change.',
+  long: 'Scrolling near the end loads the next page.',
   invalid: 'The summary links to the field that needs attention.',
   stacked: 'Three examples show spacing and dismissal order. The app shows one update at a time.',
 };
@@ -99,7 +100,7 @@ function documentFor(example) {
 </head>
 <body>
 ${body}
-<div class="toast-region" role="status" aria-live="polite">${id === 'mail-toast' ? updates(state) : state === 'arrive' ? '<span class="sr-only">New mail from Tutti</span>' : ''}</div>
+<div class="toast-region" role="status" aria-live="polite">${id === 'mail-toast' ? updates(state) : state === 'failed' && ['bin', 'spam'].includes(id) ? toast('Not everything could be deleted. M5 answered with an error.', '', '', 'danger') : state === 'arrive' ? '<span class="sr-only">New mail from Tutti</span>' : ''}</div>
 <template id="feedback">${toast('', 'Undo', href('inbox'), 'success', true)}</template>
 ${review(example)}
 </body>
