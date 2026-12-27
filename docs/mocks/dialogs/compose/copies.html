@@ -7,7 +7,7 @@
 <meta name="mock:kind" content="dialog">
 <meta name="mock:screen" content="compose">
 <meta name="mock:state" content="copies">
-<meta name="mock:requirements" content="L2-016 L2-024 L2-025 L2-042 L2-043 L2-044 L2-051 TM-006 TM-020 TM-021 TM-023 TM-026 TM-027 TM-028 TM-040">
+<meta name="mock:requirements" content="L2-016 L2-017 L2-020 L2-024 L2-025 L2-042 L2-043 L2-044 L2-051 TM-006 TM-020 TM-021 TM-023 TM-026 TM-027 TM-028 TM-040">
 <meta name="description" content="Tutti Mail · Write a message · copies.">
 <link rel="icon" href="../../../design/brand/favicon.svg" type="image/svg+xml">
 <script src="../../assets/mock.js"></script>
@@ -280,12 +280,13 @@
 
       <div class="composer__field"><label for="to">To <span class="sr-only">(required)</span></label>
         <span class="person"><span class="avatar avatar--blue avatar--xs" aria-hidden="true">SO</span>Sam Okafor <button class="icon-button" type="button" aria-label="Remove Sam" title="Remove Sam" ><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></span>
+
         <input autofocus id="to" value="" aria-required="true">
         <a class="link" href="../../dialogs/compose/copies.html">Cc Bcc</a></div>
 
       <div class="composer__field"><label for="cc">Cc</label><input id="cc" value="avery@home.arpa"></div><div class="composer__field"><label for="bcc">Bcc</label><input id="bcc"></div>
 
-      <div class="composer__field"><label for="subject">Subject</label><input id="subject" value="Thermostat: weekends are perfect"></div>
+      <div class="composer__field"><label for="subject">Subject</label><input id="subject" maxlength="998" value="Thermostat: weekends are perfect"></div>
       <textarea class="composer__body" aria-label="Message">Thank you for doing the filter.
 
 The later start is great. Could we try 19° at night for a week?
@@ -311,6 +312,7 @@ Quinntyne</textarea>
   <span class="mock-bar__screen">Write a message</span>
   <ul class="mock-bar__states">
     <li><a href="default.html">default</a></li>
+    <li><a href="new.html">new</a></li>
     <li><a href="busy.html">busy</a></li>
     <li><a href="invalid.html">invalid</a></li>
     <li><a href="failed.html">failed</a></li>
@@ -321,11 +323,13 @@ Quinntyne</textarea>
     <li><a href="attached.html">attached</a></li>
     <li><a href="drop.html">drop</a></li>
     <li><a href="upload-failed.html">upload-failed</a></li>
+    <li><a href="too-large.html">too-large</a></li>
     <li><a href="conflict.html">conflict</a></li>
     <li><a href="saving.html">saving</a></li>
     <li><a href="offline.html">offline</a></li>
     <li><a href="link.html">link</a></li>
     <li><a href="reply.html">reply</a></li>
+    <li><a href="reply-all.html">reply-all</a></li>
     <li><a href="forward.html">forward</a></li>
     <li><a href="scroll.html">scroll</a></li>
     <li><a href="suggest.html">suggest</a></li>

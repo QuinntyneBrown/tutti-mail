@@ -8,7 +8,7 @@ The web composer prepares an editable draft. A program can ask the direct send e
 
 ## Description
 
-`Compose.reply` starts with the sender of incoming mail or the To list of a sent message. Reply all removes the writer and duplicates. An empty result falls back to the writer. Blind copies stay private.
+`Compose.reply` starts with the sender of incoming mail or the To list of a sent message. Reply all removes the writer and duplicates. An empty result falls back to the writer. Blind copies stay private. A reply or reply all opens with the body focused and keeps the original's reference.
 
 `Compose.forward` quotes the original text and visible headers. It downloads and uploads each file so the writer can remove individual copies. A failed copy produces a warning.
 

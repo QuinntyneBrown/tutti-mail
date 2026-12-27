@@ -14,6 +14,8 @@ A pending draft stays hidden from lists, reads and edits. `Compose.follow` watch
 
 `Outbox.Undo` changes a pending submission to cancelled. It releases the original draft or creates one from saved direct-send content. Delivery and cancellation check the state under the database write lock. A late cancellation returns 409 and leaves delivered copies intact.
 
+Mail settings offer delays of 0, 5, 10, 20 and 30 seconds. The browser reports each outcome in a toast. A countdown carries Undo, and only a delivered submission reads as sent. After Undo the toast says the message is a draft again. A late Undo says it has already been sent. A failed submission says it was not sent and is in Drafts.
+
 **Implementation** · [Sending.cs](../../../../server/src/TuttiMail.Server/Mail/Sending.cs) · [Outbox.cs](../../../../server/src/TuttiMail.Server/Mail/Outbox.cs) · [compose.ts](../../../../web/src/app/core/compose.ts)
 
 **Related checks** · [DraftTests.cs](../../../../server/tests/TuttiMail.Server.Tests/DraftTests.cs) · [walking-path.spec.ts](../../../../e2e/tests/walking-path.spec.ts)

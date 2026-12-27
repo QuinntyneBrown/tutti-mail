@@ -81,3 +81,32 @@ test('TM-027: the reader marks program mail for screen readers, closes earlier m
   const more = read('dialogs/more/default.html').match(/role="dialog"[\s\S]*?<\/form>/)[0];
   for (const action of ['Reply', 'Reply all', 'Forward', 'Label', 'Download original']) assert.match(more, new RegExp(`>${action}<`), action);
 });
+
+// Traces to: L2-017, L2-042, L2-043, L2-044
+test('TM-026: the composer starts, addresses and refuses files as the criteria say', () => {
+  const sheet = (state) => read(`dialogs/compose/${state}.html`).match(/<section class="composer[\s\S]*?<\/section>/)[0];
+  const blank = sheet('new');
+  assert.match(blank, /<input autofocus id="to"/);
+  assert.match(blank, />Cc Bcc</);
+  assert.match(blank, /<textarea[^>]*>\s*Quinntyne<\/textarea>/);
+  assert.doesNotMatch(blank, /class="person"|Draft saved/);
+  assert.match(sheet('default'), /id="subject" maxlength="998"/);
+  const all = sheet('reply-all');
+  assert.match(all, /<textarea autofocus /);
+  for (const name of ['Sam Okafor', 'Avery Chen']) assert.match(all, new RegExp(`Remove ${name.split(' ')[0]}"`), name);
+  assert.match(sheet('attach'), /Wait for the files to finish uploading\./);
+  assert.match(sheet('upload-failed'), /Remove the file that didn’t upload, or add it again\./);
+  const big = sheet('too-large');
+  assert.match(big, /family-videos\.zip is too large\./);
+  assert.doesNotMatch(big.match(/<ul class="files">[\s\S]*?<\/ul>/)[0], /family-videos/);
+});
+
+// Traces to: L2-027, L2-028, L2-044
+test('TM-028: a send reports its countdown, undo, delivery and failure', () => {
+  const toast = (state) => read(`notifications/mail-toast/${state}.html`).match(/<div class="toast-region"[^>]*>([\s\S]*?)<\/div>\s*<template/)[1];
+  assert.match(toast('with-action'), /Sending in 8 seconds…[\s\S]*>Undo</);
+  assert.match(toast('delivered'), /Message delivered to Sam\./);
+  assert.match(toast('undone'), /Not sent\. It is a draft again\./);
+  assert.match(toast('already-sent'), /It has already been sent\./);
+  assert.match(toast('send-failed'), /role="alert"[\s\S]*Not sent\.[\s\S]*It is in your drafts\./);
+});

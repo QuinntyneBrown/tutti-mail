@@ -6,7 +6,7 @@ An upload is a file held for one writer before delivery. An inline picture is an
 
 ## Description
 
-`Composer` accepts selected and dropped files. It inserts PNG, JPEG, GIF and WebP pictures into the editor. `Compose.addFiles` limits the combined file bytes to 25 MiB. Pending or failed uploads block sending.
+`Composer` accepts selected and dropped files. It inserts PNG, JPEG, GIF and WebP pictures into the editor. `Compose.addFiles` limits the combined file bytes to 25 MiB. Pending or failed uploads block sending, and the composer says what to do. An addition that would pass the limit is named and skipped.
 
 `POST /api/v1/attachments` accepts a multipart `file`. `Attachments.Upload` stores bytes under a generated name. `Mime.SafeName` strips path components and controls from the display name. The inline flag requests a content ID.
 

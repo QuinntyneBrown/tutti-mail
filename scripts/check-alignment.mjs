@@ -139,7 +139,7 @@ export function checkAlignment(root) {
     if (!row.Mock?.includes(`mocks/${screen.kind}s/${screen.id}/`)) errors.push(`${screen.id}: the row does not link its mock`);
     // A screen with nothing left open offers every state of its mock, under the same names.
     if (screen.states && !/O-\d+/.test(row['Open items'] ?? '')) {
-      const offered = (row['Magic Patterns frame'] ?? '').match(/`state=([^`]+)`/)?.[1].split(',') ?? [];
+      const offered = (row['Magic Patterns frame'] ?? '').match(/`(?:state|toast)=([^`]+)`/)?.[1].split(',') ?? [];
       for (const state of screen.states.filter((name) => !offered.includes(name))) errors.push(`${screen.id}: missing state ${state}`);
       for (const state of offered.filter((name) => !screen.states.includes(name))) errors.push(`${screen.id}: state ${state} is not in the mock`);
     }

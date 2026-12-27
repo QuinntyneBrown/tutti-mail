@@ -6,7 +6,7 @@ A draft is an unfinished message that follows its author across signed-in device
 
 ## Description
 
-`RecipientField` suggests up to six local people and expands bare names with the household domain. `Composer` starts with the account signature. The editor keeps formatted and plain text. A signature alone does not create a draft.
+`RecipientField` suggests up to six local people and expands bare names with the household domain. `Composer` starts with the account signature. The editor keeps formatted and plain text. A signature alone does not create a draft. A new message starts with To focused and offers Cc and Bcc. Discarding deletes the saved draft.
 
 `Compose.changed` keeps a browser copy when storage permits. A 600 ms pause schedules a save. `Compose.save` serializes requests. `Sending.Save` accepts incomplete addresses, cleans HTML and checks the ownership of referenced uploads and replies.
 

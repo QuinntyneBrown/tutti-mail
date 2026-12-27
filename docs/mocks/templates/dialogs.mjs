@@ -23,14 +23,18 @@ function compose(state) {
     failed: notice('danger', 'M5 didn’t accept the message. Check the address and retry. Your draft is safe.'),
     conflict: notice('danger','This draft was changed on another device.',link('compose','Keep mine as a new draft') + link('compose','Load the other')),
     offline: notice('warning','Offline. Reconnect to save this draft on M5.',link('compose','Retry')),
-    'upload-failed': notice('danger','The attachment exceeds the 25 MiB message limit. Remove it or choose a smaller file.',link('compose','Remove file')),
+    attach: notice('info','Wait for the files to finish uploading.'),
+    'upload-failed': notice('danger','energy-use-2026.csv didn’t upload. Remove the file that didn’t upload, or add it again.',link('compose','Remove file')),
+    'too-large': notice('danger','family-videos.zip is too large. A message is at most 25 MiB with its files, so it was not added.'),
   };
   const forwarding = state.startsWith('forward');
+  const replying = state.startsWith('reply');
+  const blank = state === 'new';
   const recipient = {invalid:'friend@example.com','unknown-recipient':'casey@home.arpa',suggest:'sa'}[state] || '';
-  const subject = (state === 'reply' ? 'Re: ' : forwarding ? 'Fwd: ' : '') +
-    ((state === 'reply' || forwarding) ? 'Furnace filter and the thermostat schedule' : 'Thermostat: weekends are perfect');
-  const status = {saving:'Saving…',offline:'Local draft',conflict:'Two versions',busy:'Sending…'}[state] || 'Draft saved';
-  const message = forwarding ? `Can you check the schedule below?
+  const subject = blank ? '' : (replying ? 'Re: ' : forwarding ? 'Fwd: ' : '') +
+    ((replying || forwarding) ? 'Furnace filter and the thermostat schedule' : 'Thermostat: weekends are perfect');
+  const status = blank ? '' : {saving:'Saving…',offline:'Local draft',conflict:'Two versions',busy:'Sending…'}[state] || 'Draft saved';
+  const message = blank ? '\n\nQuinntyne' : forwarding ? `Can you check the schedule below?
 
 Forwarded message
 From Sam Okafor · 27 Dec 2026, 06:05
@@ -42,8 +46,8 @@ I swapped the filter and attached the new schedule. Weekends start an hour later
 The later start is great. Could we try 19° at night for a week?
 
 Quinntyne`;
-  const title = forwarding ? 'Forward message' : { reply:'Reply to Sam',forward:'Forward message' }[state] || 'New message';
-  const upload = forwarding || ['attach','attached','upload-failed'].includes(state);
+  const title = forwarding ? 'Forward' : { reply:'Reply', 'reply-all':'Reply all' }[state] || 'New message';
+  const upload = forwarding || ['attach','attached','upload-failed','too-large'].includes(state);
   return `<section class="composer${full ? ' composer--full' : ''}${min ? ' composer--min' : ''}" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="description">
     <header class="composer__head"><h2 id="dialog-title">${title}</h2><span class="composer__saved" id="description" role="status">${status}</span>
     ${min ? link('compose','Restore') : btn('minus','Minimise')}
@@ -52,13 +56,14 @@ Quinntyne`;
     ${min ? '' : `<form class="composer__sheet" action="${href('mail-toast','with-action')}" novalidate>
       ${invalid ? summary('to',error) : notices[state] || ''}
       <div class="composer__field"><label for="to">To <span class="sr-only">(required)</span></label>
-        ${['forward','forward-failed','suggest','missing-recipient'].includes(state) ? '' : `<span class="person">${avatar(D.people.sam, 'avatar--xs')}Sam Okafor ${btn('x','Remove Sam')}</span>`}
+        ${['forward','forward-failed','suggest','missing-recipient','new'].includes(state) ? '' : `<span class="person">${avatar(D.people.sam, 'avatar--xs')}Sam Okafor ${btn('x','Remove Sam')}</span>`}
+        ${state === 'reply-all' ? `<span class="person">${avatar(D.people.avery, 'avatar--xs')}Avery Chen ${btn('x','Remove Avery')}</span>` : ''}
         <input id="to" value="${recipient}" aria-required="true"${invalid ? ' aria-invalid="true" aria-describedby="to-help"' : ''}>
         <a class="link" href="${href('compose','copies')}">Cc Bcc</a></div>
       ${invalid ? '<p class="recipient-error" id="to-help">Check the recipient before sending.</p>' : ''}
       ${state === 'copies' ? '<div class="composer__field"><label for="cc">Cc</label><input id="cc" value="avery@home.arpa"></div><div class="composer__field"><label for="bcc">Bcc</label><input id="bcc"></div>' : ''}
       ${state === 'suggest' ? `<a class="suggest__item" href="${href('compose')}">${avatar(D.people.sam)}Sam Okafor · sam@home.arpa</a>` : ''}
-      <div class="composer__field"><label for="subject">Subject</label><input id="subject" value="${subject}"></div>
+      <div class="composer__field"><label for="subject">Subject</label><input id="subject" maxlength="998" value="${subject}"></div>
       <textarea class="composer__body" aria-label="Message">${state === 'scroll' ? message + '\n\n' + D.mail.map((m) => m[2]+'\n'+m[3]).join('\n\n') : message}</textarea>
       ${state === 'inline-image' ? '<img class="inline-picture" src="../../../design/brand/mark.svg" alt="Tutti Mail envelope">' : ''}
       ${upload ? files(true,state) : ''}
