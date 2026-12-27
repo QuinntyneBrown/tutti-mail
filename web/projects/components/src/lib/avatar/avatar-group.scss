@@ -1,0 +1,13 @@
+@use '../../styles/mixins';
+
+// The guide's cluster.
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  max-width: 100%;
+}
+.sr-only {
+  @include mixins.visually-hidden;
+}

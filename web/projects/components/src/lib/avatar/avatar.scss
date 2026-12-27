@@ -1,0 +1,86 @@
+// .avatar in the design system's components.css; the status sits beside it, and wraps there.
+:host {
+  display: inline-flex;
+  gap: var(--space-3);
+  align-items: center;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.avatar__portrait {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-36);
+  height: var(--size-36);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
+  object-fit: cover;
+}
+.avatar__status {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:host(.avatar--xs) .avatar__portrait {
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-xs);
+}
+:host(.avatar--sm) .avatar__portrait {
+  width: var(--size-28);
+  height: var(--size-28);
+  border-radius: var(--radius-sm);
+}
+:host(.avatar--lg) .avatar__portrait {
+  width: var(--space-16);
+  height: var(--space-16);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-xl);
+}
+
+// The label colour pairs, as tags use them.
+.avatar__portrait--grey {
+  background: var(--color-label-grey-bg);
+  color: var(--color-label-grey-fg);
+}
+.avatar__portrait--red {
+  background: var(--color-label-red-bg);
+  color: var(--color-label-red-fg);
+}
+.avatar__portrait--orange {
+  background: var(--color-label-orange-bg);
+  color: var(--color-label-orange-fg);
+}
+.avatar__portrait--yellow {
+  background: var(--color-label-yellow-bg);
+  color: var(--color-label-yellow-fg);
+}
+.avatar__portrait--green {
+  background: var(--color-label-green-bg);
+  color: var(--color-label-green-fg);
+}
+.avatar__portrait--teal {
+  background: var(--color-label-teal-bg);
+  color: var(--color-label-teal-fg);
+}
+.avatar__portrait--blue {
+  background: var(--color-label-blue-bg);
+  color: var(--color-label-blue-fg);
+}
+.avatar__portrait--purple {
+  background: var(--color-label-purple-bg);
+  color: var(--color-label-purple-fg);
+}
+.avatar__portrait--pink {
+  background: var(--color-label-pink-bg);
+  color: var(--color-label-pink-fg);
+}
+
+// Forced colours drop the fill, so an edge keeps the initials a portrait.
+@media (forced-colors: active) {
+  :host(.avatar--initials) .avatar__portrait {
+    border: var(--line) solid CanvasText;
+  }
+}

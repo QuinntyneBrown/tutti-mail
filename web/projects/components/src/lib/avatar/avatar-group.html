@@ -1,0 +1,7 @@
+<ng-content />
+@if (more() > 0) {
+  <span class="avatar-group__more">
+    <span aria-hidden="true">+{{ more() }}</span>
+    <span class="sr-only">{{ more() }} {{ moreLabel() }}</span>
+  </span>
+}

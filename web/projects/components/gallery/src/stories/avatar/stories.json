@@ -1,0 +1,4 @@
+{
+  "variants": ["image", "initials", "icon", "group", "status", "sizes", "colours", "wrapping", "all"],
+  "states": ["default"]
+}

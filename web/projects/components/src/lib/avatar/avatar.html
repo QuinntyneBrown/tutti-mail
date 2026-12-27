@@ -1,0 +1,19 @@
+@if (variant() === 'image') {
+  <img class="avatar__portrait" [src]="src()" [alt]="label()" (error)="fail()" />
+} @else {
+  <span
+    [class]="'avatar__portrait' + (variant() === 'initials' ? ' avatar__portrait--' + colour() : '')"
+    [attr.role]="label() ? 'img' : null"
+    [attr.aria-label]="label() || null"
+    [attr.aria-hidden]="label() ? null : 'true'"
+  >
+    @if (variant() === 'initials') {
+      <span class="avatar__initials" aria-hidden="true">{{ initials() }}</span>
+    } @else {
+      <svg tmIcon="user" [scale]="iconScale()"></svg>
+    }
+  </span>
+}
+@if (status()) {
+  <span class="avatar__status"><span aria-hidden="true">●</span>&nbsp;{{ status() }}</span>
+}

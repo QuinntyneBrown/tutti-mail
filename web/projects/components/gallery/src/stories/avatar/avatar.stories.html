@@ -1,0 +1,50 @@
+<div class="column">
+  @if (shows('image')) {
+    <tm-avatar [src]="picture" label="Tutti" size="sm" />
+  }
+  @if (shows('initials')) {
+    <tm-avatar name="Sam Okafor" tone="blue" />
+  }
+  @if (shows('icon')) {
+    <tm-avatar label="Unknown sender" />
+  }
+  @if (shows('group')) {
+    <tm-avatar-group [more]="2">
+      <tm-avatar name="Sam Okafor" tone="blue" />
+      <tm-avatar name="Sam Okafor" tone="blue" />
+    </tm-avatar-group>
+  }
+  @if (shows('status')) {
+    <tm-avatar name="Sam Okafor" tone="blue" status="Online" />
+  }
+  @if (shows('sizes')) {
+    @for (kind of ['initials', 'image', 'icon']; track kind) {
+      <div class="row">
+        @for (size of sizes; track size) {
+          <tm-avatar
+            [size]="size"
+            [name]="kind === 'initials' ? 'Sam Okafor' : ''"
+            [src]="kind === 'image' ? picture : ''"
+            tone="blue"
+          />
+        }
+      </div>
+    }
+  }
+  @if (shows('colours')) {
+    <div class="row">
+      @for (tone of tones; track tone) {
+        <tm-avatar name="Sam Okafor" [tone]="tone" [label]="'Sam Okafor, ' + tone" />
+      }
+    </div>
+  }
+  @if (shows('wrapping')) {
+    <tm-avatar name="Sam Okafor" tone="blue" status="Away until the thermostat schedule has been checked at home" />
+    <tm-avatar name="Sam Okafor" tone="blue" status="quinntyne.and.a.very.long.unbroken.address.for.another.computer@home.arpa" />
+    <tm-avatar-group [more]="24">
+      @for (tone of tones; track tone) {
+        <tm-avatar name="Sam Okafor" [tone]="tone" />
+      }
+    </tm-avatar-group>
+  }
+</div>
