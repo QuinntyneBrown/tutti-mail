@@ -1,0 +1,33 @@
+@use '../../styles/mixins';
+
+// .link, as in the design system. The colour is set, so a visited link looks as the guide has it.
+:host {
+  color: var(--color-fg-link);
+  text-decoration: underline;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+:host(:hover) {
+  color: var(--color-fg-link-hover);
+}
+// A link on a line of its own is a target of its own.
+:host(.link--standalone) {
+  display: inline-block;
+  max-width: 100%;
+  min-height: var(--target-min);
+}
+
+:host(:focus-visible) {
+  @include mixins.focus-ring;
+}
+
+:host([aria-disabled='true']) {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  :host([aria-disabled='true']) {
+    color: GrayText;
+  }
+}

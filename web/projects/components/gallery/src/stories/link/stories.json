@@ -1,0 +1,4 @@
+{
+  "variants": ["inline", "standalone", "external", "wrapping", "all"],
+  "states": ["default", "hover", "focus", "active", "disabled", "visited"]
+}

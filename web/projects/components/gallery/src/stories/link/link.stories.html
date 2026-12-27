@@ -1,0 +1,21 @@
+<!-- Hover, focus and active are reached with the pointer and the keyboard. -->
+<div class="column">
+  @if (story() === 'wrapping') {
+    <p>
+      Read
+      <a tmLink href="#destination">the guide to connecting quinntyne@home.arpa from another computer on the network</a>.
+    </p>
+    <a tmLink="standalone" href="#destination" arrow>Open the conversations waiting for quinntyne@home.arpa on this computer</a>
+    <a tmLink="external" href="#destination">Help with certificates, sign-in and connecting another computer</a>
+  } @else {
+    @if (shows('inline')) {
+      <p>Read the <a tmLink [href]="here()" [disabled]="disabled()">settings guide</a>.</p>
+    }
+    @if (shows('standalone')) {
+      <a tmLink="standalone" [href]="here()" [disabled]="disabled()" arrow>Open Inbox</a>
+    }
+    @if (shows('external')) {
+      <a tmLink="external" [href]="here()" [disabled]="disabled()">Help</a>
+    }
+  }
+</div>

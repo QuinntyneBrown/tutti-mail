@@ -11,6 +11,7 @@ export interface StoryModule {
 export const registry: Readonly<Record<string, () => Promise<StoryModule>>> = {
   'button': () => import('./stories/button/button.stories'),
   'icon': () => import('./stories/icon/icon.stories'),
+  'link': () => import('./stories/link/link.stories'),
 };
 
 export const storyNames = ({ stories }: StoryModule): string[] => [

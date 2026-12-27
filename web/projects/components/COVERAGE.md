@@ -50,7 +50,7 @@ reached by hovering or tabbing.
 | --- | --- | --- | --- | --- | --- | --- |
 | button | Primary, Secondary, Ghost, Link, Danger, Leading icon, Trailing icon, Icon only, Block | loading, pressed, expanded | Enter or Space fires once. Tab advances to the next action. | `src/lib/button/button.spec.ts` (9) | [stories](gallery/src/stories/button/button.stories.html) | done |
 | button-group | Segmented, Toolbar | pressed | Tab reaches each button. Space toggles the reading density. | – | – | open |
-| link | Inline, Standalone, External | visited | Enter follows the link. The browser owns history and visited styling. | – | – | open |
+| link | Inline, Standalone, External | visited | Enter follows the link. The browser owns history and visited styling. | `src/lib/link/link.spec.ts` (7) | [stories](gallery/src/stories/link/link.stories.html) | done |
 | menu | Icons, Shortcuts, Sections, Danger, Checkable | open, checked | Enter opens. Arrows and type-ahead move through items. Escape returns to More. | – | – | open |
 | text-field | Text, Email, Password, Number, Search, Prefix, Icon, Counter | required, invalid, readonly | Tab enters. Home and End move within text. Preserve paste and password managers. | – | – | open |
 | textarea | Grow, Counter | invalid, readonly | Enter inserts a line. Tab leaves the editor. Ctrl or Command and Enter sends in the composer. | – | – | open |
@@ -139,3 +139,5 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
    fill with a 2 px accent edge (and an outline in forced colours).
 5. **A loading button is `disabled` in the specimens**, which drops keyboard focus, against the spinner's rule
    to keep focus stable. Reading: `aria-disabled` and `aria-busy`, with clicks and submits blocked.
+6. **A disabled link looks the same as a working one** in the guide, which leaves no visible sign that it does
+   nothing. Reading: dimmed like other disabled controls, with the default cursor (grey in forced colours).

@@ -1,0 +1,14 @@
+<p>
+  Read the
+  <a
+    [tmLink]="variant()"
+    id="subject"
+    [href]="url()"
+    [disabled]="disabled()"
+    [arrow]="arrow()"
+    (click)="clicked($event)"
+    >settings guide</a
+  >.
+</p>
+<a tmLink="external" id="external" href="/help">Help</a>
+<a tmLink="standalone" id="routed" routerLink="/inbox" [disabled]="disabled()" (click)="clicked($event)">Open Inbox</a>
