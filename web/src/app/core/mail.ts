@@ -123,8 +123,8 @@ export class MailStore {
   readonly loaded = signal(false);
   readonly failed = signal<string | null>(null);
   readonly leaving = signal<ReadonlySet<string>>(new Set());
-  /** What undo has just put back into the view being looked at. */
-  readonly restored = signal<{ ids: ReadonlySet<string> } | null>(null);
+  /** What undo is putting back into the view being looked at; `done` settles once the server agrees. */
+  readonly restored = signal<{ ids: ReadonlySet<string>; done: Promise<void> } | null>(null);
   /** Rows that came in by themselves since the list was shown, to slide them in. */
   readonly arrived = signal<ReadonlySet<string>>(new Set());
   /** Set when something left the inbox and left it empty. */
@@ -353,7 +353,9 @@ export class MailStore {
   private async restore(view: View, before: Row[], ids: Set<string>, inverse: Action, changed: string[], labelId?: string): Promise<void> {
     if (!changed.length) return;
     for (const id of ids) this.hidden.delete(id);
+    let settled!: () => void;
     if (this.view() === view) {
+      this.restored.set({ ids, done: new Promise<void>((resolve) => (settled = resolve)) });
       const present = new Map(this.rows().map((row) => [row.id, row]));
       const known = new Set(before.map((row) => row.id));
       // Back to where they were, keeping what arrived since.
@@ -371,7 +373,7 @@ export class MailStore {
     }
     this.forgetOthers();
     await this.refresh();
-    if (this.view() === view) this.restored.set({ ids });
+    settled?.();
   }
 
   private remove(ids: Set<string>): void {

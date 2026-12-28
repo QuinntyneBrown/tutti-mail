@@ -58,14 +58,7 @@ export class Ui {
     // Undo goes back to what came back, in the list and in the pane that had moved on from it.
     effect(() => {
       const restored = this.mail.restored();
-      if (!restored) return;
-      untracked(() => {
-        const row = this.mail.rows().find((r) => restored.ids.has(r.id));
-        if (!row || !this.cursor()) return;
-        this.cursor.set(row.id);
-        this.moved.update((n) => n + 1);
-        if (this.threads.openId() && row.kind !== 'drafts') this.open(row);
-      });
+      if (restored) untracked(() => void this.returnTo(restored.ids, restored.done));
     });
     // A search typed into the box lands on its first result, so that Enter opens it.
     effect(() => {
@@ -85,6 +78,19 @@ export class Ui {
       void this.mail.refresh();
       void this.threads.reload();
     });
+  }
+
+  /** Unless the person has gone somewhere else while the server was answering. */
+  private async returnTo(ids: ReadonlySet<string>, done: Promise<void>): Promise<void> {
+    const was = this.cursor();
+    if (!was) return;
+    await done;
+    const row = this.mail.rows().find((r) => ids.has(r.id));
+    const focused = document.activeElement;
+    if (!row || this.cursor() !== was || (focused && focused !== document.body && !focused.closest(`[data-id="${CSS.escape(was)}"]`))) return;
+    this.cursor.set(row.id);
+    this.moved.update((n) => n + 1);
+    if (this.threads.openId() && row.kind !== 'drafts') this.open(row);
   }
 
   clear(): void {
