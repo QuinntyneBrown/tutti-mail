@@ -1,6 +1,6 @@
-import { Component, input, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, Component, input, ViewEncapsulation } from '@angular/core';
 
-/** The lockup or the mark, drawn as in docs/design/brand. */
+/** The lockup or the mark, drawn as in docs/design/brand. `opening` plays once: the roof rises out of the envelope. */
 @Component({
   selector: 'span[appBrand]',
   templateUrl: './brand.html',
@@ -9,4 +9,5 @@ import { Component, input, ViewEncapsulation } from '@angular/core';
 })
 export class Brand {
   readonly appBrand = input.required<'lockup' | 'mark'>();
+  readonly opening = input(false, { transform: booleanAttribute });
 }

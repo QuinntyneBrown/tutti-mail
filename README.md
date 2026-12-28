@@ -1,4 +1,9 @@
-# Tutti Mail
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/design/brand/lockup-dark.svg">
+    <img src="docs/design/brand/lockup.svg" alt="Tutti Mail" width="320">
+  </picture>
+</h1>
 
 Private email for a home network. A Windows PC is the mail server. People read and write mail in a web app,
 and [Tutti](https://github.com/QuinntyneBrown/tutti) jobs can send and read it too. Everything stays local:

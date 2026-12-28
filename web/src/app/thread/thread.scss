@@ -46,9 +46,6 @@
 .idle .lockup--mark {
   opacity: 0.9;
 }
-.idle .lockup__node {
-  stroke: var(--color-bg-read);
-}
 .idle__waiting {
   color: var(--color-fg-default);
   font-weight: var(--font-weight-semibold);

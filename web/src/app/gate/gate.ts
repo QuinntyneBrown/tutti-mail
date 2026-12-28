@@ -13,11 +13,4 @@ import { Icon } from '../icon/icon';
 })
 export class Gate {
   readonly line = input.required<string>({ alias: 'appGate' });
-  readonly nodes = [
-    [160, 20],
-    [290, 100],
-    [290, 220],
-    [30, 220],
-    [30, 100],
-  ];
 }

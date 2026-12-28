@@ -161,10 +161,6 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
   the local mail service that is the Service and access exploration. Use mail from a program
   has no screen at all.
 - **O-11** L2-062 to L2-066 (maintenance, backup, installation, service, updates) have no detailed design.
-- **O-13** The logo differs. “Logo and Wordmark” and the app frames use a new envelope mark and keep the five-node
-  mark only “for comparison”. The mocks, the [design guide](design/README.md#identity) and `design/brand/` use the
-  five-node mark and forbid redrawing it. Magic Patterns wins on look, but replacing the mark touches brand files
-  and the guide, and product code must not change in this loop. Needs the owner's decision.
 - **O-14** The brand frames (Logo Sheet, Lockups, App Icon, Logo Usage, Social Preview) have no mock or detailed
   design. Their counterpart is `design/brand/`.
 - **O-15** No Magic Patterns frame has been audited for WCAG 2.2 AA contrast and target sizes, or for another mail

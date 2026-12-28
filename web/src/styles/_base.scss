@@ -90,13 +90,8 @@ pre {
   height: 3rem;
   width: 3rem;
 }
-.lockup__ring,
-.lockup__letters {
-  stroke: var(--color-fg-default);
-}
 .lockup__node {
   fill: var(--color-brand);
-  stroke: var(--color-bg-canvas);
 }
 .lockup__ink {
   fill: var(--color-fg-default);
@@ -942,6 +937,7 @@ select {
 
 @media (forced-colors: active) {
 .lockup__node,
+.lockup__ink,
 .via__glyph {
   background: CanvasText;
   fill: CanvasText;

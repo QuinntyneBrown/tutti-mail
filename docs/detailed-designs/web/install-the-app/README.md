@@ -8,7 +8,7 @@ The installed web app opens Inbox in its own window. Its manifest describes the 
 
 The Angular production build bundles Tutti Mail assets locally. `angular.json` warns above 360 kB of initial output. It fails above 400 kB initially, 700 kB across scripts or 10 kB for a single component stylesheet. Repository checks cover the product name and artwork.
 
-`ServerApp` serves the built files under the app's own origin. The content policy limits default resources to that origin and blocks objects and embedding. The manifest selects standalone display, `/inbox` and icons at 192 and 512 pixels, with a maskable 512 and an SVG.
+`ServerApp` serves the built files under the app's own origin. The content policy limits default resources to that origin and blocks objects and embedding. The manifest selects standalone display, `/inbox` and icons at 192 and 512 pixels, with a maskable 512 and an SVG. The page also links `favicon.ico` (16 to 256 pixels) and `favicon.svg` for the browser tab; the worker keeps both. All are drawn from [the brand files](../../../design/brand/).
 
 The Service and access and About screens in the mocks and Magic Patterns are explorations. The app has no such
 routes: an unknown address opens Inbox.

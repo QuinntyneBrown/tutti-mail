@@ -144,10 +144,7 @@ const EMPTY = {
 };
 const inboxZero = () => `
   <div class="zero">
-    <svg class="zero__art" viewBox="0 0 64 64" aria-hidden="true">
-      <path class="zero__lines" d="M32 9 53 27V54H11V27Z M11 27 32 43 53 27" pathLength="100"/>
-      ${[[32, 9], [53, 27], [53, 54], [11, 54], [11, 27]].map(([x, y], i) => `<circle class="zero__node zero__node--${i}" cx="${x}" cy="${y}" r="4"/>`).join('')}
-    </svg>
+    <div class="zero__art" aria-hidden="true">${BRAND.opening}</div>
     <h2 class="zero__title">All quiet at home</h2>
     <p class="zero__text">Nothing waiting. New mail slides in here by itself.</p>
   </div>`;

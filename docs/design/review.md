@@ -19,7 +19,7 @@ captured afterwards only, with `e2e/visual/screens.mjs`. Recordings were judged 
 | Density | 6 | 9 | 8 conversations fit at 1280 × 800 (6½ before); yesterday's rows show the hour instead of repeating the heading; compact rows stay for more |
 | Typography | 8 | 9 | Inter for words, mono for facts, a 50 rem reading measure. HTML mail keeps the system font on its white card |
 | Colour | 8 | 9 | Signal is spent on Write, unread and the mark. The night compose bar is no longer a white slab; red boxes round typing are gone |
-| Motion | 7 | 8 | Archive closes up, compose rises, new mail slides in, the sign-in house draws itself, a conversation settles. Not yet 9: undo has no motion of its own, the pane changes abruptly on a phone, and nobody has watched it live on a slow device |
+| Motion | 7 | 8 | Archive closes up, compose rises, new mail slides in, the sign-in envelope opens, a conversation settles. Not yet 9: undo has no motion of its own, the pane changes abruptly on a phone, and nobody has watched it live on a slow device |
 | Speed | 9 | 9 | 50,000 messages: inbox 118 ms, next row 13 ms, archive 13 ms, longest scroll frame 17 ms. Not 10: nothing was timed on M5 or a phone |
 | Delight | 7 | 8 | Undo goes back to where you were, Enter reads what is new, "All quiet at home". Not yet 9: little reward in everyday sending, and no pictures of people |
 | Accessibility | 7 | 8 | Keyboard paths below, focus returns after writing, 320 px reflow and 200 % zoom without sideways scrolling, no axe findings. Not 9: no screen reader, phone or Windows high-contrast session has tried it |

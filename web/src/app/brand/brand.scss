@@ -9,22 +9,28 @@
   width: 3rem;
 }
 
-.lockup__ring,
-.lockup__letters {
-  stroke: var(--color-fg-default);
-}
-
 .lockup__node {
   fill: var(--color-brand);
-  stroke: var(--color-bg-canvas);
 }
 
 .lockup__ink {
   fill: var(--color-fg-default);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .lockup--opening .lockup__node {
+    animation: open-envelope 900ms 250ms cubic-bezier(0.3, 1.45, 0.5, 1) backwards;
+  }
+}
+
+@keyframes open-envelope {
+  from { transform: translateY(15px); }
+}
+
+// High contrast: the whole logo takes the system's text colour, as in the one-colour version.
 @media (forced-colors: active) {
-  .lockup__node {
+  .lockup__node,
+  .lockup__ink {
     fill: CanvasText;
   }
 }

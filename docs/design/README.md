@@ -10,7 +10,7 @@ to copy: build Angular components with their own templates and styles.
 | File | What it is |
 | --- | --- |
 | [Design system](../design-system/index.html) | [Shared tokens](../design-system/tokens/tokens.css), components, patterns and accessibility guidance |
-| [`brand/`](brand/) | Mark, lockup, favicon, app icons, and `make.mjs` that draws them |
+| [`brand/`](brand/) | Mark, lockups, favicon, app icons, social preview, and `make.mjs` that draws the SVGs |
 | [`icons/`](icons/) | [Lucide](https://lucide.dev) 1.96.0 SVGs, ISC licence |
 | [`fonts/`](fonts/) | Inter and JetBrains Mono (variable WOFF2), SIL Open Font Licence |
 | [Component CSS](../design-system/assets/components.css) | Exact measurements of every component, in BEM |
@@ -22,7 +22,8 @@ The [mock inventory](../mocks/README.md) explains the file layout and the covera
 node docs/design/check-contrast.mjs          # 152 colour pairs; also run by npm test
 node docs/mocks/check.mjs                    # keys, undo, swipe, reduced motion, axe on every screen
 node docs/mocks/screenshots.mjs <folder>     # every screen at 360, 768, 1280 and 1920 px, both themes
-node docs/design/brand/make.mjs              # redraw the brand files
+node docs/design/brand/make.mjs              # redraw the brand SVGs
+node web/scripts/app-icons.mjs               # then the PNG icons, favicon.ico and social preview
 node docs/mocks/build.mjs                    # regenerate static HTML after template or icon changes
 python "$skill/scripts/check_mocks.py" docs/mocks --write  # regenerate the gallery and coverage
 ```
@@ -64,22 +65,34 @@ WCAG 2.2 AA and without another mail product's name, colours or artwork; the spe
 
 ## Identity
 
-**The mark** is Tutti's five Signal nodes set at the corners of an open envelope. The same shape is a
-house: mail that stays home. Do not redraw it, rotate it, recolour the nodes or add a sixth.
+The logo is the Magic Patterns design [Logo and Wordmark](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=nVFaeoNvvkdterZSkwrvfi).
+`brand/make.mjs` copies its drawing exactly; change it there first.
 
-**The lockup** is the mark, the Tutti wordmark and "mail" drawn with the same 10 px rounded stroke. It is
-a drawing: never type it in a font. The product name in text is **Tutti Mail**.
+**The mark** is an open envelope in two solid shapes. The open flap is also a roof: mail that stays home.
+The roof is Signal and the body takes the text colour.
+
+**The lockup** is the mark beside "tutti mail", drawn as closed outlines, with the roof again as the dots of
+both i's. It is a drawing: never type it in a font. The product name in text is **Tutti Mail**.
 
 | Use | File | Smallest |
 | --- | --- | --- |
-| Sidebar, setup, sign in | lockup | 24 px high |
-| Icon rail, idle pane, inbox zero | mark | 32 px |
-| Browser tab | `favicon.svg` (one node: five merge when small) | 16 px |
-| Installed app | `app-icon.svg`, `app-icon-maskable.svg` (export PNG 192 and 512 at build) | 48 px |
+| Sidebar, setup, sign in, documents | `lockup.svg`, `lockup-dark.svg` | 20 px high |
+| Square or narrow spaces | `lockup-stacked.svg` | 64 px high |
+| Icon rail, idle pane, inbox zero, setup art | `mark.svg` | 16 px |
+| Browser tab | `favicon.svg`, the small drawing for 24 px and under, and `favicon.ico` | 16 px |
+| Installed app | `app-icon.svg`, `app-icon-maskable.svg` (PNG 192 and 512) | 32 px |
+| Link previews | `social-preview.png`, 1200 × 630 | |
 
-Inside the app, inline the SVG (`brand/inline.js` shows the markup) and set `.lockup__ring`,
-`.lockup__letters` and `.lockup__ink` to the text colour, `.lockup__node` fill to `--color-brand`, and its
-halo stroke to whatever is behind it.
+- Keep a margin of half the envelope's height on every side.
+- The roof is always Signal, or the logo is all one colour.
+- No shadows, outlines or gradients outside the app icon. Never close the gap, tilt the mark or stretch it.
+- Large marks may open once, the roof rising out of the envelope; one per screen, and not with reduced motion.
+
+`favicon.ico` cannot follow the theme, so under 32 px it is the small mark all in Signal; from 32 px it is
+the app icon.
+
+Inside the app, inline the SVG (`brand/inline.js` shows the markup) and set `.lockup__ink` to the text colour
+and `.lockup__node` to `--color-brand`.
 
 What makes it ours, beyond the colours:
 
@@ -195,7 +208,7 @@ from a recipient straight to the subject, and the empty pane says how much is un
 | --- | --- |
 | Loading | Skeleton rows in the shape of rows, after 150 ms; never a spinner over the list. Keep old mail while refreshing |
 | New account | "No mail yet" and Write |
-| Inbox zero (had mail, now none) | The mark draws itself and the five nodes gather. "All quiet at home". The pane is hidden |
+| Inbox zero (had mail, now none) | The envelope opens once. "All quiet at home". The pane is hidden |
 | Empty view | Its own title and sentence: see `EMPTY` in `../mocks/templates/mail.mjs`. The reading pane is hidden, also when a search finds nothing |
 | Error | What happened, that mail is safe on M5, Try again |
 | Offline | Banner with the time of the mail shown; sidebar says "Can't reach M5". Reading what is loaded still works; a draft is kept in the browser and saved when M5 is back. Do not claim it was sent |

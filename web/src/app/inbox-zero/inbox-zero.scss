@@ -20,42 +20,9 @@
   justify-content: center;
   min-height: 100%;
 }
-.zero__art {
-  width: 9rem;
-  height: 9rem;
+.zero__art .lockup {
+  width: 7rem;
+  height: 7rem;
+  // The roof starts below its place as it opens.
   overflow: visible;
-}
-.zero__lines {
-  fill: none;
-  stroke: var(--color-fg-default);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 100;
-  animation: draw 1.1s var(--ease-standard) 0.35s both;
-}
-.zero__node {
-  fill: var(--color-brand);
-  animation: gather 0.7s var(--ease-spring) both;
-}
-.zero__node--0 {
-  --from: 0, -18px;
-}
-.zero__node--1 {
-  --from: 18px, -6px;
-}
-.zero__node--2 {
-  --from: 14px, 16px;
-}
-.zero__node--3 {
-  --from: -14px, 16px;
-}
-.zero__node--4 {
-  --from: -18px, -6px;
-}
-@keyframes gather {
-  from { transform: translate(var(--from)); opacity: 0; }
-}
-@keyframes draw {
-  from { stroke-dashoffset: 100; }
 }

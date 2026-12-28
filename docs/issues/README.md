@@ -8,3 +8,4 @@ Start with the [issue template](TEMPLATE.md) and follow the [definition of done]
 | [002 — Catch up when the inbox connects](002-inbox-catch-up.md) | J02 | Completed | 2 hours |
 | [003 — Check recipient alignment during motion](003-recipient-alignment.md) | J03 | Completed | 30 minutes |
 | [004 — Keep keyboard Undo in sync with live mail](004-undo-during-refresh.md) | J20 | Completed | 1 day |
+| [005 — Draw the new logo everywhere](005-new-logo.md) | — | Completed | 2 hours |

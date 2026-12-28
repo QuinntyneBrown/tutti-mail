@@ -3,7 +3,7 @@ import { D } from './data.mjs';
 import { I, href, link, btn, button, avatar, emptyState, notice, field, summary, loading, form, card, busyButton } from './ui.mjs';
 
 const gate = (body, aside) => `<div class="gate"><aside class="gate__art"><div class="gate__brand">${BRAND.lockup}</div><p class="gate__line">${aside}</p>
-  <svg class="gate__net" viewBox="0 0 320 240" aria-hidden="true"><path d="M160 20 290 100V220H30V100Z M30 100 160 170 290 100"/>${[[160, 20], [290, 100], [290, 220], [30, 220], [30, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11"/>`).join('')}</svg>
+  <div class="gate__mark" aria-hidden="true">${BRAND.opening}</div>
   <p class="gate__foot">${I('lock', 'icon--sm')} Your mail stays in this house.</p></aside><main class="gate__main" id="main" tabindex="-1"><div class="gate__card"><div class="gate__mobile-brand">${BRAND.lockup}</div>${body}</div></main></div>`;
 
 const submit = (text) => `<button class="button button--primary" type="submit">${text}</button>`;

@@ -18,9 +18,12 @@ code, kbd, pre { font-family: var(--font-family-mono); }
 .icon--lg { width: var(--space-8); height: var(--space-8); }
 .lockup { height: var(--lockup-height); width: auto; display: block; }
 .lockup--mark { height: var(--space-12); width: var(--space-12); }
-.lockup__ring, .lockup__letters { stroke: var(--color-fg-default); }
-.lockup__node { fill: var(--color-brand); stroke: var(--color-bg-canvas); }
+.lockup__node { fill: var(--color-brand); }
 .lockup__ink { fill: var(--color-fg-default); }
+@media (prefers-reduced-motion: no-preference) {
+  .lockup--opening .lockup__node { animation: open-envelope 900ms 250ms cubic-bezier(0.3, 1.45, 0.5, 1) backwards; }
+}
+@keyframes open-envelope { from { transform: translateY(15px); } }
 
 .kbd { display: inline-flex; min-width: var(--space-5); height: var(--space-5); padding: 0 var(--space-1); align-items: center; justify-content: center; border: var(--line) solid var(--color-border-default); border-bottom-width: var(--focus-ring-width); border-radius: var(--radius-xs); background: var(--color-bg-surface); color: var(--color-fg-subtle); font-size: var(--font-size-xs); margin-inline-start: var(--focus-ring-width); }
 
@@ -221,12 +224,7 @@ code, kbd, pre { font-family: var(--font-family-mono); }
 .empty__title, .zero__title { font-size: var(--font-size-xl); letter-spacing: var(--letter-spacing-tight); line-height: var(--line-height-tight); }
 .empty__text, .zero__text { max-width: var(--size-352); color: var(--color-fg-subtle); }
 .zero { justify-content: center; min-height: 100%; }
-.zero__art { width: var(--size-144); height: var(--size-144); overflow: visible; }
-.zero__lines { fill: none; stroke: var(--color-fg-default); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; animation: draw var(--duration-draw) var(--ease-standard) var(--duration-gather) both; }
-.zero__node { fill: var(--color-brand); animation: gather var(--duration-pause) var(--ease-spring) both; }
-.zero__node--0 { --from: 0, calc(-1 * var(--size-18px)); } .zero__node--1 { --from: var(--size-18px), calc(-1 * var(--size-6px)); } .zero__node--2 { --from: var(--size-14px), var(--size-16px); } .zero__node--3 { --from: calc(-1 * var(--size-14px)), var(--size-16px); } .zero__node--4 { --from: calc(-1 * var(--size-18px)), calc(-1 * var(--size-6px)); }
-@keyframes gather { from { transform: translate(var(--from)); opacity: 0; } }
-@keyframes draw { from { stroke-dashoffset: 100; } }
+.zero__art .lockup { width: calc(var(--space-16) + var(--space-12)); height: calc(var(--space-16) + var(--space-12)); overflow: visible; }
 
 /* ---------- reading pane ---------- */
 .pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -237,7 +235,6 @@ code, kbd, pre { font-family: var(--font-family-mono); }
 .pane--idle { align-items: center; justify-content: center; background: var(--color-bg-read); }
 .idle { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-6); color: var(--color-fg-muted); text-align: center; }
 .idle .lockup--mark { opacity: 0.9; }
-.idle .lockup__node { stroke: var(--color-bg-read); }
 .idle__keys { font-size: var(--font-size-xs); color: var(--color-fg-subtle); }
 .thread { width: 100%; max-width: var(--layout-measure); margin-inline: auto; padding: var(--space-6) var(--space-6) var(--space-12); }
 .thread__subject { margin-bottom: var(--space-6); font-size: var(--font-size-2xl); line-height: var(--line-height-tight); letter-spacing: var(--letter-spacing-tight); text-wrap: balance; }
@@ -404,16 +401,14 @@ select { min-height: var(--control-height-md); padding: 0 var(--space-3); }
 .gate__art { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-10); background: var(--color-bg-canvas); border-right: var(--line) solid var(--color-border-default); }
 .gate__brand .lockup { height: var(--space-8); }
 .gate__line { font-size: clamp(var(--font-size-3xl), 3.4vw, var(--size-56)); font-weight: var(--font-weight-semibold); letter-spacing: calc(-1 * var(--size-0-03em)); line-height: 1.1; max-width: var(--size-12ch); margin-top: auto; text-wrap: balance; }
-.gate__net { width: min(100%, var(--size-416)); overflow: visible; }
-.gate__net path { fill: none; stroke: var(--color-fg-default); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.gate__net circle { fill: var(--color-brand); stroke: var(--color-bg-canvas); stroke-width: 5; }
+.gate__mark { width: min(100%, var(--size-352)); }
+.gate__mark .lockup { width: 100%; height: auto; margin-inline-start: -7.8%; }
 .gate__foot { display: flex; align-items: center; gap: var(--space-2); margin-top: auto; color: var(--color-fg-subtle); font-size: var(--font-size-sm); }
 .gate__main { display: grid; place-items: center; padding: var(--space-8) var(--space-5); background: var(--color-bg-surface); }
 .gate__card { display: grid; gap: var(--space-4); width: min(var(--size-384), 100%); min-width: 0; }
 .gate__card h1 { font-size: var(--font-size-3xl); letter-spacing: var(--letter-spacing-tight); line-height: var(--line-height-tight); text-wrap: balance; }
 .gate__card .button { min-height: var(--control-height-lg); }
 .gate__mobile-brand { display: none; }
-.gate__mobile-brand .lockup__node { stroke: var(--color-bg-surface); }
 .lead { color: var(--color-fg-muted); font-size: var(--font-size-lg); }
 .overline { color: var(--color-fg-accent); font: var(--font-weight-medium) var(--font-size-xs) var(--font-family-mono); }
 .facts { display: grid; gap: var(--space-3); }
@@ -518,7 +513,7 @@ select { min-height: var(--control-height-md); padding: 0 var(--space-3); }
   .toast__timer { display: none; }
 }
 @media (forced-colors: active) {
-  .row--unread .row__node, .lockup__node, .via__glyph { background: CanvasText; fill: CanvasText; }
+  .row--unread .row__node, .lockup__node, .lockup__ink, .via__glyph { background: CanvasText; fill: CanvasText; }
   .row--open .row__body, .row--checked .row__body, .nav__item--current { outline: var(--focus-ring-width) solid Highlight; outline-offset: calc(-1 * var(--focus-ring-width)); }
 }
 /* Forms and shared state treatments */

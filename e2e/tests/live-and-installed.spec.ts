@@ -131,6 +131,13 @@ test('the app can be installed and opens without the server', async ({ browser }
   expect(manifest).toMatchObject({ name: 'Tutti Mail', display: 'standalone', start_url: '/inbox' });
   expect(manifest.icons.map((i: any) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']));
   for (const icon of manifest.icons) expect((await context.request.get(`/${icon.src.replace(/^\//, '')}`)).ok(), icon.src).toBe(true);
+  // TM-044: the tab icons are served as pictures, not as the app's fallback page.
+  for (const link of await page.locator('link[rel=icon]').all()) {
+    const href = (await link.getAttribute('href'))!;
+    const answer = await context.request.get(`/${href}`);
+    expect(answer.headers()['content-type'], href).toMatch(/^image\//);
+  }
+  await expect(page.locator('link[rel=icon][href="favicon.ico"]')).toHaveCount(1);
 
   await page.evaluate(() => navigator.serviceWorker.ready);
   await expect.poll(() => page.evaluate(async () => (await caches.keys()).some((name) => name.includes('assets')))).toBe(true);
