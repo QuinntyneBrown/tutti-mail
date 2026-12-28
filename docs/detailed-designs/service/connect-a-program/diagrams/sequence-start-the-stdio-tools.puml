@@ -28,21 +28,26 @@ box "Backend — Tutti Mail API" #D1FADF
 end box
 
 job -> p : tutti-mail mcp
+break --token option or token-shaped argument
+p --> job : Use TMAIL_TOKEN, omit secret, stderr and exit 2 [L2-053]
+end
 p -> s : Run
-s -> api : Read TMAIL_URL, TMAIL_TOKEN, TMAIL_CA_FILE [L2-053]
-alt Missing setting or plain HTTP
-api --> p : MailException settings
+s -> api : Read TMAIL_URL, TMAIL_TOKEN and optional TMAIL_CA_FILE [L2-053]
+alt Missing required setting, non-HTTPS URL or unreadable authority
+api --> p : Settings or certificate error
 p --> job : Diagnostic on standard error, exit 1
-else Settings valid
-s -> server : GET /api/v1/me over verified HTTPS
+else Client ready
+s -> api : Verify credentials
+api -> server : GET /api/v1/me with bearer over verified HTTPS
 alt Unreachable, untrusted certificate or refused request
 server --> api : No connection, TLS failure, 401 or 429
 api --> p : MailException
 p --> job : Diagnostic on standard error, exit 1 [L2-054]
 else Accepted
-server --> s : Account
-job -> s : List tools
-s --> job : Mail tools
+server --> api : Account
+api --> s : Verified
+job -> s : Initialize and list tools
+s --> job : Instructions and eight tools within 30 s of check [L2-054]
 end
 end
 @enduml

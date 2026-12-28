@@ -46,20 +46,34 @@ r --> p : Show "Can’t reach your mail server" and Try again (reload) [L2-050]
 else Open mailbox loses contact
 q -> f : lost(): request got no answer, or browser went offline
 f --> p : Show offline banner/sidebar and keep loaded rows visible [L2-050]
-loop Every 3 seconds (or immediately on browser online) until healthy
+loop While offline, after 3 seconds or immediately on browser online
 f -> a : GET /api/v1/health (cache: no-store)
-a --> f : Network failure or 200 ok
+alt Network failure or non-2xx
+f -> f : Schedule another check in 3 seconds
+else Healthy
+a --> f : 200 ok
+f -> f : Mark online and cancel pending check
 end
-f -> l : reached(): run onBack recovery (and retry any dirty Compose draft)
-l -> l : Restart closed EventSource, queue resync
+end
+note over q,f : A completed ordinary API response can also restore reachability
+f -> l : On return with account, run recovery
+note over f,l : Compose independently retries any dirty draft
+l -> l : Restart closed stream and queue resync
+par Refresh session
 l -> b : GET /api/v1/session
 b -> t : Select session and account
-t --> b : Current data (or 401 -> /signin)
-b --> l : Session state
-l -> h : Reload label counts, active list and open thread [L2-050]
-h -> t : Read labels and entries
+t --> b : Current data or missing session
+b --> l : Account or 401
+else Refresh mailbox independently
+l -> h : Refresh open thread, active list and label counts [L2-050]
+h -> t : Read entries and labels
 t --> h : Current mail
-h --> l : Updated counts, rows and conversation
+h --> l : Updated data or refusal
+end
+alt Lost session
+l --> p : Sign out and open /signin
+else Still signed in
 l --> p : Display synchronized view
+end
 end
 @enduml

@@ -20,7 +20,7 @@ class "ConnectPage" as page {
 }
 
 class "StdioServer" as stdio {
-  +{static} RunAsync(version: string): Task
+  +{static} RunAsync(version: string, ct: CancellationToken = default): Task
 }
 
 class "McpEndpoint" as mcp {
@@ -30,7 +30,7 @@ class "McpEndpoint" as mcp {
 
 class "MailTools" as tools {
   +{static} All
-  +{static} CallAsync(api, request, ct)
+  +{static} CallAsync(connect, request, ct)
 }
 
 class "MailApi" as api {

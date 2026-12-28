@@ -13,11 +13,22 @@ The Angular production build bundles Tutti Mail assets locally. `angular.json` w
 The Service and access and About screens in the mocks and Magic Patterns are explorations. The app has no such
 routes: an unknown address opens Inbox.
 
-`ngsw-config.json` prefetches the application shell (`index.html`, `theme.js`, `manifest.webmanifest`, `favicon.ico`, `favicon.svg`, CSS and JS bundles) and loads media on demand. `navigationUrls` excludes `!/api/**` and `!/mcp`, and the worker caches no `/api/` mail responses in Cache Storage. When `App` cannot load the startup session through `SessionStore.start()`, as on an offline reload, it replaces the window with “Can’t reach your mail server” and a **Try again** button (`App.retry`) that reloads the page. An already open mailbox keeps its loaded rows on screen.
+The production app registers `ngsw-worker.js` when stable or after five seconds, whichever comes first.
+The build uses `ngsw-config.json` to generate the worker manifest. The worker prefetches the application shell (`index.html`, `theme.js`, `manifest.webmanifest`, `favicon.ico`, `favicon.svg`, CSS and JS bundles) and loads media on demand. `navigationUrls` excludes `!/api/**` and `!/mcp`, and the worker caches no `/api/` mail responses in Cache Storage. When `App` cannot load the startup session through `SessionStore.start()`, as on an offline reload, it replaces the window with “Can’t reach your mail server” and a **Try again** button (`App.retry`) that reloads the page. An already open mailbox keeps its loaded rows on screen.
 
-A failed `Api` request or a browser `offline` event calls `Connection.lost`, marking the app offline and scheduling `Connection.check` after three seconds. `check` requests `GET /api/v1/health` with `cache: 'no-store'` (also triggered immediately on a browser `online` event) and reschedules after three seconds while it fails. When `health` or an `Api` response succeeds, `Connection.reached` clears the timer, records `lastSync` and runs registered `onBack` handlers: `LiveEvents` restarts any closed `EventSource` and queues `resync` to reload `SessionStore` (signing out to `/signin` on 401), `LabelStore` counts, `MailStore` rows and any open `Threads` conversation, while `Compose` retries saving any dirty local draft.
+A network failure while fetching or reading an `Api` response, or a browser `offline` event,
+calls `Connection.lost`. It marks the app offline and schedules `Connection.check` after three seconds.
+A browser `online` event triggers the check immediately. The probe requests `GET /api/v1/health`
+with `cache: 'no-store'`. Network failures and non-2xx responses schedule another probe after three seconds.
 
-**Implementation** · [app.ts](../../../../web/src/app/app.ts) · [app.html](../../../../web/src/app/app.html) · [ServerApp.cs](../../../../server/src/TuttiMail.Server/ServerApp.cs) · [manifest.webmanifest](../../../../web/public/manifest.webmanifest) · [ngsw-config.json](../../../../web/ngsw-config.json) · [connection.ts](../../../../web/src/app/core/connection.ts) · [angular.json](../../../../web/angular.json)
+A successful probe or any complete ordinary API response shows that the service is reachable,
+even when the operation itself failed. On the transition back online, `Connection.reached` clears
+the timer, records `lastSync` and runs registered `onBack` handlers. With an account, `LiveEvents`
+restarts any closed `EventSource` and queues `resync` to refresh the session, open conversation,
+active list and label counts in parallel. A session 401 signs the user out and opens `/signin`.
+`Compose` independently retries saving any dirty local draft.
+
+**Implementation** · [app.config.ts](../../../../web/src/app/app.config.ts) · [app.ts](../../../../web/src/app/app.ts) · [app.html](../../../../web/src/app/app.html) · [ServerApp.cs](../../../../server/src/TuttiMail.Server/ServerApp.cs) · [manifest.webmanifest](../../../../web/public/manifest.webmanifest) · [ngsw-config.json](../../../../web/ngsw-config.json) · [connection.ts](../../../../web/src/app/core/connection.ts) · [angular.json](../../../../web/angular.json)
 
 **Related checks** · [repository.test.mjs](../../../../tests/repository.test.mjs) · [brand.test.mjs](../../../../tests/brand.test.mjs) · [live-and-installed.spec.ts](../../../../e2e/tests/live-and-installed.spec.ts)
 
@@ -67,7 +78,7 @@ The worker caches interface files while excluding `/api/` and `/mcp`. `App` hand
 
 ### Behaviour — Install a production build
 
-Build budgets bound the shipped files. The worker prefetches the same-origin interface and icons separately from mailbox API requests.
+Build budgets bound the shipped files. The worker prefetches the interface and favicons. Other images load on demand.
 
 ![Behaviour — Install a production build for install and reconnect the web app](diagrams/sequence-install-a-production-build.png)
 

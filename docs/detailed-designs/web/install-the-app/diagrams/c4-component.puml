@@ -7,7 +7,7 @@ title Components — Install and reconnect the web app
 
 Container_Boundary(client, "Installed app") {
   Component(r, "App", "Angular", "Starts session or shows unreachable screen")
-  Component(g, "Angular service worker", "Angular + worker", "Prefetches shell and icons; excludes /api and /mcp")
+  Component(g, "Angular service worker", "Angular + worker", "Prefetches shell and favicons; excludes /api and /mcp")
   Component(k, "Connection", "Angular", "Tracks reachability and 3 s health retries")
   Component(l, "LiveEvents", "Angular", "Restarts stream and resyncs stores on return")
 }
@@ -18,9 +18,9 @@ Container_Boundary(service, "TuttiMail.Server") {
 }
 ContainerDb(s, "Web output", "Local resources", "Manifest, bundles, 192/512 icons and favicons")
 ContainerDb(t, "mail.db", "SQLite", "Accounts, sessions and mailbox state")
-Rel(r, g, "Registers worker")
-Rel(g, a, "Prefetches shell and icons")
-Rel(r, b, "Starts session", "GET /api/v1/setup, /session")
+Rel(r, g, "Uses registered worker")
+Rel(g, a, "Prefetches shell and favicons")
+Rel(r, b, "Starts session", "GET /api/v1/setup, then session if initialized")
 Rel(k, a, "Probes without cache", "GET /api/v1/health")
 Rel(k, l, "Runs onBack recovery")
 Rel(l, b, "Reloads session", "GET /api/v1/session")

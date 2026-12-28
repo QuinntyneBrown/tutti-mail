@@ -40,10 +40,10 @@ class "Options" as options {
 }
 
 class "MailApi" as api {
-  +GetAsync(path: string): Task<JsonElement>
-  +PostAsync(path: string, body: object): Task<JsonElement>
-  +UploadAsync(file: string): Task<JsonElement>
-  +SendMailAsync(message: object): Task<JsonElement>
+  +GetAsync(path: string, ct: CancellationToken = default): Task<JsonElement>
+  +PostAsync(path: string, body: object, idempotencyKey: string? = null, ct: CancellationToken = default): Task<JsonElement>
+  +UploadAsync(file: string, ct: CancellationToken = default): Task<JsonElement>
+  +SendMailAsync(message: object, idempotencyKey: string? = null, ct: CancellationToken = default): Task<JsonElement>
 }
 
 tools ..> args : checks with

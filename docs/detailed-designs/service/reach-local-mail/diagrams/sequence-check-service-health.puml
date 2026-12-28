@@ -36,7 +36,7 @@ f -> a : GET /api/v1/health
 a -> b : Check the requested host [L2-002]
 b --> a : Own name or address
 a -> a : Read running version [L2-001]
-a -> a : Log pattern and status [L2-061]
+a -> a : Log method, route pattern, status and elapsed milliseconds [L2-061]
 a --> f : 200 with status ok and version
 f --> p : Display status
 @enduml

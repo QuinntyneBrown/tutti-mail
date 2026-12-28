@@ -8,7 +8,8 @@ A health check tests whether the service answers. It reveals the running version
 
 ## Description
 
-`ServerOptions.From` reads the listening address and ports. `ServerApp.Build` starts HTTPS on 8443 and registers `SmtpService` for submission on 587 by default. Both support IPv4 and IPv6.
+`ServerOptions.From` reads the listening address and ports. `ServerApp.Build` starts HTTPS on 8443 and registers `SmtpService` for submission on 587 by default. Both support IPv4 and IPv6. One process serves the app, API, live events and MCP over HTTPS.
+`Listen` selects the address for both listeners. `Port` and `SmtpPort` select their respective ports.
 
 `PrivateNetwork.Allows` checks the actual peer before HTTP processing or an SMTP greeting. It normalizes mapped IPv4 addresses. Forwarded headers have no effect. `IsOwnHost` checks the HTTP host separately: it accepts `localhost`, the computer
 name, its `.local` name and admitted IP addresses, ignoring case and a trailing dot, and rejects other names with 421
@@ -17,15 +18,16 @@ name, its `.local` name and admitted IP addresses, ignoring case and a trailing 
 The HTTPS port serves no plain HTTP. The service reports no telemetry and calls no other computer; hosted MCP calls
 the API at `localhost`.
 
-`GET /api/v1/health` returns `status` (`ok`) and `version` without credentials. The API fallback returns a 404 problem document. Browser routes outside the API fall back to `index.html`.
+`GET /api/v1/health` returns `status` (`ok`) and `version` without credentials. An unknown API path returns 404 `not_found` as `application/problem+json`.
+Browser navigation to an app route such as `/inbox` falls back to `index.html`.
 
 Every response carries the content policy, `X-Content-Type-Options: nosniff` and
-`Referrer-Policy: no-referrer`; API responses add `Cache-Control: no-store`. A request with an unknown JSON field or
-a wrong field type is refused with 400 `invalid_request`. There is no listener on port 25.
+`Referrer-Policy: no-referrer`; API responses add `Cache-Control: no-store`. An authorized `POST /api/v1/send` with an unknown JSON field or
+a wrong field type is refused with 400 `invalid_request` before submission. There is no listener on port 25.
 
-`ServerApp.Problem` maps exceptions to stable codes; a storage failure is 503 `unavailable`. A failure of 500 or above is logged with the exception type and
-stack, never its message. Request logging records the method, route pattern, status and elapsed time. Search terms, actual paths, mail content, file names, passwords, session cookies, token
-values and exception messages stay out of these records.
+`ServerApp.Problem` maps exceptions to stable codes; an I/O failure or full database returns 503 `unavailable`. An exception mapped to 500 or above is logged with the exception type and
+stack, never its message. For a routed request that finishes without throwing, request logging records the method, route pattern, status and elapsed time. Search terms, actual paths, mail content, file names, passwords, session cookies, token
+values and exception messages stay out of these records. Coverage of thrown refusals remains open (O-38).
 
 The contract tests check that the routes, their session, owner and token scope rules match
 [openapi.yaml](../../../api/openapi.yaml).

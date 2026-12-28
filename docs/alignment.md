@@ -162,7 +162,8 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
   has no screen at all.
 - **O-11** L2-062 to L2-066 (maintenance, backup, installation, service, updates) have no detailed design.
 - **O-14** The brand frames (Logo Sheet, Lockups, App Icon, Logo Usage, Social Preview) have no mock or detailed
-  design. Their counterpart is `design/brand/`.
+  design. Their counterpart is [the brand files](design/brand/). The Logo Sheet and App Icon use
+  the current artwork under [L2-045](specs/L2.md#l2-045-local-resources-and-product-identity).
 - **O-15** No Magic Patterns frame has been audited for WCAG 2.2 AA contrast and target sizes, or for another mail
   product's colours and artwork.
 - **O-16** The shipped app shows no expired-session or signed-out notice, no “Forgot your password?” page and no
@@ -218,7 +219,9 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
 - **O-27** The command palette differs. The shipped app lists its commands under “Actions” and “Go to” with longer
   titles, always offers “Search all mail for …” and so never says that nothing matched. Magic Patterns shows one
   list under “Actions”, and the no-results message of the mock. The mock palette also has a visible title and Close
-  button that neither has. L2-049 settles none of this; the mock’s look was not changed in the coverage round.
+  button that neither has. Both previews now filter commands as the user types. The mock offers a subset
+  of the commands and uses fixed search examples. L2-049 does not specify a complete command list or
+  the presentation of an unmatched query.
 - **O-28** Magic Patterns draws every heading in regular weight (its style reset removes the browser’s bold),
   while the mocks and the shipped app’s unstyled headings are bold: for example a conversation subject and the
   titles of empty and failed views. It covers every screen and no rule in either design says which is meant, so

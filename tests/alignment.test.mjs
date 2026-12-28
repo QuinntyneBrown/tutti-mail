@@ -427,3 +427,13 @@ test('TM-041 L2-049: both palette states offer the same keyboard destinations af
   const file = 'docs/mocks/dialogs/palette/no-results.html';
   fails({ [file]: '<input autofocus><p>No matching commands</p>' }, /palette.*shortcuts/);
 });
+
+test('TM-031 L2-050: install registers the production worker, not its build input', () => {
+  const file = 'docs/detailed-designs/web/install-the-app/diagrams/sequence-install-a-production-build.puml';
+  fails({ 'web/src/app/app.config.ts': "provideServiceWorker('ngsw-worker.js')", [file]: 'Register ngsw-config.json worker' }, /register ngsw-worker.js/);
+});
+
+test('TM-050 L2-057: tool sequences show the label and submission operations', () => {
+  const file = 'docs/detailed-designs/service/use-mail-tools/diagrams/sequence-send-or-change-mail-with-a-tool.puml';
+  fails({ [file]: 'POST /api/v1/send' }, /GET \/api\/v1\/submissions/);
+});

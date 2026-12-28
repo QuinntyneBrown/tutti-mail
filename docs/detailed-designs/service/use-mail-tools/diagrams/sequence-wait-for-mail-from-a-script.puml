@@ -26,24 +26,35 @@ box "Backend — Tutti Mail API" #ECFDF3
   participant "Mail API" as api
 end box
 
-s -> c : wait-for with filters and timeout
-alt Wrong option or timeout
+s -> c : wait-for with query, sender, subject and timeout
+alt Wrong option or timeout outside 1–86,400 seconds
 c --> s : Usage on standard error, exit 2 [L2-060]
 else Valid
-opt Without --include-unread
-c -> m : Note what already matches
-m -> api : GET messages
-api --> c : IDs and newest date
+c -> c : Inbox unless query names in: or label:. Start clock (default 300 s)
+alt --include-unread
+c -> c : Add is:unread and skip baseline
+else New arrivals only
+c -> m : Record current matches
+m -> api : GET /api/v1/messages with filters and limit 200
+api --> m : Existing matches
+m --> c : Known IDs
+c -> m : Read newest date
+m -> api : GET /api/v1/messages?limit=1&label=all
+api --> m : Newest message if any
+m --> c : Date cutoff
 end
-loop Each second until the timeout
+loop Poll immediately, then until success or timeout
 c -> m : Search
-m -> api : GET messages
-api --> c : Matches
+m -> api : GET /api/v1/messages with filters and limit 200
+api --> m : Page or transient outage
+m --> c : Matches or unreachable / unavailable
+break Unseen match at or after cutoff, or any matching unread with --include-unread
+c --> s : Warning and matches, exit 0 [L2-058] [L2-060]
 end
-alt New match
-c --> s : Warned, printed matches, exit 0 [L2-060]
-else Timed out
-c --> s : Explanation, exit 3 [L2-060]
+break Time exhausted
+c --> s : Timeout explanation on standard error, exit 3 [L2-060]
+end
+c -> c : Delay up to 1 s, bounded by time left
 end
 end
 @enduml

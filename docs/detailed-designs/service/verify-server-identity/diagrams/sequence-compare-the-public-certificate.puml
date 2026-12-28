@@ -30,6 +30,9 @@ box "Backend — TuttiMail.Server logic" #ECFDF3
 end box
 
 p -> f : Name the server, and optionally\nthe expected digest
+break Windows -Yes without -Fingerprint
+f --> p : Refuse before download [L2-067]
+end
 f -> a : GET /api/v1/setup/ca.crt
 a -> b : Read AuthorityPem [L2-003]
 b --> a : Public PEM
@@ -45,7 +48,9 @@ break Certificate from another authority
 f --> p : Report failure, change nothing
 end
 end
-opt Confirmed outside check-only mode
+alt Check only or operator declines
+f --> p : Leave trust unchanged [L2-067]
+else Confirmed
 f -> f : Register public authority
 f -> h : GET /api/v1/health with the trust in place
 end

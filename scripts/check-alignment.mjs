@@ -106,6 +106,20 @@ export function checkAlignment(root) {
     }
   }
 
+  // Check the registered worker, not Angular's build-time configuration (L2-050).
+  const install = 'docs/detailed-designs/web/install-the-app/diagrams/sequence-install-a-production-build.puml';
+  const worker = read('web/src/app/app.config.ts').match(/provideServiceWorker\(['"]([^'"]+)/)?.[1];
+  if (worker && !read(install).includes(`Register ${worker}`)) errors.push(`${install}: register ${worker}`);
+
+  // The tool flow itself must show these calls, even if another client also makes them (L2-057).
+  const changes = 'docs/detailed-designs/service/use-mail-tools/diagrams/sequence-send-or-change-mail-with-a-tool.puml';
+  if (existsSync(at(changes))) {
+    const flow = read(changes);
+    for (const operation of ['POST /api/v1/send', 'GET /api/v1/submissions/{id}', 'GET /api/v1/labels', 'POST /api/v1/labels', 'POST /api/v1/actions']) {
+      if (!flow.includes(operation)) errors.push(`${changes}: missing ${operation}`);
+    }
+  }
+
   // Every operation the contract reserves for the owner, and every one on app tokens, is drawn with its verb and
   // path (L2-007, L2-009, L2-014).
   const sequences = designFiles.filter((name) => /\/sequence[^/]*\.puml$/.test(name)).map(read).join('\n');

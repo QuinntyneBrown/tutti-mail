@@ -30,23 +30,28 @@ end box
 
 p -> f : Request a resource
 f -> a : Connect
-a -> b : Check peer and host [L2-002]
+a -> b : Check actual peer, map IPv4, ignore forwarded headers [L2-002]
 alt Outside network
 b --> a : Disallowed peer
-a --> f : Close before processing HTTP
-else Unrecognized host
+a --> f : Close before HTTP processing
+else Admitted peer
+b --> a : Allowed
+f -> a : Send HTTPS request
+a -> b : Check Host separately
+alt Unrecognized host
 b --> a : Disallowed host
 a --> f : 421 wrong_host
-else Unknown API route
+else Allowed host
 b --> a : Admitted
-a --> f : 404 not_found [L2-004]
-else Unknown JSON field or wrong type
-b --> a : Admitted
+alt Unknown API route
+a --> f : 404 not_found (application/problem+json) [L2-004]
+else Authorized POST /api/v1/send with unknown field or wrong type
 a --> f : 400 invalid_request, nothing submitted [L2-004]
-else Storage fails
-b --> a : Admitted
-a -> a : Log exception type and stack, not its message [L2-061]
+else I/O failure or full database
+a -> a : Log exception type and stack, exclude message [L2-061]
 a --> f : 503 unavailable
+end
+end
 end
 f --> p : Report failure
 @enduml

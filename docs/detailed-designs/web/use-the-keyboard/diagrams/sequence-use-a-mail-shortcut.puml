@@ -33,7 +33,7 @@ box "Backend — Mail database" #FFF4E5
 end box
 
 p -> f : Press J, K, Down, Up or E
-alt Editing or shortcuts off
+alt Editing, shortcuts off or arrow with focus elsewhere
 f -> f : Leave key to control [L2-048]
 else Move the cursor
 f -> list : Render the move during the key press [L2-069]
@@ -43,20 +43,34 @@ else Row outside the rendered range
 list -> list : Scroll and render the row
 list --> p : Focus it if still current
 end
-else E with nothing pointed at
+else E without a target in a nonempty list
 f --> p : Point at a row, change nothing
 else E with a mail target
-f -> f : Resolve current rows
-f -> a : Archive via MailStore
-f -> list : Advance past leaving rows
-opt Acting on the open or incoming conversation
-f -> f : Move the wide reading pane to the new cursor
+f -> f : Resolve current rows and start removing Inbox targets [L2-069]
+f -> a : POST /api/v1/actions (archive)
+f --> p : Offer Undo immediately
+f -> list : Skip leaving rows, advance before the response
+opt Open or incoming conversation on a wide screen
+f -> f : Follow new cursor, including on a second archive [L2-048]
 end
-f --> p : Update list and offer Undo [L2-069]
+alt Refused
+a --> f : Problem details
+f --> p : Restore rows if still here and explain failure
+else Accepted
 a -> b : Apply action
 b -> s : Update Inbox membership
 s --> b : Changed IDs
 b --> a : Changes
-a --> f : Confirm archive
+a --> f : Changed message IDs
+opt Z requested and changes returned
+f -> a : POST /api/v1/actions (moveToInbox for changed IDs)
+a --> f : Result or problem
+f -> f : Report any refusal and await refresh
+opt Row restored, cursor and focus still in place
+f -> list : Focus restored row
+f --> p : Return active reader to its conversation [L2-048]
+end
+end
+end
 end
 @enduml

@@ -29,14 +29,19 @@ box "Backend — App files" #FFF4E5
   database "Web output" as s
 end box
 
+note over s
+Build warns above 360 kB initial.
+Fails above 400 kB initial, 700 kB total scripts
+or 10 kB per component style [L2-070].
+end note
 p -> f : Open and install Tutti Mail
 f -> a : Request app, manifest.webmanifest and tab icons
-a -> s : Read local build within budgets (<= 360/400 kB initial, 700 kB scripts, 10 kB style) [L2-070]
+a -> s : Read production output
 s --> a :Tutti Mail manifest (standalone, /inbox, 192 & 512 px icons), bundles, favicon.svg & favicon.ico (16/32/48 px)
 a --> f : Same-origin assets + CSP (default-src 'self'; object-src 'none'; frame-ancestors 'none') [L2-045]
-f -> g : Register ngsw-config.json worker
+f -> g : Register ngsw-worker.js when stable or after 5 s
 g -> a : Prefetch shell, theme.js, manifest and favicons (exclude /api/** and /mcp; cache no /api/)
-a --> g : Local interface assets
+a --> g : Local interface assets (other media load on demand)
 g --> f : Ready for standalone launch at /inbox [L2-050]
 f --> p : Open Tutti Mail in standalone window
 @enduml

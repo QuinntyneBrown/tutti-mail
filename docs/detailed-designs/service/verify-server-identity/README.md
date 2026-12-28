@@ -12,11 +12,11 @@ A second computer compares that value with the one shown on the server computer 
 
 `Housekeeping` checks at startup and hourly. A leaf certificate with less than 30 days left or a missing current `.local` name triggers replacement. A renamed machine keeps its authority. The bare name appears only when the original authority covers it.
 
-`AccountEndpoints` exposes the public PEM at `GET /api/v1/setup/ca.crt` and its fingerprint at `GET /api/v1/setup`. `ConnectPage` formats the digest for comparison.
+`AccountEndpoints` anonymously serves the public PEM at `GET /api/v1/setup/ca.crt` and its fingerprint at `GET /api/v1/setup`. `ConnectPage` formats the digest for comparison.
 
 `trust-windows.ps1` and `trust-macos.sh` stop on a supplied fingerprint mismatch. Check-only mode leaves trust unchanged. Unattended Windows trust requires a supplied fingerprint.
 The macOS script also refuses, changing nothing, when the server's certificate does not come from the downloaded
-authority. The Windows script tests the connection after it has added the authority.
+authority. Windows check-only stops after the fingerprint check. The Windows script tests the connection after it has added the authority.
 
 `uninstall.ps1` removes the service, firewall rules, registered authority, tools path and program files. It keeps
 mail, keys and backups unless `-RemoveData` is given; without `-Force` the operator must then type `remove`, or

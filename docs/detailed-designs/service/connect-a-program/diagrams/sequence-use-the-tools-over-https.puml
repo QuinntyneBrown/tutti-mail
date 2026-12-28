@@ -23,18 +23,26 @@ box "Backend — Tutti Mail API" #D1FADF
   participant "Mail API" as api
 end box
 
-job -> mcp : POST /mcp with bearer token
+job -> mcp : POST /mcp
 alt Cookie only, or no bearer token
 mcp --> job : 401 [L2-054]
+else Bearer with explicit foreign Origin
+mcp --> job : 403 csrf
 else Address blocked
-mcp --> job : 429 too_many_attempts and Retry-After [L2-013]
+mcp --> job : 429 too_many_attempts and Retry-After rounded up [L2-013]
 else Unknown or revoked token
 mcp --> job : 401, counted against the address [L2-013]
-else Valid token
-mcp -> api : Tool call with the caller's token
-api --> mcp : Result within the token's scopes
-mcp --> job : Tool result
+else Valid token on this request
+alt Discovery
+mcp --> job : Instructions or eight tools within 30 s of check [L2-054]
+else Unknown tool or invalid arguments
+mcp --> job : Tool error before any mail operation
+else Valid call
+mcp -> api : Local HTTPS request with the caller's token
+api --> mcp : Result or scope refusal
+mcp --> job : Tool result or error with guidance
 end
-job -> mcp : GET /mcp with bearer token
-mcp --> job : 405
+end
+job -> mcp : GET /mcp with valid bearer token
+mcp --> job : 405 [L2-054]
 @enduml

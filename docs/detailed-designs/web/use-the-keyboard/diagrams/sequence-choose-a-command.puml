@@ -32,20 +32,27 @@ box "Backend — Mail database" #FFF4E5
   database "entries" as s
 end box
 
-p -> f : Press Control or Command with K
+p -> f : Control or Command with K, even with single keys off
 f -> g : Open modal palette [L2-049]
-p -> g : Type command and move highlight
+g -> g : List available commands for role, view and targets
+p -> g : Filter by title, move highlight with Up or Down
+g -> g : Keep Tab and Shift+Tab inside
 alt Escape
 g --> f : Close without action
 f --> p : Return focus
 else Enter on archive
-g -> a : Run archive via Ui and MailStore
-a -> b : Apply to selection
+g --> f : Close and restore focus
+f -> a : Dispatch via Ui and MailStore (POST /api/v1/actions)
+alt Refused
+a --> f : Problem details
+f --> p : Restore rows in the same view and report failure
+else Allowed
+a -> b : Apply to current account targets
 b -> s : Update entries
 s --> b : Changes
 b --> a : Changed IDs
-a --> g : Action result
-g --> f : Close dialog
-f --> p : Show updated view
+a --> f : Changed message IDs
+f --> p : Refresh the current view
+end
 end
 @enduml

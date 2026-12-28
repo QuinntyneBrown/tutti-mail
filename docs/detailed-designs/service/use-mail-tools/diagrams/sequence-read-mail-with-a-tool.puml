@@ -26,19 +26,37 @@ box "Backend — Tutti Mail API" #ECFDF3
   participant "Mail API" as api
 end box
 
-job -> t : list_mail, search_mail or read_mail
-alt Unknown tool or argument against the schema
-t --> job : Error naming the tool or argument [L2-055]
-else Valid call
-t -> api : GET with the app token
+job -> t : Tool name and arguments
+alt Unknown tool
+t --> job : Error listing available tools [L2-055]
+else Missing, extra, mistyped or out-of-range argument
+t --> job : Name offending argument, no action [L2-055]
+else Valid read with app token
+opt list_mail with a named label
+t -> api : GET /api/v1/labels
+break No such label
+t --> job : Suggest search_mail
+end
+end
+alt list_mail or search_mail
+t -> api : GET /api/v1/messages (limit 1–50, default 20, optional cursor)
+else read_mail
+t -> api : GET /api/v1/messages/{id} without changing read state
+end
 alt Refused
 api --> t : Problem code
-t --> job : Error saying what to do next [L2-055]
+t --> job : Name missing scope or refresh IDs via list or search [L2-055]
 else Allowed
-api --> t : Summaries, or one message left unread
-t -> t : Page the list or long text [L2-056]
+api --> t : Page and total, or one message
+t -> api : GET /api/v1/labels for display names
+api --> t : Labels
+alt Summaries
+t -> t : Include total and next_cursor, null at end [L2-056]
+else Message
+t -> t : Up to 20,000 UTF-16 units ending between characters, 100 attachment descriptions and next_offset (null at end) [L2-056]
+end
 t -> u : Wrap sender data
-u --> t : Warning and marked JSON [L2-058]
+u --> t : Warning, one JSON line inside matching fresh 16-hex-digit markers [L2-058]
 t --> job : Result
 end
 end
