@@ -36,27 +36,49 @@ alt Reset password under 10 characters
 f --> p : Stay in the dialog, nothing sent
 else Send
 f -> a : PATCH /api/v1/accounts/{id}
+break Member or app token
+a --> f : 403 forbidden
+end
+note over f
+Toggle failures show a toast and reload.
+Other failures keep the dialog open.
+end note
 a -> b : Administer for an owner session [L2-007]
-alt Blank or long name, or password over 256
+alt Blank name, controls, name over 100 or password outside 10–256
 b --> a : Refuse
-a --> f : 400 or 422
+a --> f : 400 invalid_request or 422 weak_password
 f --> p : Server message
+else Account no longer exists
+b --> a : Missing
+a --> f : 404 not_found
 else Disable the owner
 b --> a : Conflict
 a --> f : 409
 else Accepted
-b -> s : Change the account
+b -> s : Update without changing address
 opt Disable or password reset
 b -> s : Delete the member's sessions
 end
+b -> s : Append account.updated
+note over b,s
+Reset replaces the password. Tokens survive,
+but fail while disabled. Enable permits fresh
+sign-in without restoring sessions.
+end note
 b --> a : Updated account
+break Member or app token
+a --> f : 403 forbidden
+end
 a -> b : Audit account_updated, password_reset\nor account_disabled [L2-009]
 b -> s : Append action without mail
 a --> f : 200
+f --> p : Close any dialog and show success toast
+par Reload accounts
 f -> a : GET /api/v1/accounts
-f -> a : GET /api/v1/audit with limit 30
-a --> f : Accounts and newest records
-f --> p : Toast and reload People
+else Reload activity
+f -> a : GET /api/v1/audit?limit=30
+end
+f --> p : Refresh both lists together or report load failure
 end
 end
 @enduml

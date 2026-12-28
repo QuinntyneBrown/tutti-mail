@@ -32,22 +32,36 @@ box "Backend — Mail database" #FFF4E5
 end box
 
 p -> f : Open People
-f -> a : GET /api/v1/audit with limit 30
+break Member visiting /people [L2-007]
+f --> p : Route guard redirects to Inbox
+end
+par Accounts
+f -> a : GET /api/v1/accounts
+alt Owner session
+a -> b : All()
+b -> s : List in address order
+a --> f : 200 accounts
+else Member or app token
+a --> f : 403
+end
+else Recent activity
+f -> a : GET /api/v1/audit?limit=30
 alt Member or app token
 a --> f : 403
-else Cursor is not a number
-a -> b : ReadAudit
-b --> a : Refuse
-a --> f : 400
 else Owner session
 a -> b : ReadAudit [L2-009]
 b -> s : Read newest first
 s --> b : Records
 b --> a : Page and nextCursor
 a --> f : 200
-f --> p : Latest 30, no pager
 end
+end
+f --> p : Both lists, latest 30 with no pager, or load error toast
 note over a, s
-A caller passes nextCursor back for older records.
+API clients pass nextCursor as cursor for older sequences.
+Null ends paging. A nonnumeric cursor or limit outside
+1–200 returns 400. Default limit is 50.
+No mail or credentials. Housekeeping retains
+the newest 10,000 records [L2-009].
 end note
 @enduml

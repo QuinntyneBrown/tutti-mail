@@ -126,6 +126,8 @@ export function checkAlignment(root) {
   for (const [classes, schema, names] of [
     ['docs/detailed-designs/accounts/change-preferences/diagrams/class-structure.puml', 'Settings', ['Settings', 'SettingsUpdate']],
     ['docs/detailed-designs/accounts/change-preferences/diagrams/class-structure.puml', 'Account', ['Account']],
+    ...['Account', 'AuditEntry', 'Address'].map((schema) =>
+      ['docs/detailed-designs/accounts/manage-members/diagrams/class-structure.puml', schema, [schema]]),
     ['docs/detailed-designs/accounts/end-sessions/diagrams/class-structure.puml', 'SessionInfo', ['SessionInfo']],
   ]) {
     const block = schemaOf(schema);

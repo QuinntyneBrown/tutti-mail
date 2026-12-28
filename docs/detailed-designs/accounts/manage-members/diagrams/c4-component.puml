@@ -12,12 +12,12 @@ Container_Boundary(service, "TuttiMail.Server") {
   Component(a, "AccountEndpoints", "C#", "Requires owner session")
   Component(b, "AccountStore", "C#", "Changes accounts and sessions")
   Component(c, "Mailbox", "C#", "Finds enabled people")
-  Component(h, "MailEndpoints", "C#", "Exposes directory lookup")
+  Component(h, "MailEndpoints", "C#", "Session or mail.read or mail.send")
 }
 ContainerDb(s, "mail.db", "SQLite", "Accounts and audit history")
-Rel(f, a, "Requests changes")
-Rel(a, b, "Administers accounts")
+Rel(f, a, "Lists accounts, reads audit and requests changes")
+Rel(a, b, "Administers accounts and reads audit")
 Rel(b, s, "Changes accounts,\nwrites history")
-Rel(h, c, "Searches directory")
-Rel(c, s, "Reads enabled names")
+Rel(h, c, "GET /api/v1/directory?q=…")
+Rel(c, s, "First 20 enabled names and addresses in address order")
 @enduml

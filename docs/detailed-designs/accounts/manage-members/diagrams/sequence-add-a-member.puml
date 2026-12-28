@@ -36,10 +36,18 @@ alt Password under 10 characters
 f --> p : Stay in the dialog, nothing sent
 else Send
 f -> a : POST /api/v1/accounts
+break Member or app token
+a --> f : 403 forbidden
+end
 a -> b : Create for an owner session [L2-006]
+note over b
+Check local part [a-z0-9][a-z0-9._-]{0,63},
+then nonblank name (1–100, no controls),
+then password (10–256).
+end note
 alt Bad local part, name or password
 b --> a : Refuse
-a --> f : 422, or 400 for the name
+a --> f : 422 invalid_request or weak_password, or 400 invalid_request for the name
 f --> p : Server message in the dialog
 else Address taken
 b -> s : Check address
@@ -50,13 +58,19 @@ f --> p : Server message in the dialog
 else New member
 b -> s : Check address and insert
 b --> a : Account
+break Member or app token
+a --> f : 403 forbidden
+end
 a -> b : Audit account_created [L2-009]
 b -> s : Append action without mail
-a --> f : 201
+a --> f : 201 Account in household domain
+f --> p : Close any dialog and show success toast
+par Reload accounts
 f -> a : GET /api/v1/accounts
-f -> a : GET /api/v1/audit with limit 30
-a --> f : Accounts and newest records
-f --> p : Close dialog, toast and reload People
+else Reload activity
+f -> a : GET /api/v1/audit?limit=30
+end
+f --> p : Refresh both lists together or report load failure
 end
 end
 @enduml

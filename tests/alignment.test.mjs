@@ -395,3 +395,12 @@ test('notification switches, Undo toast markers and contract event types stay al
     'docs/detailed-designs/mailbox/follow-changes/README.md': '# Follow\nOnly `message.created`.\n## Requirements\n| L2 ID | Requirement |\n| --- | --- |\n| `L2-001` | First |\n',
   }, /missing event type resync/);
 });
+
+test('TM-015: the People audit class includes the remote address', () => {
+  const base = 'docs/detailed-designs/accounts/manage-members/diagrams/class-structure';
+  fails({
+    'docs/api/openapi.yaml': '    AuditEntry:\n      properties:\n        remoteAddress: { type: string }\n',
+    [base + '.puml']: 'class "AuditEntry" as audit {\n  +Action: string\n}',
+    [base + '.png']: '',
+  }, /AuditEntry is missing remoteAddress/);
+});

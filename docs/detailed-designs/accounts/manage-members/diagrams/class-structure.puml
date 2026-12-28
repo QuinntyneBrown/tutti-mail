@@ -25,6 +25,7 @@ class "AuditEntry" as type_Audit {
   +At: DateTimeOffset
   +Action: string
   +AccountAddress: string?
+  +RemoteAddress: string?
   +Detail: string?
 }
 
@@ -36,6 +37,7 @@ class "AccountStore" as type_Admin {
   +Initialised: bool
   +All(): List<Account>
   +Create(localPart: string?, displayName: string?, password: string?): Account
+  +Audit(action: string, accountAddress: string?, remote: IPAddress?, detail: string?): void
   +ReadAudit(cursor: string?, limit: int): (List<AuditEntry>, string?)
   +Administer(id: string, displayName: string?, disabled: bool?, password: string?): Account
   +Delete(id: string): Account
@@ -47,14 +49,20 @@ class "Account" as type_Account {
   +DisplayName: string
   +Role: string
   +Disabled: bool
+  +Signature: string
+  +Settings: Settings
 }
 
 class "Mailbox" as type_Mailbox {
   +Directory(text: string?): List<Address>
 }
 
-class "Address" as type_Address
+class "Address" as type_Address {
+  +Address: string
+  +Name: string?
+}
 
+type_People ..> type_Endpoints : owner session
 type_People ..> type_Audit : displays
 type_People ..> type_Account : lists
 type_Mailbox ..> type_Address : returns enabled
