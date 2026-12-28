@@ -188,3 +188,11 @@ test('account dialog rows list their states under the People arguments, and an u
   fails(row('no confirmation dialog'), /inbox: missing state busy/);
   assert.deepEqual(run(row('no confirmation dialog', '`inbox` Inbox (exploration)')).errors, []);
 });
+
+test('the mock shortcut sheet lists the same keys as the app', () => {
+  const app = "export const KEY_SHEET = [\n  ['Move', [['Open', ['↵']], ['Go to all mail', ['G', 'A']]]],\n];\n";
+  const mock = (entries) => `const KEYS = [['Move', [${entries}]]];\n`;
+  const sheets = (entries) => ({ 'web/src/app/core/commands.ts': app, 'docs/mocks/templates/dialogs.mjs': mock(entries) });
+  assert.deepEqual(run(sheets("['Open', ['↵']], ['Go to all mail', ['G', 'A']]")).errors, []);
+  fails(sheets("['Open', ['↵']]"), /missing Go to all mail/);
+});

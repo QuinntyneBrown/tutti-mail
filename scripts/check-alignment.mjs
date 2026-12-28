@@ -140,7 +140,7 @@ export function checkAlignment(root) {
     // A screen with nothing left open offers every state of its mock, under the same names.
     // A screen with only a default state may instead name the argument that opens it on its host frame.
     if (screen.states && !/O-\d+/.test(row['Open items'] ?? '')) {
-      const offered = (row['Magic Patterns frame'] ?? '').match(/`(?:state|toast|labels|password|banner|permission|manage|add|rename|reset|remove|token|revoke)=([^`]+)`/)?.[1].split(',') ?? [];
+      const offered = (row['Magic Patterns frame'] ?? '').match(/`(?:state|toast|labels|password|banner|permission|manage|add|rename|reset|remove|token|revoke|palette|shortcuts)=([^`]+)`/)?.[1].split(',') ?? [];
       if (screen.states.join() === 'default' && !offered.includes('default')) continue;
       // An exploration that Magic Patterns does not build names no state argument.
       if (row.Screen.includes('(exploration)') && !offered.length) continue;
@@ -157,6 +157,14 @@ export function checkAlignment(root) {
     const screen = manifest.screens.find((entry) => entry.id === id && entry.kind === kind);
     if (!screen || (screen.states && !screen.states.includes(state))) errors.push(`${file}: not in the mock manifest`);
   }
+
+  // The mock's shortcut sheet lists what the app's sheet lists, key for key.
+  const keys = (file, start) => [...(read(file).split(start)[1]?.split(/\]\]\];/)[0] ?? '').matchAll(/\['([^'\[\]]+)', \[('[^\]]*')\]\]/g)]
+    .map(([, name, pressed]) => `${name} = ${pressed}`);
+  const app = keys('web/src/app/core/commands.ts', 'const KEY_SHEET');
+  const mock = keys('docs/mocks/templates/dialogs.mjs', 'const KEYS =');
+  for (const key of app.filter((entry) => !mock.includes(entry))) errors.push(`mock shortcut sheet: missing ${key}`);
+  for (const key of mock.filter((entry) => !app.includes(entry))) errors.push(`mock shortcut sheet: ${key} is not in the app`);
 
   // One row per detailed design, and every L2 covered or listed with a reason.
   const designRows = table('Detailed designs');

@@ -12,14 +12,15 @@ serves the Model Context Protocol (MCP) tools over standard input and output, or
 SMTP host and port with STARTTLS, and the authority download and fingerprint.
 
 `MailApi.FromEnvironment` reads `TMAIL_URL`, `TMAIL_TOKEN` and `TMAIL_CA_FILE`. It refuses a missing
-setting or a plain HTTP address before sending the token. Its handler uses no proxy, redirect or
+setting or a plain HTTP address before sending the token, and the command exits 1. Its handler uses no proxy, redirect or
 cookie. An authority file changes whom the client trusts; certificate checks stay on. `Program`
 refuses a token given as an argument with exit code 2 and does not repeat it.
 
 `StdioServer` requests `/api/v1/me` before it serves tools, so a wrong address, certificate or token
 is reported on standard error at once. `McpEndpoint` is stateless. Each request carries its own
 bearer token, a browser cookie alone is refused with 401, and an authenticated `GET` returns 405.
-Both transports list the same `MailTools`, which call the public API so that token scopes apply.
+Both transports list the same `MailTools`: `send_mail`, `list_mail`, `search_mail`, `read_mail`, `reply_mail`,
+`label_mail`, `archive_mail` and `mark_read`, which call the public API so that token scopes apply.
 
 **Implementation** · [MailApi.cs](../../../../tools/src/TuttiMail.Client/MailApi.cs) · [Program.cs](../../../../tools/src/TuttiMail.Cli/Program.cs) · [StdioServer.cs](../../../../tools/src/TuttiMail.Mcp/StdioServer.cs) · [McpEndpoint.cs](../../../../server/src/TuttiMail.Server/Api/McpEndpoint.cs) · [connect-page.html](../../../../web/src/app/connect-page/connect-page.html)
 

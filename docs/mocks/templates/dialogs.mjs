@@ -2,9 +2,9 @@ import { D } from './data.mjs';
 import { I, href, link, btn, button, avatar, kbd, field, summary, notice, busyButton } from './ui.mjs';
 import { files, sidebar } from './mail.mjs';
 
-const KEYS = [['Move', [['Next / previous', ['J', 'K']], ['Open', ['↵']], ['Back to list', ['Esc']], ['Go to inbox', ['G', 'I']], ['Go to starred', ['G', 'S']], ['Go to sent', ['G', 'T']], ['Go to drafts', ['G', 'D']]]],
+const KEYS = [['Move', [['Next / previous', ['J', 'K', '↓', '↑']], ['Open', ['↵']], ['Back to list', ['Esc']], ['Go to inbox', ['G', 'I']], ['Go to starred', ['G', 'S']], ['Go to sent', ['G', 'T']], ['Go to drafts', ['G', 'D']], ['Go to all mail', ['G', 'A']]]],
   ['Act', [['Archive', ['E']], ['Bin', ['#']], ['Report spam', ['!']], ['Read / unread', ['U']], ['Star', ['S']], ['Label', ['L']], ['Select', ['X']], ['Undo', ['Z']]]],
-  ['Write and find', [['Write', ['C']], ['Reply', ['R']], ['Reply all', ['A']], ['Forward', ['F']], ['Send', ['⌘', '↵']], ['Search', ['/']], ['Command palette', ['⌘', 'K']], ['This sheet', ['?']]]]];
+  ['Write and find', [['Write', ['C']], ['Reply', ['R']], ['Reply all', ['A']], ['Forward', ['F']], ['Send', ['⌘', '↵']], ['Attach a file', ['⇧', '⌘', 'A']], ['Search', ['/']], ['Command palette', ['⌘', 'K']], ['This sheet', ['?']]]]];
 const keysTable = () => `<div class="keys">${KEYS.map(([h, items]) => `<section><h3>${h}</h3><dl>${items.map(([n, k]) => `<div><dt>${n}</dt><dd>${k.map(kbd).join('')}</dd></div>`).join('')}</dl></section>`).join('')}</div>`;
 
 const close = (parent) => `<a class="icon-button" data-close href="${href(parent)}" aria-label="Close" title="Close (Esc)">${I('x')}</a>`;
@@ -142,13 +142,13 @@ const action = (icon, text) => `<button type="button" class="suggest__item">${I(
 
 function panel(id,state) {
   if (id === 'drawer') return sidebar('inbox','default',true);
-  if (id === 'shortcuts') return keysTable() + '<p class="help">On Windows, use Ctrl for ⌘. Turn off single keys in Settings.</p>';
+  if (id === 'shortcuts') return keysTable() + '<p class="help">On Windows, use Ctrl for ⌘. Single-key shortcuts can be turned off in Settings.</p>';
   if (id === 'palette') {
     const none = state === 'no-results';
     return `<div class="palette__input">${I('command')}<input aria-label="Type a command or search" value="${none ? 'cabin keys' : 'arch'}"></div>
       ${none ? '<p>No matching commands. Try fewer words or search mail.</p>' + link('search','Search mail','no-results') :
         `<a class="suggest__item suggest__item--active" href="${href('mail-toast','success')}">${I('archive')}Archive this conversation ${kbd('E')}</a>
-        <a class="suggest__item" href="${href('archive')}">${I('archive')}Go to All mail ${kbd('G')}${kbd('A')}</a>
+        <a class="suggest__item" href="${href('archive')}">${I('archive')}Go to All mail (archive) ${kbd('G')}${kbd('A')}</a>
         <a class="suggest__item" href="${href('search')}">${I('search')}Search all mail for “arch”</a>`}`;
   }
   if (id === 'account-menu') return `<div class="menu__list">${menus[state][1].map((key) => item(...entries[key])).join('')}</div>`;

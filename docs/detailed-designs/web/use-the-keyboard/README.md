@@ -8,11 +8,18 @@ A shortcut maps a key or short key sequence to an action. The command palette is
 
 `AppShell.key` handles Control or Command with K before the single-key preference check. The palette and help dialog retain focus until dismissal. Escape closes the active interaction. The shell leaves ordinary typing to inputs, editable content and the composer. The composer handles Control or Command with Enter for Send.
 
-`shortcut` maps J and K to cursor movement, X to selection and Enter to opening a row. G starts a 1.5-second window for I, S, T, D or A to open Inbox, Starred, Sent, Drafts or All mail. Slash focuses search, C starts a draft and the question mark opens help.
+`shortcut` maps J and K, and the Down and Up arrows, to cursor movement, X to selection and Enter to opening a row. G starts a 1.5-second window for I, S, T, D or A to open Inbox, Starred, Sent, Drafts or All mail. Slash focuses search, C starts a draft and the question mark opens help.
 
-`Ui` resolves the current targets. E archives, the number sign bins, the exclamation mark reports spam, U toggles read, S toggles star, L opens labels and Z invokes Undo. In a conversation R, A and F open reply, reply all and forward.
+`Ui` resolves the current targets. E archives, the number sign bins, the exclamation mark reports spam, U toggles read, S toggles star, L opens labels and Z invokes Undo. With no row pointed at, an action key first points at one and acts when
+pressed again. In a conversation R, A and F open reply, reply all and forward.
 
-`Commands.available` supplies actions for the current context. `Palette` filters them and runs the highlighted choice. A mailbox change uses the same `MailStore.act` and account checks as a toolbar action.
+In the composer, Shift with Control or Command and A opens the file picker.
+
+The shortcut sheet shows `KEY_SHEET` in three groups: Move, Act, and Write and find.
+
+`Commands.available` supplies actions for the current context, listed under “Actions”, and places under “Go to”.
+`Palette` filters them by title, adds “Search all mail for …” once something is typed, and runs the highlighted
+choice. A mailbox change uses the same `MailStore.act` and account checks as a toolbar action.
 
 **Implementation** · [shortcuts.ts](../../../../web/src/app/app-shell/shortcuts.ts) · [app-shell.ts](../../../../web/src/app/app-shell/app-shell.ts) · [composer.ts](../../../../web/src/app/composer/composer.ts) · [palette.ts](../../../../web/src/app/palette/palette.ts)
 

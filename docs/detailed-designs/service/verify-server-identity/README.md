@@ -16,6 +16,10 @@ A second computer compares that value with the one shown on the server computer 
 
 `trust-windows.ps1` and `trust-macos.sh` stop on a supplied fingerprint mismatch. Check-only mode leaves trust unchanged. Unattended Windows trust requires a supplied fingerprint.
 
+`uninstall.ps1` removes the service, firewall rules, registered authority, tools path and program files. It keeps
+mail, keys and backups unless `-RemoveData` is given; without `-Force` the operator must then type `remove`, or
+nothing changes. Removing data also deletes retained backups and the data folders of failed updates.
+
 **Implementation** · [LocalAuthority.cs](../../../../server/src/TuttiMail.Server/Certificates/LocalAuthority.cs) · [AccountEndpoints.cs](../../../../server/src/TuttiMail.Server/Api/AccountEndpoints.cs) · [uninstall.ps1](../../../../installer/uninstall.ps1) · [trust-windows.ps1](../../../../installer/trust-windows.ps1) · [trust-macos.sh](../../../../installer/trust-macos.sh)
 
 **Related checks** · [NetworkAndCertificateTests.cs](../../../../server/tests/TuttiMail.Server.Tests/NetworkAndCertificateTests.cs) · [windows-test.ps1](../../../../installer/test/windows-test.ps1)

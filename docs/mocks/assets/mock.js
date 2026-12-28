@@ -228,7 +228,7 @@
         return;
       }
       const act = {
-        j: () => move(1), k: () => move(-1), e: () => leave(cursor,'archived'), '#': () => leave(cursor,'moved to the bin'),
+        j: () => move(1), k: () => move(-1), ArrowDown: () => { e.preventDefault(); move(1); }, ArrowUp: () => { e.preventDefault(); move(-1); }, e: () => leave(cursor,'archived'), '#': () => leave(cursor,'moved to the bin'),
         '!': () => leave(cursor,'marked as spam'), a: () => openDialog('compose','reply'),
         Escape: () => $('.pane__back')?.click(),
         z: () => last ? undo() : $('.toast__action')?.click(),
