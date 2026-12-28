@@ -215,3 +215,6 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
   with no Retry. A sign-out that fails shows nothing. The password dialog shows “The current password is not right.”
   under New password, where both designs mark Current password. No L2 criterion settles these, and no product code changes
   in this loop.
+- **O-24** Commits 9a26bf3 and 77db829 changed how mail lists, the reader and the composer look in the app: among
+  other things, comfortable rows are 76 px and yesterday’s rows say the hour, as the [design guide](design/README.md)
+  now records. Neither the mocks nor Magic Patterns has been compared with them.
