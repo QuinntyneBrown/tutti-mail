@@ -21,6 +21,7 @@ actor "Mailbox reader" as p
 box "Frontend — Web app" #E0F2FE
   participant "AppShell" as f
   participant "Threads" as g
+  participant "Composer" as m
 end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "MailEndpoints" as a
@@ -33,19 +34,34 @@ box "Backend — Mail database" #FFF4E5
 end box
 
 p -> f : Open a row
-f -> g : Open conversation
-g -> a : GET conversation
-a -> b : Load account copy
+f -> g : open(id)
+g -> a : GET /api/v1/conversations/{id}
+a -> b : Conversation(accountId, id)
 b -> s : Read entries
+alt Missing or another account's conversation
+s --> b : Empty
+b --> a : Not found
+a --> g : 404
+g --> f : Show reader error state
+else Found
 s --> b : Thread
 b --> a : Conversation
-a --> g : Messages
+a --> g : 200 OK
 g --> f : Reading state
+end
 alt Below 768 pixels
 f --> p : Replace list and close drawer [L2-046]
 else 768 to 1199 pixels
 f --> p : Replace list and keep rail
 else 1200 pixels or wider
 f --> p : Show pane beside populated list
+end
+opt Write or resize while editing
+p -> m : Open, minimise, expand or resize window
+alt Below 768 pixels or full screen
+m --> p : Show modal dialog and keep edited text
+else 768 pixels or wider
+m --> p : Float or minimise title bar and keep edited text
+end
 end
 @enduml

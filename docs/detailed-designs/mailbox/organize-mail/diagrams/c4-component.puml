@@ -6,8 +6,10 @@ skinparam wrapWidth 180
 title Components — Organize and remove mail
 
 Container_Boundary(client, "Web app") {
+  Component(d, "LabelDialog", "Angular", "Toggles labels on a selection")
+  Component(p, "LabelsPage", "Angular", "Creates, edits and deletes labels")
   Component(f, "MailStore", "Angular", "Changes rows and offers Undo")
-  Component(g, "LabelStore", "Angular", "Edits personal labels")
+  Component(g, "LabelStore", "Angular", "Loads and saves personal labels")
 }
 Container_Boundary(service, "TuttiMail.Server") {
   Component(a, "MailEndpoints", "C#", "Accepts labels and actions")
@@ -15,8 +17,11 @@ Container_Boundary(service, "TuttiMail.Server") {
   Component(c, "Housekeeping", "C#", "Expires old copies")
 }
 ContainerDb(s, "mail.db", "SQLite", "Stores counts and associations")
+Rel(d, f, "Applies label action via Ui")
+Rel(d, g, "Reads personal labels")
+Rel(p, g, "Creates, edits and removes")
 Rel(f, a, "Posts actions")
-Rel(g, a, "Saves label")
+Rel(g, a, "Loads, saves and deletes labels")
 Rel(a, b, "Runs account change")
 Rel(b, s, "Writes atomically")
 Rel(c, s, "Removes expired entries")

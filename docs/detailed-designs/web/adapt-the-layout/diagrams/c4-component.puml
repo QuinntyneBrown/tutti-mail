@@ -8,19 +8,21 @@ title Components — Adapt the mailbox to the screen
 Container_Boundary(client, "Web app") {
   Component(f, "AppShell", "Angular", "Adapts panes and focus")
   Component(g, "Threads", "Angular", "Tracks active conversation")
+  Component(m, "Composer", "Angular", "Floats, expands or fills narrow screens")
 }
 Container_Boundary(service, "TuttiMail.Server") {
   Component(a, "MailEndpoints", "C#", "Serves conversation")
-  Component(h, "AccountEndpoints", "C#", "Returns display preferences")
+  Component(h, "AccountEndpoints", "C#", "Reads and updates display preferences")
   Component(b, "Mailbox", "C#", "Reads account entries")
-  Component(c, "AccountStore", "C#", "Loads preferences")
+  Component(c, "AccountStore", "C#", "Loads and saves preferences")
 }
 ContainerDb(s, "mail.db", "SQLite", "Account and thread state")
 Rel(f, g, "Observes open thread")
+Rel(f, m, "Hosts across widths")
 Rel(g, a, "Requests mail")
 Rel(a, b, "Gets conversation")
 Rel(b, s, "Reads entries")
-Rel(f, h, "Loads settings via SessionStore")
-Rel(h, c, "Resolves account")
-Rel(c, s, "Reads settings")
+Rel(f, h, "Loads and updates settings via SessionStore")
+Rel(h, c, "Resolves and updates account")
+Rel(c, s, "Reads and writes settings")
 @enduml

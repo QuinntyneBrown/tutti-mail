@@ -258,6 +258,14 @@ export function checkAlignment(root) {
     }
   }
 
+  // Editing a label starts with that label's own colour selected (L2-033).
+  const editPage = read('docs/mocks/pages/labels/edit.html');
+  const editedName = editPage.match(/<input id="name"[^>]*value="([^"]+)"/)?.[1];
+  const editedColour = editedName && editPage.match(new RegExp(`<span class="tag tag--(\\w+)">${editedName}</span>`))?.[1];
+  if (editedColour && !new RegExp(`role="radio" aria-checked="true" aria-label="${editedColour}"`).test(editPage)) {
+    errors.push(`docs/mocks/pages/labels/edit.html: editing ${editedName} does not preselect its ${editedColour} colour`);
+  }
+
   // One row per detailed design, and every L2 covered or listed with a reason.
   const designRows = table('Detailed designs');
   const covered = new Set();
@@ -277,8 +285,8 @@ export function checkAlignment(root) {
   }
   // A design's diagrams draw every Angular class its Implementation line links. The pairs named here are
   // known to be missing (O-37); remove each as it is drawn.
-  const undrawn = new Set(['organize-mail:LabelsPage', 'organize-mail:LabelDialog', 'respond-to-mail:SettingsMail',
-    'save-a-draft:RecipientField', 'save-a-draft:Connection', 'adapt-the-layout:Composer', 'use-the-keyboard:Composer']);
+  const undrawn = new Set(['respond-to-mail:SettingsMail',
+    'save-a-draft:RecipientField', 'save-a-draft:Connection', 'use-the-keyboard:Composer']);
   for (const file of designFiles.filter((name) => /^docs\/detailed-designs\/[^/]+\/[^/]+\/README\.md$/.test(name))) {
     const folder = path.posix.dirname(file);
     const diagrams = designFiles.filter((name) => name.startsWith(`${folder}/diagrams/`) && name.endsWith('.puml')).map(read).join('\n');

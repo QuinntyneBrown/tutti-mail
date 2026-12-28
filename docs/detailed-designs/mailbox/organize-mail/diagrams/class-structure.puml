@@ -13,6 +13,20 @@ skinparam classAttributeIconSize 0
 hide empty members
 title Class structure — Organize and remove mail
 
+class "LabelsPage" as type_Page {
+  +editing: WritableSignal<string or null>
+  +removing: WritableSignal<string or null>
+  +edit(label: Label): void
+  +save(): Promise<void>
+  +remove(label: Label): Promise<void>
+}
+
+class "LabelDialog" as type_Dialog {
+  +state(id: string): "true" | "mixed" | "false"
+  +toggle(id: string): void
+  +manage(): void
+}
+
 class "MailStore" as type_Act {
   +rows: WritableSignal<Row[]>
   +act(action: Action, rows: Row[], labelId?: string, quiet?: boolean): Promise<boolean>
@@ -58,6 +72,9 @@ class "Housekeeping" as type_HK {
   +StartAsync(cancellationToken: CancellationToken): Task
 }
 
+type_Page --> type_Labels : edits through
+type_Dialog --> type_Labels : reads own labels from
+type_Dialog ..> type_Act : toggles label via Ui
 type_Act --> type_Labels : uses names from
 type_MailApiRoutes ..> type_Organize : calls
 type_Organize ..> type_Action : resolves

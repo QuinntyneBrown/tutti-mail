@@ -15,10 +15,17 @@ title Class structure — Adapt the mailbox to the screen
 
 class "AppShell" as type_Shell {
   +reading: Signal<boolean>
+  +solo: Signal<boolean>
   +compact: Signal<boolean>
   +writing: Signal<boolean>
   +key(event: KeyboardEvent): void
   +skip(): void
+}
+
+class "Composer" as type_Composer {
+  +modal: Signal<boolean>
+  +min: Signal<boolean>
+  +measure(): void
 }
 
 class "Threads" as type_Threads {
@@ -39,6 +46,7 @@ class "Compose" as type_Compose {
 class "SessionStore" as type_Session {
   +account: WritableSignal<Account or null>
   +start(): Promise<void>
+  +update(change: AccountChange): Promise<void>
   +reload(): Promise<void>
   +signOut(): Promise<void>
 }
@@ -59,7 +67,9 @@ class "Conversation" as type_Thread {
 }
 
 type_Shell --> type_Threads : observes
-type_Shell --> type_Compose : preserves draft in
+type_Shell --> type_Composer : hosts
+type_Shell --> type_Compose : observes open draft in
+type_Composer --> type_Compose : preserves edited text in
 type_Shell --> type_Session : reads density from
 type_Shell --> type_Theme : initializes
 type_Frame ..> type_Thread : returns

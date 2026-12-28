@@ -20,6 +20,8 @@ hide footbox
 actor "Mailbox reader" as p
 box "Frontend — Web app" #E0F2FE
   participant "AppShell" as f
+  participant "SessionStore" as u
+  participant "Theme" as t
 end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "AccountEndpoints" as h
@@ -31,19 +33,31 @@ box "Backend — Mail database" #FFF4E5
   database "mail.db" as s
 end box
 
-p -> f : Open app
-f -> h : Reload account settings
-h -> c : Resolve account
-c -> s : Load preferences
-s --> c : Settings
+opt Choose theme or density
+p -> u : Select System, Light, Dark or density [L2-047]
+u -> h : PATCH /api/v1/account
+h -> c : Update account settings
+c -> s : Save preferences
+s --> c : Account
 c --> h : Account
-h --> f : Appearance settings [L2-047]
-f -> f : Apply density and selected or system theme
+h --> u : 200 OK
+u --> t : Updated theme
+t -> t : Pin data-theme or clear for System
+u --> f : Apply compact or comfortable density
+end
+p -> f : Open or reload app
+f -> u : start()
+u -> h : GET /api/v1/session
+h --> u : Account settings
+u --> t : Saved theme
+t -> t : Apply saved or device colour scheme
 p -> f : Skip to mail
-f -> f : Focus main content
+f -> f : Focus main content [L2-047]
 opt Narrow screen
 p -> f : Open drawer
-f -> f : Make covered controls inert
-f --> p : Show the drawer over the page
+f -> f : Make header and main content inert
+f --> p : Show drawer over the page
+p -> f : Choose destination, press Escape or tap scrim
+f -> f : Close drawer and restore page controls
 end
 @enduml

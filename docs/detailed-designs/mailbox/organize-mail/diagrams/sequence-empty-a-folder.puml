@@ -32,23 +32,38 @@ box "Backend — Mail database" #FFF4E5
 end box
 
 p -> f : Confirm Empty Bin or Spam
-loop Until no remaining messages
-f -> a : GET up to 200 messages in that folder
-a --> f : Remaining IDs
+loop Until an empty page or a failed request
+f -> a : GET /api/v1/messages?label=bin|spam&limit=200
+alt Read failed
+a --> f : Error
+f -> f : Stop requesting batches
+else Page returned
+a --> f : Up to 200 message IDs
 opt Nonempty batch
-f -> a : POST deleteForever [L2-034]
-a -> b : Check session and folder [L2-032]
-alt Eligible
-b -> s : Delete entries and search rows
+f -> a : POST /api/v1/actions (deleteForever) [L2-034]
+a -> b : Apply(isSession, deleteForever) [L2-032]
+alt Caller is an app token
+b --> a : Forbidden
+a --> f : 403
+f -> f : Stop requesting batches
+else Web session
+b -> s : Resolve batch entries in write transaction
+alt Missing target or entry outside Spam and Bin
+s --> b : Missing or ineligible (roll back batch)
+b --> a : Reject batch
+a --> f : 404 or 400
+f -> f : Stop requesting batches
+else All entries in Spam or Bin
+b -> s : Delete entries, search rows and record events
 s --> b : Commit
 b --> a : Changed IDs
-a --> f : Batch complete
-else Refused
-b --> a : Reject batch
-a --> f : 403 for an app token, 400 outside Spam and Bin
-f -> f : Stop requesting batches
+a --> f : 200 OK
 end
 end
 end
-f --> p : Refresh counts or report failure
+end
+end
+f -> a : Refresh current folder list
+a --> f : First page
+f --> p : Show empty folder or report error (no Undo)
 @enduml

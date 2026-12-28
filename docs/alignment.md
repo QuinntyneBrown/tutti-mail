@@ -252,9 +252,9 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
 - **O-36** On Mail and keys, the mocks and Magic Patterns do not carry the undo delay to the send notices, which
   always count from the same sample, and neither carries “Group replies into conversations” from Appearance to the
   mail lists. L2-027 gives the delay rule; the lists with grouping off are only the Inbox `ungrouped` state.
-- **O-37** Some designs link an Angular class in their Implementation line that no diagram draws: `LabelsPage` and
-  `LabelDialog` (organize mail), `SettingsMail` (reply or forward), `RecipientField` and `Connection` (write a draft),
-  and `Composer` (adapt the layout, use the keyboard). `check-alignment.mjs` allows just these.
+- **O-37** Some designs link an Angular class in their Implementation line that no diagram draws: `SettingsMail`
+  (reply or forward), `RecipientField` and `Connection` (write a draft), and `Composer` (use the keyboard).
+  `check-alignment.mjs` allows just these.
 - **O-38** The service writes its request line (method, route pattern, status, time) only for a request that ends
   without an error: a refusal such as a failed sign-in or `wrong_host` throws past the logging step, and only a
   failure of 500 or above is logged, without method or route. L2-061 asks for request entries after “a sign-in,
