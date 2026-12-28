@@ -1,0 +1,20 @@
+@use '../../styles/mixins';
+
+// .field inside .stack--sm in the design system's specimens: the label close to its control, the message under it,
+// also in a narrow column.
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.form-field__message,
+.form-field__counter {
+  margin-top: var(--space-1);
+}
+// Out of the flow, so that it leaves no gap, but still there to be heard when words arrive.
+.form-field__message--empty {
+  @include mixins.visually-hidden;
+}

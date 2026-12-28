@@ -1,0 +1,13 @@
+<tm-form-field label="Name" [help]="help()" [error]="error()" [limit]="limit()">
+  <input tmControl #box [value]="value()" [required]="required()" (blur)="seen = box.value" />
+</tm-form-field>
+<p id="outside">Only you see this.</p>
+<tm-form-field label="Notes" [limit]="200">
+  <textarea tmControl id="notes" aria-describedby="outside" [formControl]="reactive"></textarea>
+</tm-form-field>
+<tm-form-field label="Time zone">
+  <select tmControl required [(ngModel)]="model">
+    <option>Toronto</option>
+    <option>London</option>
+  </select>
+</tm-form-field>

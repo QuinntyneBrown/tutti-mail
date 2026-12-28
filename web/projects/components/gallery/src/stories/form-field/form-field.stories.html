@@ -1,0 +1,57 @@
+<div class="column">
+  @if (shows('help') || story() === 'state-default') {
+    <tm-form-field label="Name" help="Shown on outgoing mail.">
+      <input tmControl [formControl]="name" />
+    </tm-form-field>
+  }
+  @if (shows('error')) {
+    <div class="stack">
+      <a tmErrorLink="gallery-name">Enter a display name.</a>
+      <tm-form-field label="Name" help="Shown on outgoing mail." [error]="correction()">
+        <input tmControl id="gallery-name" #typedName [value]="typed()" (input)="typed.set(typedName.value)" />
+      </tm-form-field>
+    </div>
+  }
+  @if (shows('counter')) {
+    <tm-form-field label="Name" limit="40">
+      <input tmControl maxlength="40" value="Sam" />
+    </tm-form-field>
+  }
+  @if (shows('state-invalid')) {
+    <tm-form-field label="Name" error="Enter a display name.">
+      <input tmControl value="Sam" />
+    </tm-form-field>
+  }
+  @if (shows('state-required')) {
+    <tm-form-field label="Name" help="Shown on outgoing mail.">
+      <input tmControl required value="Sam" />
+    </tm-form-field>
+  }
+  @if (shows('state-disabled')) {
+    <tm-form-field label="Name" help="Shown on outgoing mail.">
+      <input tmControl [formControl]="off" />
+    </tm-form-field>
+  }
+  @if (shows('two-columns')) {
+    <!-- Each message stays under its own input, however long it is. -->
+    <div class="pair">
+      <tm-form-field label="Name" error="Enter a display name of at least one letter or number.">
+        <input tmControl />
+      </tm-form-field>
+      <tm-form-field label="Address" help="quinntyne.and.a.very.long.unbroken.address@home.arpa" limit="64">
+        <input tmControl value="quinntyne@home.arpa" />
+      </tm-form-field>
+    </div>
+  }
+  @if (shows('controls')) {
+    <tm-form-field label="Time zone" help="Used for the times on your mail.">
+      <select tmControl>
+        <option>Toronto</option>
+        <option>London</option>
+      </select>
+    </tm-form-field>
+    <tm-form-field label="Message" limit="200">
+      <textarea tmControl rows="3" maxlength="200">Thank you.</textarea>
+    </tm-form-field>
+  }
+</div>

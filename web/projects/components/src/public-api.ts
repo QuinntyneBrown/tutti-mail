@@ -14,6 +14,8 @@ export * from './lib/code-block/code-inline';
 export * from './lib/container/container';
 export * from './lib/description-list/description-list';
 export * from './lib/divider/divider';
+export * from './lib/form-field/field-control';
+export * from './lib/form-field/form-field';
 export * from './lib/icon/icon';
 export * from './lib/inline-message/error-link';
 export * from './lib/inline-message/inline-message';

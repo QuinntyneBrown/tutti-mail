@@ -60,7 +60,7 @@ reached by hovering or tabbing.
 | radio-group | Vertical, Horizontal, Cards | checked, invalid | Tab enters the checked option. Arrows move and select within the group. | – | – | open |
 | switch | Label left, Label right, Description | on, off | Space changes the checked state. The accessible name stays constant. | – | – | open |
 | file-upload | Button, Drop zone, File list | dragging, uploading, failed | Tab reaches the chooser. Enter opens the native picker. Remove acts on one file. | – | – | open |
-| form-field | Help, Error, Counter | invalid, required | The label focuses its input. Tab skips the description. | – | – | open |
+| form-field | Help, Error, Counter | invalid, required | The label focuses its input. Tab skips the description. | `src/lib/form-field/form-field.spec.ts` (11) | [stories](gallery/src/stories/form-field/form-field.stories.html) | done |
 | form-layout | Single, Two columns, Inline, Actions, Error summary | submitting, invalid | Tab follows the reading order. Enter submits. Focus the error summary on failure. | – | – | open |
 | top-bar | Search, Actions, Tabs, Compact | expanded | Tab goes from menu to search to account. Slash focuses search outside text fields. | – | – | open |
 | sidebar | Grouped, Collapsible, Badges, Icons | current, expanded | Tab follows the links. Enter opens the mailbox. Escape closes the phone drawer. | – | – | open |
@@ -121,15 +121,14 @@ reached by hovering or tabbing.
   form specimens do. A `tm-spinner` beside the button is one (the `spinner/with-action` story).
 - A button's `loadingLabel` that is longer than its words widens it while it waits, against the spinner's "Keep
   the original action width". Leave the label off and put it in the spinner until the button is revisited.
-- `@angular/forms` is not yet a dependency. The first form control adds it (a peer in the library's
-  `package.json`, a dependency in `web/package.json`).
 - `tm-shortcut` draws the caps on the surface colour. The menu, tooltip, toast and compose button put caps on
   other surfaces; the round that builds each decides whether the cap needs an inherited-colour form.
 - The shortcut sheet is a dialog listing `tm-shortcut` rows (`.keys` in `components.css`). Story it, and test
   that Escape closes it, when the dialog is built.
-- The form field and text field are to show their help and errors with `small[tmInlineMessage]`, and the form
-  layout's error summary its links with `a[tmErrorLink]`. The inline message stories style a native input until
-  the text field exists.
+- The text field, textarea and select are to use `tm-form-field` and `tmControl`, which draws `.control` at the
+  medium size; their rounds add what they need (sizes, readonly, prefix, icon, placeholder, grow). The form
+  layout's error summary takes its links from `a[tmErrorLink]`. The inline message stories still style a native
+  input of their own.
 - `tm-container` offers only the gaps and alignment the catalog draws. `components.css` also has `.stack--sm` and
   `--lg` and `.cluster--between` and `--end`; the round that needs one adds it.
 - The composer's recipients in the app (`.person`, with a portrait and an outside-address warning) and the
@@ -271,3 +270,7 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     with a link or button answers the pointer; metadata is muted. An item has no disabled state of its own (its
     link or button does), actions sit beside the link and never inside it, and two lines become one in a list at
     least 36rem wide, as the layout rule asks.
+37. **The form field's Error variant draws an error on a control that is not marked invalid**: red words, a neutral
+    edge and no `aria-invalid`, which only the Invalid state has. Reading: any `error` marks the control invalid.
+    The counter ("3 of 40") is read with its control through `aria-describedby` and is not announced on each key;
+    it stops nothing, so the page sets `maxlength` where the limit is hard.

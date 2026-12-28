@@ -1,0 +1,4 @@
+{
+  "variants": ["help", "error", "counter", "two-columns", "controls", "all"],
+  "states": ["default", "invalid", "required", "disabled"]
+}

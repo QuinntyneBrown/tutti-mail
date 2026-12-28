@@ -1,0 +1,15 @@
+<label class="form-field__label" [attr.for]="control()?.controlId()"
+  >{{ label() }}{{ control()?.required() ? ' (required)' : '' }}</label
+>
+<ng-content />
+<!-- Kept in place with no words, so that an error arriving later is heard. -->
+<small
+  class="form-field__message"
+  [class.form-field__message--empty]="!message()"
+  [id]="messageId"
+  [tmInlineMessage]="invalid() ? 'error' : 'hint'"
+  >{{ message() }}</small
+>
+@if (limit() !== null) {
+  <small class="form-field__counter" [id]="counterId">{{ control()?.length() ?? 0 }} of {{ limit() }}</small>
+}
