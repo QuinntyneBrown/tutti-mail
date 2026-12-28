@@ -1,0 +1,72 @@
+<!-- Links and buttons show their own hover, focus and active. J and K work in the interactive story. -->
+<div class="column" [class.column--wide]="story() === 'wide'">
+  @if (shows('simple')) {
+    <ul tmList aria-label="People">
+      <li tmListItem>Sam</li>
+      <li tmListItem>Avery</li>
+    </ul>
+  }
+  @if (shows('two-lines') || story() === 'wide') {
+    <ul tmList="two-lines" aria-label="Messages">
+      <li tmListItem>Sam <span tmListMeta>Thermostat schedule</span></li>
+      <li tmListItem>Avery <span tmListMeta>Thermostat schedule</span></li>
+    </ul>
+  }
+  @if (shows('avatar')) {
+    <ul tmList="avatar" aria-label="People with portraits">
+      <li tmListItem><tm-avatar tmListMedia name="Sam Okafor" tone="blue" /> Sam</li>
+      <li tmListItem><tm-avatar tmListMedia name="Sam Okafor" tone="blue" /> Avery</li>
+    </ul>
+  }
+  @if (shows('interactive')) {
+    <ul tmList="interactive" shortcuts aria-label="Conversations">
+      <li tmListItem>
+        <a tmLink [href]="here()">Sam</a>
+        <span tmListActions><button tmButton="ghost" type="button" aria-label="Archive Sam">Archive</button></span>
+      </li>
+      <li tmListItem>
+        <a tmLink [href]="here()">Avery</a>
+        <span tmListActions><button tmButton="ghost" type="button" aria-label="Archive Avery">Archive</button></span>
+      </li>
+    </ul>
+  }
+  @if (shows('dividers')) {
+    <ul tmList="dividers" aria-label="People, ruled">
+      <li tmListItem>Sam</li>
+      <li tmListItem>Avery</li>
+    </ul>
+  }
+  @if (story() === 'state-selected') {
+    <ul tmList="two-lines" aria-label="Messages">
+      <li tmListItem selected>Sam <span tmListMeta>Thermostat schedule</span></li>
+      <li tmListItem>Avery <span tmListMeta>Thermostat schedule</span></li>
+    </ul>
+    <ul tmList="interactive" aria-label="Conversations">
+      <li tmListItem selected><a tmLink [href]="here()">Sam</a></li>
+      <li tmListItem><a tmLink [href]="here()">Avery</a></li>
+    </ul>
+  }
+  @if (story() === 'state-disabled') {
+    <ul tmList="interactive" aria-label="Conversations">
+      <li tmListItem>
+        <a tmLink [href]="here()" disabled>Sam</a>
+        <span tmListActions><button tmButton="ghost" type="button" aria-label="Archive Sam" disabled>Archive</button></span>
+      </li>
+      <li tmListItem><a tmLink [href]="here()">Avery</a></li>
+    </ul>
+  }
+  @if (story() === 'wrapping') {
+    <ul tmList="dividers" aria-label="Long names">
+      <li tmListItem selected>
+        <tm-avatar tmListMedia name="Quinntyne Brown" />
+        <a tmLink [href]="here()">quinntyne.and.a.very.long.unbroken.address&#64;home.arpa</a>
+        <span tmListMeta>The thermostat schedule for every room, the garage and the workshop</span>
+        <span tmListActions>
+          <button tmButton="ghost" type="button">Archive</button>
+          <button tmButton="ghost" type="button">Mark unread</button>
+        </span>
+      </li>
+      <li tmListItem>Everyone else who shares the address at home</li>
+    </ul>
+  }
+</div>

@@ -1,0 +1,16 @@
+<ul [tmList]="variant()" [shortcuts]="shortcuts()" aria-label="People">
+  <li tmListItem [selected]="selected()">
+    <span tmListMedia class="portrait" aria-hidden="true">SO</span>
+    <a href="#sam" (click)="$event.preventDefault()">Sam</a>
+    <span tmListMeta>Thermostat schedule</span>
+    <span tmListActions><button type="button" aria-label="Archive Sam" (click)="archived = archived + 1">Archive</button></span>
+  </li>
+  <li tmListItem>Kitchen</li>
+  <li tmListItem>
+    <a aria-disabled="true">Riley</a>
+  </li>
+  <li tmListItem>
+    <a href="#avery">Avery</a>
+    <span tmListActions><input aria-label="Note" /></span>
+  </li>
+</ul>

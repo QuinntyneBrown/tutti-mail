@@ -1,0 +1,9 @@
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+// The other stories are as narrow as a list beside the reading pane.
+.column:not(.column--wide) {
+  max-width: var(--size-448);
+}

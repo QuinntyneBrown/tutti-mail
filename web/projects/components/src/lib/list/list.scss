@@ -1,0 +1,18 @@
+// The design system draws the list as a .stack--sm. Its items style themselves.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+// Two lines become one where the list is wide. A measured container cannot size itself from its items.
+:host(.list--two-lines) {
+  width: 100%;
+  container-type: inline-size;
+}
+:host([hidden]) {
+  display: none;
+}

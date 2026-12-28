@@ -1,0 +1,4 @@
+{
+  "variants": ["simple", "two-lines", "avatar", "interactive", "dividers", "wide", "wrapping", "all"],
+  "states": ["selected", "disabled"]
+}

@@ -1,0 +1,6 @@
+@if (selected()) {
+  <span class="list__state">{{ selectedLabel() }}</span>
+}
+<ng-content select="[tmListMedia]" />
+<span class="list__text"><ng-content />&ngsp;<ng-content select="[tmListMeta]" /></span>
+<ng-content select="[tmListActions]" />

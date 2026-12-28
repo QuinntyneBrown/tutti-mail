@@ -1,0 +1,76 @@
+@use '../../styles/mixins';
+
+:host {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+// As .list--dividers: a line above every item but the first.
+:host(.list__item--dividers) {
+  border-radius: 0;
+}
+:host(.list__item--dividers:not(:first-child)) {
+  padding-top: var(--space-2);
+  border-top: var(--line) solid var(--color-border-default);
+}
+
+// Only an item that does something answers the pointer.
+::ng-deep .list__item:hover:has(> .list__text a[href], > .list__text button:enabled) {
+  background: var(--color-bg-hover);
+}
+// The edge marks the selection where the fill is too faint to.
+::ng-deep .list__item.list__item--selected {
+  background: var(--color-bg-selected);
+  box-shadow: inset calc(2 * var(--line)) 0 0 var(--color-accent);
+}
+.list__state {
+  @include mixins.visually-hidden;
+}
+
+// The text takes the room that is left; actions go below it where there is too little.
+.list__text {
+  flex: 1 1 var(--size-144);
+  min-width: 0;
+}
+:where(:host) ::ng-deep > :where(.list__media) {
+  flex: none;
+}
+:where(:host) ::ng-deep > :where(.list__actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+:where(:host) ::ng-deep .list__text > :where(.list__meta) {
+  display: block;
+  color: var(--color-fg-muted);
+}
+// A link is a target of its own, at least as tall as a small one.
+:where(:host.list__item--interactive) ::ng-deep > .list__text > :where(a) {
+  display: inline-block;
+  min-height: var(--target-min);
+}
+// One line when the list is wide.
+@container (min-width: 36rem) {
+  :where(:host.list__item--two-lines) ::ng-deep .list__text > :where(.list__meta) {
+    display: inline;
+    margin-inline-start: var(--space-3);
+  }
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+// Forced colours drop the fill and the shadow, so the chosen item is outlined in the system's colour.
+@media (forced-colors: active) {
+  ::ng-deep .list__item.list__item--selected {
+    outline: var(--focus-ring-width) solid Highlight;
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+}

@@ -18,6 +18,8 @@ export * from './lib/icon/icon';
 export * from './lib/inline-message/error-link';
 export * from './lib/inline-message/inline-message';
 export * from './lib/link/link';
+export * from './lib/list/list';
+export * from './lib/list/list-item';
 export * from './lib/progress-bar/progress-bar';
 export * from './lib/shortcut/shortcut';
 export * from './lib/skeleton/skeleton';

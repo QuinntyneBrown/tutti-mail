@@ -79,7 +79,7 @@ reached by hovering or tabbing.
 | divider | Horizontal, Vertical, Label | – | A separator stays outside the tab sequence. | `src/lib/divider/divider.spec.ts` (5) | [stories](gallery/src/stories/divider/divider.stories.html) | done |
 | container | Container, Grid, Stack, Cluster | – | Preserve DOM order through every grid change. | `src/lib/container/container.spec.ts` (8) | [stories](gallery/src/stories/container/container.stories.html) | done |
 | table | Default, Dense, Sortable, Selectable, Actions, Sticky, Expandable, Responsive | loading, empty, error, selected | Tab reaches sort and row controls. Arrows scroll the labelled region. | – | – | open |
-| list | Simple, Two lines, Avatar, Interactive, Dividers | selected | Tab visits actions. J and K move through messages when shortcuts are enabled. | – | – | open |
+| list | Simple, Two lines, Avatar, Interactive, Dividers | selected | Tab visits actions. J and K move through messages when shortcuts are enabled. With `shortcuts` on, and only while focus is in the list (open question 35). | `src/lib/list/list.spec.ts` (11) | [stories](gallery/src/stories/list/list.stories.html) | done |
 | description-list | Horizontal, Vertical | – | Read each term before its value. Tab reaches copy actions only. | `src/lib/description-list/description-list.spec.ts` (7) | [stories](gallery/src/stories/description-list/description-list.stories.html) | done |
 | avatar | Image, Initials, Icon, Group, Status | – | Keep decorative portraits outside the tab order. | `src/lib/avatar/avatar.spec.ts` (11), `avatar-group.spec.ts` (2) | [stories](gallery/src/stories/avatar/avatar.stories.html) | done |
 | badge | Neutral, Info, Success, Warning, Danger, Solid, Count | – | Expose the status as text without adding a tab stop. | `src/lib/badge/badge.spec.ts` (4) | [stories](gallery/src/stories/badge/badge.stories.html) | done |
@@ -261,3 +261,13 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
 34. **"Values that can be copied" has no copy part** in the guide's anatomy or specimens. Reading: the list only
     places what a value holds; a native button (the mocks' icon button) goes to the end of the row, and
     `tm-code-block` with `copy` may sit in a value. The page does the copying and says how it went.
+35. **The list's keyboard rule does not say who listens for J and K.** Reading, as question 2: `ul[tmList]`
+    handles them only with `shortcuts` on and focus inside it, moving focus between the items' links or buttons,
+    and marks the key with `preventDefault`. A page that also listens on the document, as the app does, must leave
+    a handled key alone when it adopts the list. Selecting, opening and archiving stay the page's.
+36. **The list guide draws no rows.** `components.css` styles only the dividers: text has no inset, a selected or
+    hovered item is shown by tinting the whole specimen, and metadata looks like the primary text. Reading: a
+    small inset; selected takes the selected fill, a 2 px accent edge and the hidden word "Selected"; only an item
+    with a link or button answers the pointer; metadata is muted. An item has no disabled state of its own (its
+    link or button does), actions sit beside the link and never inside it, and two lines become one in a list at
+    least 36rem wide, as the layout rule asks.
