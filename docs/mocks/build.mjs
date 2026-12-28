@@ -68,11 +68,15 @@ function content(example) {
   if (id === 'inbox' && ['empty','zero'].includes(state)) classes.push('app--solo');
   if (state === 'compact') classes.push('app--compact');
   const banner = notifications(example.id,example.state);
-  const body = mail ? mailbox(id,state,banner) : settings(page,state,banner);
+  let body = mail ? mailbox(id,state,banner) : settings(page,state,banner);
+  // The blocked permission message sits on the ordinary settings page, whose switch must not turn on.
+  if (example.id === 'permission' && example.state === 'warning') body = body.replace('aria-checked="false"', 'aria-checked="false" data-stays-off');
+  // A banner that says the server is offline has the sidebar say so too, as the app does.
+  const connection = example.id === 'mail-banner' && example.state === 'persistent' ? 'offline' : state;
   const showWrite = mail && id !== 'conversation' && state !== 'selected' && example.id !== 'compose';
   return `<div class="${classes.join(' ')}"${modal ? ' inert aria-hidden="true"' : ''}>
   ${skip}
-  ${sidebar(id,state)}
+  ${sidebar(id,connection)}
   ${topbar(state,query)}
   <main class="main" id="main" tabindex="-1">${body}</main>
   ${showWrite ? `<a class="fab" href="${href('compose')}" aria-label="Write">${I('pencil')}</a>` : ''}

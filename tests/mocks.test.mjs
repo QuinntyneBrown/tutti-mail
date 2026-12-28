@@ -212,3 +212,17 @@ test('TM-025: a refused archive is reported, with nothing to undo', () => {
   assert.match(toasts, /Conversation could not be archived\./);
   assert.doesNotMatch(toasts, /toast__action/);
 });
+
+// Traces to: L2-052
+test('TM-043: while the browser blocks notifications, pressing the switch leaves it off', () => {
+  for (const page of ['pages/notifications/blocked.html', 'notifications/permission/warning.html'])
+    assert.match(read(page), /role="switch" aria-checked="false" data-stays-off/, page);
+  assert.doesNotMatch(read('pages/notifications/default.html'), /data-stays-off/);
+});
+
+// Traces to: L2-050
+test('TM-031: an offline banner and the sidebar agree that the server cannot be reached', () => {
+  const sidebar = read('notifications/mail-banner/persistent.html').match(/<nav class="sidebar[\s\S]*?<\/nav>/)[0];
+  assert.match(sidebar, /Can’t reach M5/);
+  assert.doesNotMatch(sidebar, /On your network/);
+});

@@ -71,6 +71,14 @@ await step('swipe right archives, a short swipe does nothing', async (page, cont
   await swipe(240);
   await page.waitForFunction((n) => document.querySelectorAll('.rows .row:not(.row--gone)').length === n, before - 1);
 }, { viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
+await step('TM-043: a blocked browser keeps the notification switch off', async (page) => {
+  for (const [screen, state] of [['notifications', 'blocked'], ['permission', 'warning']]) {
+    await page.goto(at(screen, state));
+    const toggle = page.getByRole('switch', { name: 'Tell me about new mail' });
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-checked'), 'false', `${screen} ${state}`);
+  }
+});
 await step('reduced motion leaves no long animation', async (page) => {
   await page.goto(at('inbox', 'arrive'));
   assert.ok((await page.locator('.row--arriving').evaluate((e) => parseFloat(getComputedStyle(e).animationDuration))) < 0.01);

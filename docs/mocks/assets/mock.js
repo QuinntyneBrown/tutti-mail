@@ -132,6 +132,7 @@
       const row = t.closest('.row') || cursor || $('.row--open');
       if (t.matches('.row__pick')) return t.setAttribute('aria-checked', row.classList.toggle('row--checked'));
       if (t.matches('[role="switch"]')) {
+        if (t.matches('[data-stays-off]')) return;
         t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true');
         return;
       }
