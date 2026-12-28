@@ -18,17 +18,20 @@ async function open(address: string) {
 describe('gallery', () => {
   afterEach(() => delete document.documentElement.dataset['theme']);
 
-  it('draws every registered story by its address (TM-042)', async () => {
-    for (const [id, load] of Object.entries(registry)) {
+  // Each component gets its own result and the same timeout as the library grows.
+  for (const [id, load] of Object.entries(registry)) {
+    it(`draws every ${id} story by its address (TM-042)`, async () => {
       const names = storyNames(await load());
+      expect(names.length, id).toBeGreaterThan(0);
       expect(new Set(names).size, id).toBe(names.length);
       for (const name of names) {
+        expect(name.trim(), id).not.toBe('');
         const host = await open(`?story=${id}/${name}`);
         expect(host.querySelector('[data-story] > * > *'), `${id}/${name}`).not.toBeNull();
         expect(host.querySelector('h1')?.textContent).toBe(`${id}/${name}`);
       }
-    }
-  });
+    });
+  }
 
   it('shows a story in either theme (TM-042)', async () => {
     await open('?story=icon/md&theme=dark');
@@ -42,6 +45,14 @@ describe('gallery', () => {
     const links = [...host.querySelectorAll('a')].map((link) => link.getAttribute('href'));
     expect(links).toContain('?story=icon/all');
     expect(links).toContain('?story=icon/all&theme=dark');
+    const addresses = new Set(links);
+    for (const [id, load] of Object.entries(registry)) {
+      for (const name of storyNames(await load())) {
+        const address = `?story=${id}/${name}`;
+        expect(addresses.has(address), address).toBe(true);
+        expect(addresses.has(`${address}&theme=dark`), `${address} in Night`).toBe(true);
+      }
+    }
   });
 
   it('says so when no story has the address (L2-047)', async () => {

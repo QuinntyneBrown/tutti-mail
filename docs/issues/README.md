@@ -11,3 +11,4 @@ Start with the [issue template](TEMPLATE.md) and follow the [definition of done]
 | [005 — Draw the new logo everywhere](005-new-logo.md) | — | Completed | 2 hours |
 | [006 — Keep focus with the keyboard cursor](006-keyboard-row-feedback.md) | J39 | Completed | 1 day |
 | [007 — Verify an early SMTP disconnect](007-smtp-close-check.md) | J31 | Completed | 1 hour |
+| [008 — Check gallery stories one component at a time](008-gallery-checks.md) | J43 | Completed | 1 day |

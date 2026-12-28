@@ -18,6 +18,13 @@ Browser checks cover breakpoint edges through 1920 pixels in both themes. Access
 The phone composer slides up as a unit. The [recipient check](../../../../e2e/tests/polish.spec.ts)
 reads the centers of the To label and first chip in one frame so the slide cannot change their relative position.
 
+The component gallery gives each variant and state a link in each theme. Its
+[rendering tests](../../../../web/projects/components/gallery/src/app/app.spec.ts)
+take one component at a time from the registry. Each test checks that the story list is
+nonempty and unique, opens each address and looks for the named heading and rendered content.
+The five-second test timeout applies independently to each component, so adding a component
+does not consume another's time.
+
 **Implementation** · [app-shell.scss](../../../../web/src/app/app-shell/app-shell.scss) · [sidebar.scss](../../../../web/src/app/sidebar/sidebar.scss) · [settings.scss](../../../../web/src/app/settings/settings.scss) · [composer.ts](../../../../web/src/app/composer/composer.ts) · [theme.ts](../../../../web/src/app/core/theme.ts) · [settings-appearance.html](../../../../web/src/app/settings-appearance/settings-appearance.html) · [_base.scss](../../../../web/src/styles/_base.scss)
 
 **Related checks** · [every-page.spec.ts](../../../../e2e/tests/every-page.spec.ts) · [design.test.mjs](../../../../tests/design.test.mjs)
