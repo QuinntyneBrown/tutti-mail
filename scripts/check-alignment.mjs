@@ -227,6 +227,12 @@ export function checkAlignment(root) {
     if (select && !/\sdisabled\b/.test(select)) errors.push(`${file}: Select all is enabled with nothing to select`);
   }
 
+  // With nothing in a list there is nothing to read, so the list has the room (L2-038).
+  for (const file of list('docs/mocks/pages').filter((name) => /\/(empty|zero|no-results)\.html$/.test(name)).sort()) {
+    const page = read(file);
+    if (page.includes('class="list__scroll"') && !/class="app [^"]*\bapp--solo\b/.test(page)) errors.push(`${file}: an empty list keeps the reading pane`);
+  }
+
   // The composer's notices sit by Send, under the message, as Magic Patterns draws them.
   for (const file of list('docs/mocks/dialogs/compose').filter((name) => name.endsWith('.html')).sort()) {
     const page = read(file);

@@ -9,7 +9,7 @@ A mailbox view selects a folder, a personal label or search results. A row can r
 `MailStore.open` selects the view and reuses cached rows while it refreshes. Sent always shows individual messages. Other mail can group by conversation. A draft opens in the composer. Select all targets the loaded rows.
 
 `MailEndpoints` accepts page sizes from 1 to 200 with a default of 50. `Mailbox.Messages` orders by date and entry number, newest first. `Mailbox.Conversations` uses the latest match and conversation ID. A message or conversation page carries the full count of matches and a cursor, which
-becomes null at the end. A limit outside that range, or a cursor the service did not give, returns 400.
+becomes null at the end. A limit outside that range, or a malformed cursor such as `bad`, returns 400.
 Drafts come from `GET /api/v1/drafts`, newest change first, with a cursor and no count, so the toolbar shows
 the number loaded.
 

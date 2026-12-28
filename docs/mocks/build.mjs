@@ -65,7 +65,8 @@ function content(example) {
   const classes = ['app'];
   if (!mail) classes.push('app--page');
   if (id === 'conversation') classes.push('app--reading');
-  if (id === 'inbox' && ['empty','zero'].includes(state)) classes.push('app--solo');
+  // With nothing in the list there is nothing to read, so the list has the room.
+  if (mail && ['empty','zero','no-results'].includes(state)) classes.push('app--solo');
   if (state === 'compact') classes.push('app--compact');
   const banner = notifications(example.id,example.state);
   let body = mail ? mailbox(id,state,banner) : settings(page,state,banner);

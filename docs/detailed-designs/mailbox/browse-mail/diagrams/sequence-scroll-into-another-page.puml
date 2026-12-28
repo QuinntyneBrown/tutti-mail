@@ -41,7 +41,7 @@ a --> g : 400 [L2-031]
 g -> g : Keep loaded rows
 else Limit accepted
 a -> b : Continue after last sort key
-alt Cursor the service did not give
+alt Malformed cursor
 b --> a : Invalid
 a --> g : 400 [L2-031]
 g -> g : Keep loaded rows

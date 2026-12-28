@@ -270,6 +270,12 @@ test('a list with nothing loaded cannot select all', () => {
   assert.doesNotMatch(run(page('disabled')).errors.join('\n'), /Select all/);
 });
 
+test('an empty list gives up the reading pane', () => {
+  const page = (classes) => ({ 'docs/mocks/pages/inbox/empty.html': `<div class="${classes}"><div class="list__scroll"></div></div>` });
+  fails(page('app '), /keeps the reading pane/);
+  assert.doesNotMatch(run(page('app app--solo')).errors.join('\n'), /reading pane/);
+});
+
 test('the preference classes name every setting of the contract', () => {
   const contract = 'components:\n  schemas:\n    Settings:\n      type: object\n      properties:\n        theme: { type: string }\n        density: { type: string }\n    Other:\n      type: object\n';
   const diagram = (members) => ({

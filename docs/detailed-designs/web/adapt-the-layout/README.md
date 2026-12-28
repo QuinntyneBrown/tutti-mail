@@ -10,7 +10,8 @@ The mailbox shares one navigation area, list, reader and message editor across s
 
 At 360 to 767 pixels the drawer replaces fixed navigation. Reading replaces the list, writing fills the screen and settings tabs scroll within their row. At 768 to 1199 pixels a rail remains, settings links wrap and the editor can float or expand.
 
-From 1200 pixels a populated Inbox can show navigation, list and reader together. Minimizing and restoring the editor keeps the draft in `Compose`. Reduced motion removes the 220 ms wait for a departing row.
+From 1200 pixels a populated Inbox can show navigation, list and reader together. A view with nothing in it, such as an empty folder
+or a search with no results, hides the reading pane at every width that has one, so the list has the room. Minimizing and restoring the editor keeps the draft in `Compose`. Reduced motion removes the 220 ms wait for a departing row.
 
 Browser checks cover breakpoint edges through 1920 pixels in both themes. Accessibility checks exercise the configured WCAG 2.2 A and AA rules at 360 and 1280 pixels. Contrast checks also cover the design colors.
 

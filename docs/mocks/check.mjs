@@ -45,6 +45,56 @@ await step('L2-038: Select all ticks every loaded row and needs a list', async (
   await page.getByRole('heading', { name: '12 selected' }).waitFor();
   assert.equal(await page.locator('.row__pick[aria-checked="true"]').count(), 12);
 });
+await step('L2-038: ticking rows brings up the selection toolbar, and clearing them takes it away', async (page) => {
+  const toolbar = page.locator('.list > .toolbar');
+  await page.goto(at('inbox'));
+  await page.locator('.row__pick').first().click();
+  await toolbar.getByRole('heading', { name: '1 selected' }).waitFor();
+  assert.ok(await toolbar.getByRole('button', { name: 'Archive' }).isVisible());
+  await page.locator('.row__pick').nth(1).click();
+  await toolbar.getByRole('heading', { name: '2 selected' }).waitFor();
+  await page.locator('.row__pick').first().click();
+  await page.locator('.row__pick').nth(1).click();
+  await toolbar.getByRole('button', { name: 'Select all' }).waitFor();
+  await page.keyboard.press('j');
+  await page.keyboard.press('x');
+  await toolbar.getByRole('heading', { name: '1 selected' }).waitFor();
+  await page.goto(at('inbox', 'selected'));
+  await page.locator('.row--checked .row__pick').first().click();
+  await toolbar.getByRole('heading', { name: '2 selected' }).waitFor();
+  await toolbar.getByRole('button', { name: 'Archive' }).click();
+  await toolbar.getByRole('button', { name: 'Select all' }).waitFor();
+  await page.keyboard.press('z');
+  assert.equal(await page.locator('.row--checked').count(), 0, 'undo brings the rows back unticked');
+});
+await step('L2-032: unstarring in Starred takes the row out of the list', async (page) => {
+  await page.goto(at('starred'));
+  const before = await count(page);
+  await page.locator('.row__star').first().click();
+  assert.equal(await count(page), before - 1);
+  await page.goto(at('inbox'));
+  const all = await count(page);
+  await page.locator('.row__star').first().click();
+  assert.equal(await count(page), all, 'other views keep it');
+});
+await step('L2-038: a view with nothing in it gives the list the room', async (page) => {
+  for (const [screen, state] of [['inbox', 'empty'], ['starred', 'empty'], ['bin', 'empty'], ['label', 'empty'], ['search', 'no-results']]) {
+    await page.goto(at(screen, state));
+    assert.ok(!(await page.locator('.pane').isVisible()), `${screen} ${state}`);
+  }
+  await page.goto(at('drafts', 'error'));
+  assert.ok(await page.locator('.pane').isVisible(), 'a failed view keeps the pane');
+});
+await step('L2-032: an empty view hides no other folder’s count', async (page) => {
+  const inbox = page.locator('.sidebar .nav__item[title="Inbox"] .nav__count');
+  const drafts = page.locator('.sidebar .nav__item[title="Drafts"] .nav__count');
+  await page.goto(at('starred', 'empty'));
+  assert.equal(await inbox.textContent(), '3');
+  assert.equal(await drafts.textContent(), '2');
+  await page.goto(at('inbox', 'empty'));
+  assert.equal(await inbox.count(), 0, 'an empty Inbox has nothing unread');
+  assert.equal(await drafts.textContent(), '2');
+});
 await step('L2-044: Reply all under a conversation opens a reply to everyone', async (page) => {
   await page.goto(at('conversation'));
   await page.getByRole('button', { name: 'Reply all', exact: true }).click();

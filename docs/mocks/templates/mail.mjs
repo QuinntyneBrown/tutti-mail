@@ -44,7 +44,7 @@ export const sidebar = (screen, state, open = false) => `
 <nav class="sidebar ${open ? 'sidebar--open' : ''}" aria-label="${open ? 'Mailboxes' : 'Primary'}">
   <a class="sidebar__brand" aria-label="Tutti Mail inbox" href="${href('inbox')}"><span class="sidebar__lockup">${BRAND.lockup}</span><span class="sidebar__mark">${BRAND.mark}</span></a>
   <a class="compose-button" href="${href('compose')}" aria-label="Write">${I('pencil')}<span class="compose-button__text">Write</span>${kbd('C')}</a>
-  <ul class="nav">${NAV.map(([s, name, icon, n]) => `<li><a class="nav__item ${s === screen || (s === 'inbox' && screen === 'conversation') ? 'nav__item--current' : ''}" href="${href(s)}" aria-label="${name}" title="${name}">${I(icon)}<span class="nav__name">${name}</span>${n && !['zero', 'empty'].includes(state) ? `<span class="nav__count" role="img" aria-label="${s === 'inbox' && marksRead(screen, state) ? 2 : n} ${s === 'drafts' ? 'drafts' : 'unread'}">${s === 'inbox' && marksRead(screen, state) ? 2 : n}</span>` : ''}</a></li>`).join('')}</ul>
+  <ul class="nav">${NAV.map(([s, name, icon, n]) => `<li><a class="nav__item ${s === screen || (s === 'inbox' && screen === 'conversation') ? 'nav__item--current' : ''}" href="${href(s)}" aria-label="${name}" title="${name}">${I(icon)}<span class="nav__name">${name}</span>${n && !(s === 'inbox' && screen === 'inbox' && ['zero', 'empty'].includes(state)) ? `<span class="nav__count" role="img" aria-label="${s === 'inbox' && marksRead(screen, state) ? 2 : n} ${s === 'drafts' ? 'drafts' : 'unread'}">${s === 'inbox' && marksRead(screen, state) ? 2 : n}</span>` : ''}</a></li>`).join('')}</ul>
   <div class="nav__heading"><span>Labels</span><a class="icon-button icon-button--sm" href="${href('labels')}" aria-label="Manage labels">${I('sliders-horizontal')}</a></div>
   <ul class="nav nav--labels">${Object.entries(D.labels).map(([id, [name, c]]) => `<li><a class="nav__item ${screen === 'label' && id === 'garden' ? 'nav__item--current' : ''}" href="${href('label')}" title="${name}"><span class="nav__dot nav__dot--${c}"></span><span class="nav__name">${name}</span></a></li>`).join('')}</ul>
   <a class="server" href="${href('connect')}" aria-label="Connection help" title="Connection help">${I(state === 'offline' ? 'wifi-off' : 'house')}<span class="server__text"><b>${state === 'offline' ? 'Can’t reach M5' : 'On your network'}</b><small>M5.local</small></span></a>
@@ -247,7 +247,10 @@ export function mailbox(id, state, banner = '') {
   const filter = id === 'search' && state !== 'empty' ? `<div class="filters" role="group" aria-label="Search filters">
     <a class="chip chip--on" href="${href('inbox')}" aria-label="Clear search">${state === 'no-results' ? 'boiler warranty' : 'from:sam'} ${I('x','icon--sm')}</a>
     <span class="chip">has:attachment</span><span class="chip">is:unread</span><span class="chip">Any date</span></div>` : '';
-  return `<section class="list" aria-label="${title}">${toolbar(id, listState, title, count, state)}${banner}
+  // Ticking or clearing rows swaps between the two toolbars (L2-038).
+  const spare = body.startsWith('<ul class="rows">')
+    ? `<template data-toolbar>${toolbar(id, listState === 'selected' ? 'default' : 'selected', title, listState === 'selected' ? items.length : 0, state).replace(/<(\/?)h1\b/g, '<$1b')}</template>` : '';
+  return `<section class="list" aria-label="${title}">${toolbar(id, listState, title, count, state)}${spare}${banner}
     ${['spam','bin'].includes(id) ? `<p class="note">${I('clock', 'icon--sm')}Mail here is removed for good after 30 days.</p>` : ''}
     ${filter}<div class="list__scroll" tabindex="0" role="region" aria-label="${title} messages">${body}</div></section>
     ${pane(id, state, count)}`;

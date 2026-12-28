@@ -177,9 +177,31 @@
     // Archiving takes mail out of the Inbox only; elsewhere the row stays (L2-032).
     const inInbox = () => ['inbox', 'conversation', 'mail-banner', 'mail-toast'].includes(screenId());
     const checked = () => visible().filter((row) => row.classList.contains('row--checked'));
-    const countChecked = () => {
-      const title = $('.toolbar--selection .toolbar__title');
-      if (title) title.textContent = `${checked().length} selected`;
+    // The toolbar and the idle pane follow what is ticked (L2-038).
+    const syncSelection = () => {
+      const count = checked().length, spare = $('template[data-toolbar]'), shown = $('.list > .toolbar');
+      if (spare && shown.classList.contains('toolbar--selection') !== count > 0) {
+        const next = spare.content.firstElementChild.cloneNode(true);
+        // Its title is no heading until it shows, so that a page has one.
+        const title = next.querySelector('.toolbar__title'), heading = document.createElement(shown.querySelector('.toolbar__title').tagName);
+        heading.className = title.className;
+        heading.textContent = title.textContent;
+        title.replaceWith(heading);
+        spare.content.replaceChildren(shown);
+        spare.before(next);
+      }
+      const title = $('.list > .toolbar--selection .toolbar__title');
+      if (title) title.textContent = `${count} selected`;
+      const idle = $('.pane--idle .idle > p:first-of-type');
+      if (idle) idle.textContent = count ? `${count} selected` : 'Pick a conversation to read it here';
+      const write = $('.fab');
+      if (write) write.hidden = count > 0;
+    };
+    // A row leaves the list, and the keyboard moves to its neighbour.
+    const drop = (target) => {
+      const items = visible(), at = items.indexOf(target);
+      target.style.height = target.offsetHeight + 'px'; void target.offsetHeight; target.classList.remove('row--cursor'); target.classList.add('row--gone');
+      if (cursor === target) { cursor = null; const next = items[at + 1] || items[at - 1]; if (next) { cursor = next; next.classList.add('row--cursor'); next.querySelector('.row__link')?.focus(); } }
     };
     // A discarded draft and a message deleted for good cannot be brought back, so neither offers Undo.
     const leave = (targets, verb) => {
@@ -188,12 +210,8 @@
       const draft = isDraft(targets[0]), many = targets.length > 1;
       const subject = many ? `${targets.length} ${draft ? 'drafts' : 'conversations'}` : draft ? 'Draft' : 'Conversation';
       if (verb === 'archived' && !inInbox()) { last = null; return showToast(`${subject} archived.`, 'Undo'); }
-      for (const target of targets) {
-        const items = visible(), at = items.indexOf(target);
-        target.style.height = target.offsetHeight + 'px'; void target.offsetHeight; target.classList.remove('row--cursor'); target.classList.add('row--gone');
-        if (cursor === target) { cursor = null; const next = items[at + 1] || items[at - 1]; if (next) { cursor = next; next.classList.add('row--cursor'); next.querySelector('.row__link')?.focus(); } }
-      }
-      countChecked();
+      targets.forEach(drop);
+      syncSelection();
       if (draft || verb === 'deleted') {
         last = null;
         showToast(`${subject} ${draft ? 'discarded' : 'deleted'}.`);
@@ -207,8 +225,11 @@
     const acting = (run) => () => (targets().length ? run(targets()) : move(1));
     const undo = () => {
       if (!last) return $('.toast')?.remove();
-      for (const row of last) { row.classList.remove('row--gone', 'row--swiping', 'row--swiping-left'); row.style.height = ''; }
-      last = null; countChecked(); $('.toast')?.remove();
+      for (const row of last) {
+        row.classList.remove('row--gone', 'row--swiping', 'row--swiping-left', 'row--checked'); row.style.height = '';
+        row.querySelector('.row__pick')?.setAttribute('aria-checked', 'false');
+      }
+      last = null; syncSelection(); $('.toast')?.remove();
     };
     // The label picker's icons, kept from the page as built: every list has all three ticks (L2-033).
     const ticks = Object.fromEntries(['true', 'false'].map((on) => [on, $(`.label-dialog__item[aria-checked="${on}"] svg`)?.cloneNode(true)]));
@@ -233,9 +254,18 @@
         return;
       }
       if (t.matches('[role="option"]')) return openPage('search');
-      if (t.matches('.row__star')) return t.setAttribute('aria-pressed', t.classList.toggle('row__star--on'));
+      if (t.matches('.row__star')) {
+        const on = t.classList.toggle('row__star--on');
+        t.setAttribute('aria-pressed', on);
+        // Starred lists only what is starred (L2-032).
+        if (!on && screenId() === 'starred') { drop(t.closest('.row')); syncSelection(); }
+        return;
+      }
       const row = t.closest('.row') || cursor || $('.row--open');
-      if (t.matches('.row__pick')) return t.setAttribute('aria-checked', row.classList.toggle('row--checked'));
+      if (t.matches('.row__pick')) {
+        t.setAttribute('aria-checked', row.classList.toggle('row--checked'));
+        return syncSelection();
+      }
       if (t.matches('[role="switch"]')) {
         if (t.matches('[data-stays-off]')) return;
         t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true');
