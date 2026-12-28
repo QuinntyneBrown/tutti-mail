@@ -70,7 +70,7 @@ reached by hovering or tabbing.
 | stepper | Horizontal, Vertical, Description | current, complete, error | Reading order follows the list. Tab stops only at actions. | – | – | open |
 | skip-link | Main content | focused | First Tab reveals the link. Enter moves focus to the main landmark. | `src/lib/skip-link/skip-link.spec.ts` (6) | [stories](gallery/src/stories/skip-link/skip-link.stories.html) | done |
 | command-palette | Commands | open, loading, no results | Ctrl or Command and K opens. Arrows choose. Enter runs. Escape returns. | – | – | open |
-| card | Default, Interactive, Header and footer, Media, Selected | selected | Tab reaches the action only. Enter follows its link. | – | – | open |
+| card | Default, Interactive, Header and footer, Media, Selected | selected | Tab reaches the action only. Enter follows its link. | `src/lib/card/card.spec.ts` (7) | [stories](gallery/src/stories/card/card.stories.html) | done |
 | accordion | Single, Multiple, Icon | expanded | Enter or Space on the summary toggles its details. | – | – | open |
 | dialog | Default, Destructive, Form, Scrollable, Full screen | busy, invalid, failed | Focus the safest action on open. Tab cycles inside. Escape closes and restores the opener. | – | – | open |
 | drawer | Left, Right, Bottom | open, busy | Move focus inside on open. Tab stays within the panel. Escape returns to Menu. | – | – | open |
@@ -191,3 +191,12 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     which fits as many tiles of 160 px as there is room for. Reading: `variant="grid"` looks as drawn, and
     `columns` gives it the page's 4, 8 or 12, where a child takes 4 unless the page says otherwise, so none is
     squeezed into a single narrow column.
+17. **The card guide draws no selected card and no whole-card target.** `components.css` has no selected style
+    for `.card`, so the Selected variant is told apart only by its "3 unread" badge, and the Interactive one is a
+    card holding a link. Reading: `tm-card` is never clickable itself (Tab, pointer and Enter act on its link),
+    and `selected` adds a 2 px accent edge, as `.choice--on` has, with the hidden word "Selected".
+18. **The card specimens use none of the card's own classes.** They set the heading in `<strong>` and stretch a
+    bare Edit button across the card, while `components.css` and the mocks have `.card__head` and
+    `.card__actions`, right aligned. Reading: bare content looks as the specimens do, and `tmCardHeader` and
+    `tmCardActions` look as the mocks do. A `tm-badge` in a card keeps its own width, where the specimen's
+    stretches.

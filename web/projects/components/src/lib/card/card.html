@@ -1,0 +1,7 @@
+@if (selected()) {
+  <span class="card__state">{{ selectedLabel() }}</span>
+}
+<ng-content select="[tmCardMedia]" />
+<ng-content select="[tmCardHeader]" />
+<ng-content />
+<ng-content select="[tmCardActions]" />

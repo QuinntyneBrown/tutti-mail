@@ -1,0 +1,69 @@
+<!-- The link and the button show their own hover, focus and active under the pointer and the keyboard. -->
+<div class="column">
+  @if (shows('default')) {
+    <tm-card>
+      <strong>Your account</strong>
+      Sam Okafor
+    </tm-card>
+  }
+  @if (shows('interactive')) {
+    <tm-card>
+      <strong>Your account</strong>
+      <a tmLink [href]="here()">Open profile</a>
+    </tm-card>
+  }
+  @if (shows('header-and-footer')) {
+    <section tmCard aria-labelledby="card-account">
+      <header tmCardHeader>
+        <h2 id="card-account">Your account</h2>
+        <p>Shown on outgoing mail.</p>
+      </header>
+      Sam Okafor
+      <footer tmCardActions>
+        <button tmButton type="button">Edit</button>
+      </footer>
+    </section>
+  }
+  @if (shows('media')) {
+    <tm-card>
+      <tm-avatar tmCardMedia name="Sam Okafor" tone="blue" />
+      Sam Okafor
+    </tm-card>
+  }
+  @if (shows('selected') || story() === 'state-selected') {
+    <tm-card selected>
+      <strong>Your account</strong>
+      Sam Okafor
+      <tm-badge>3 unread</tm-badge>
+    </tm-card>
+  }
+  @if (story() === 'state-disabled') {
+    <!-- A card has no disabled state of its own: its action does. -->
+    <tm-card>
+      <strong>Your account</strong>
+      <a tmLink [href]="here()" disabled>Open profile</a>
+    </tm-card>
+    <tm-card>
+      <strong>Your account</strong>
+      Sam Okafor
+      <footer tmCardActions>
+        <button tmButton type="button" disabled>Edit</button>
+      </footer>
+    </tm-card>
+  }
+  @if (story() === 'wrapping') {
+    <section tmCard selected aria-labelledby="card-long">
+      <img tmCardMedia [src]="picture" alt="A plain square" width="640" height="160" />
+      <header tmCardHeader>
+        <h2 id="card-long">Quinntyne and everyone else who shares the address at home</h2>
+        <p>quinntyne.and.a.very.long.unbroken.address.for.another.computer&#64;home.arpa</p>
+      </header>
+      <a tmLink="standalone" [href]="here()" arrow>Open the profile of everyone who shares this address</a>
+      <footer tmCardActions>
+        <button tmButton="ghost" type="button">Sign out on every other device</button>
+        <button tmButton type="button">Change the display name</button>
+        <button tmButton="primary" type="button">Save changes</button>
+      </footer>
+    </section>
+  }
+</div>

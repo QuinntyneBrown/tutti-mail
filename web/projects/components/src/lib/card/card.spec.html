@@ -1,0 +1,18 @@
+@if (native()) {
+  <ul>
+    <li tmCard [selected]="selected()">Sam Okafor</li>
+  </ul>
+} @else {
+  <section tmCard aria-labelledby="account" [selected]="selected()">
+    <footer tmCardActions>
+      <button type="button" (click)="edits = edits + 1">Edit</button>
+    </footer>
+    <a href="#profile">Open profile</a>
+    <p class="details">Sam Okafor</p>
+    <header tmCardHeader>
+      <h2 id="account">Your account</h2>
+      <p>Shown on outgoing mail.</p>
+    </header>
+    <span tmCardMedia>SO</span>
+  </section>
+}

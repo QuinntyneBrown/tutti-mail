@@ -1,0 +1,4 @@
+{
+  "variants": ["default", "interactive", "header-and-footer", "media", "selected", "wrapping", "all"],
+  "states": ["selected", "disabled"]
+}

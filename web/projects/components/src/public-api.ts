@@ -3,6 +3,8 @@ export * from './lib/avatar/avatar';
 export * from './lib/avatar/avatar-group';
 export * from './lib/badge/badge';
 export * from './lib/button/button';
+export * from './lib/card/card';
+export * from './lib/card/card-parts';
 export * from './lib/container/container';
 export * from './lib/divider/divider';
 export * from './lib/icon/icon';
