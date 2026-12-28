@@ -11,23 +11,28 @@ covers how they sign in; [Grant and revoke app access](../../accounts/authorize-
 `MailTools` publishes `send_mail`, `list_mail`, `search_mail`, `read_mail`, `reply_mail`, `label_mail`,
 `archive_mail` and `mark_read`, each with a schema that allows no undeclared field. `Arguments` checks a call
 against that schema before anything runs, and an unknown tool is answered with the list of tools. A refused call
-says what to do next: which access is missing, how to get current IDs, or that nothing was sent.
+names the offending argument or says what to do next: which access is missing, how to get current IDs, or that nothing was sent.
 
-`list_mail` reads Inbox when neither a folder nor a label is named. Lists and searches return 20 summaries by
+`list_mail` reads Inbox, newest first, when neither a folder nor a label is named, and can list unread mail only.
+A label alone covers ordinary mail. A search query has 1 to 500 characters. Lists and searches return 20 summaries by
 default, at most 50, with a total and `next_cursor`. `read_mail` returns at most 20,000 UTF-16 code units of text
 and 100 attachment descriptions, with `next_offset`, never ends a page inside a surrogate pair and does not mark
 the message read.
 
 `send_mail` and `reply_mail` take up to 200,000 characters and an optional idempotency key. `MailApi` waits 200 ms
 between at most 50 checks of a pending submission and reports the last state. `label_mail` creates a missing label;
-removing one that does not exist changes nothing. Changes report the IDs that changed.
+removing one that does not exist changes nothing. Changes take 1 to 100 message IDs and report the IDs that changed.
+`archive_mail` removes Inbox membership. `mark_read` marks read unless `read` is false.
 
-`Untrusted.Wrap` puts a warning before one line of JSON between two markers that carry a new random number, so a
-message cannot close its own block. The MCP instructions say the same, as does the [Tutti guide](../../../tutti.md).
+`Untrusted.Wrap` puts a warning before one line of JSON between two markers that carry a new random number of
+16 hexadecimal digits, so a message cannot close its own block. The MCP instructions say the same, as does the [Tutti guide](../../../tutti.md).
 
 `Commands` runs `send`, `list`, `search`, `read`, `reply` and `wait-for`. Text comes from `--body`, `--body-file` or
-standard input; `send` and `reply` upload each `--attach` file first. With `--json`, lists, searches, reads and a
-successful wait say `untrustedMail: true` with the warning. In text mode, a warning comes first, sender lines of a
+standard input; `send` and `reply` upload each `--attach` file first, and `reply --all` includes the visible
+recipients. Both body options, no recipient or more than 2,000,000 characters on standard input exit 2 and send
+nothing. `list` and `search` print 20 messages, `--limit` takes 1 to 200 and `--cursor` continues.
+With `--json`, lists, searches, reads and a
+successful wait say `untrustedMail: true` with the warning, and pages put their array in `messages`. In text mode, a warning comes first, sender lines of a
 read start with `|`, and control and direction override characters are removed. Exit codes are 0 for success, 1 for
 a failure, 2 for wrong use and 3 when `wait-for` runs out of time, with diagnostics on standard error.
 

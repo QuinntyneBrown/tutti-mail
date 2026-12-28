@@ -23,6 +23,9 @@ class AccountEndpoints {
   -CanSignInLocally(context: HttpContext, options: ServerOptions): bool
   -SignedIn(context: HttpContext, accounts: AccountStore, account: Account): object
 }
+class RateLimiter {
+  +Blocked(address: IPAddress): TimeSpan?
+}
 class ServerOptions {
   +LocalAutoSignIn: bool
 }
@@ -33,5 +36,6 @@ class AccountStore {
 SessionStore ..> SetupStatus : reads
 SessionStore ..> AccountEndpoints : HTTPS
 AccountEndpoints ..> ServerOptions : checks
+AccountEndpoints ..> RateLimiter : asks
 AccountEndpoints ..> AccountStore : uses
 @enduml

@@ -38,7 +38,9 @@ else Configured
   opt Eligible startup outside /signin
     client -> api : POST /session/local
     api -> api : Check peer, host, origin and credentials (L2-071)
-    alt Eligible with enabled owner
+    alt Address blocked
+      api --> client : 429 and Retry-After (L2-071)
+    else Eligible with enabled owner
       api -> store : Find owner, audit and start session
       store -> SQLite : Read account and save session
       SQLite --> store : Committed

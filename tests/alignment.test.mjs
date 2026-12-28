@@ -164,6 +164,18 @@ test('a class in a diagram is closed before the next begins', () => {
   fails({ [`${file}.puml`]: source(''), [`${file}.png`]: 'png' }, /class-structure\.puml: class "B" begins inside another class/);
 });
 
+test('a method a sequence diagram calls is in the class diagram', () => {
+  const dir = 'docs/detailed-designs/mailbox/browse/diagrams';
+  const files = (method) => ({
+    [`${dir}/class-structure.puml`]: `@startuml\nclass "A" as a {\n  +${method}(): Task\n}\n@enduml\n`,
+    [`${dir}/class-structure.png`]: 'png',
+    [`${dir}/sequence-x.puml`]: '@startuml\nb -> a : AttemptAsync [L2-001]\n@enduml\n',
+    [`${dir}/sequence-x.png`]: 'png',
+  });
+  assert.deepEqual(run(files('AttemptAsync')).errors, []);
+  fails(files('Failed'), /sequence-x\.puml: AttemptAsync is not in the class diagram/);
+});
+
 test('each diagram has its source and its picture', () => {
   fails({ 'docs/detailed-designs/mailbox/browse/diagrams/a.puml': '@startuml\n@enduml\n' }, /a\.png/);
 });

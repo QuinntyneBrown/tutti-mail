@@ -28,16 +28,16 @@ box "Backend — TuttiMail.Server logic" #ECFDF3
   participant "LocalAuthority" as b
 end box
 
-p -> f : Supply expected digest
+p -> f : Name the server, and optionally\nthe expected digest
 f -> a : GET /api/v1/setup/ca.crt
 a -> b : Read AuthorityPem [L2-003]
 b --> a : Public PEM
 a --> f : Certificate
 f -> f : Compute SHA-256 digest
-alt Different fingerprint
-f --> p : Refuse trust [L2-067]
-else Matching fingerprint
-f --> p : Display digest for confirmation
+f --> p : Display digest
+alt Expected digest differs
+f --> p : Report failure, change nothing [L2-067]
+else No difference
 opt Confirmed outside check-only mode
 f -> f : Register public authority
 end

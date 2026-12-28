@@ -20,10 +20,11 @@ The server trusts local users and programs while `LocalAutoSignIn` is enabled.
    `AccountEndpoints` repeats the checks against the connection address, host, configuration,
    authorization header and cookies. The POST also requires an exact HTTPS origin match.
    The checks use the connection peer even when forwarded headers are present.
-   A block from `RateLimiter` applies to local sign-in until it expires.
+   A block from `RateLimiter` applies to local sign-in until it expires: 429 with
+   `Retry-After`.
 4. `AccountStore` selects the enabled owner by role. The server audits the sign-in and
    `SignedIn` creates the usual session. The web app stores the CSRF token in memory and
-   opens the requested route. A refusal falls back to the ordinary session check.
+   opens the requested route. A refusal, 403 or 429, falls back to the ordinary session check.
 5. Sign-out ends the session and sets a secure browser-session cookie that suppresses
    automatic sign-in. A revoked session cookie also prevents automatic sign-in.
 

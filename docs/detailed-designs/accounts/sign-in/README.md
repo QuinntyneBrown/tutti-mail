@@ -6,13 +6,21 @@ A session lets a browser act for one account after sign-in. A private cookie ide
 
 ## Description
 
-`SignIn.submit` trims the address and adds the configured domain to a bare local part. `AccountEndpoints` looks up the address. `Passwords.Verify` performs Argon2id work even for a missing account.
+A password has 10 to 256 characters. Account creation and password changes refuse any other length with 422
+`weak_password`. Each stored password is a salted Argon2id hash with its own salt, never the password itself.
 
-`RateLimiter` shares a source-address failure window across passwords, app tokens and SMTP. Ten failures in 60 seconds block that address for 60 seconds. After three password failures, the account delay starts at 100 ms and doubles up to 4 seconds.
+`SignIn.submit` trims the address and adds the configured domain to a bare local part. `AccountEndpoints` looks up the address. `Passwords.Verify` performs Argon2id work even for a missing account. An unknown address, a disabled account
+and a wrong password get the same 401 and the same message. Success opens Inbox.
 
-`AccountStore.StartSession` stores the cookie secret's hash. The initial expiry is 30 days. `SignedIn` returns the CSRF value and sets a Secure, HttpOnly, SameSite Strict cookie.
+`RateLimiter` shares a source-address failure window across passwords, app tokens and SMTP. Ten failures in 60 seconds block that address for 60 seconds. IPv6 addresses of one `/64` network count as one address. While blocked,
+HTTPS answers 429 `too_many_attempts` with the remaining seconds, rounded up, in `Retry-After`, and SMTP sign-in
+answers 421. The sign-in page then says to wait, and the mock and Magic Patterns disable its button. After three password failures
+for an account, an attempt within 15 minutes of the last one waits 100 ms; each further failure doubles the delay
+up to 4 seconds, and success resets it. Ten wrong current passwords on a password change count the same way.
 
-`Authentication.UseCallers` rejects a foreign Origin on unsafe requests. A session change also requires the matching `X-CSRF-Token`. A supplied Authorization header takes precedence over the cookie.
+`AccountStore.StartSession` stores the cookie secret's hash. The initial expiry is 30 days. `SignedIn` returns the account, the CSRF value and a Secure, HttpOnly, SameSite Strict cookie for `/`.
+
+`Authentication.UseCallers` rejects a foreign Origin on unsafe requests. A session change also requires the matching `X-CSRF-Token`. A supplied Authorization header takes precedence over the cookie. Without it, a missing or expired session gets 401 `unauthenticated`.
 
 **Implementation** · [Passwords.cs](../../../../server/src/TuttiMail.Server/Accounts/Passwords.cs) · [AccountEndpoints.cs](../../../../server/src/TuttiMail.Server/Api/AccountEndpoints.cs) · [sign-in.ts](../../../../web/src/app/sign-in/sign-in.ts) · [Access.cs](../../../../server/src/TuttiMail.Server/Api/Access.cs) · [AccountStore.cs](../../../../server/src/TuttiMail.Server/Accounts/AccountStore.cs) · [RateLimiter.cs](../../../../server/src/TuttiMail.Server/Accounts/RateLimiter.cs) · [SmtpService.cs](../../../../server/src/TuttiMail.Server/Smtp/SmtpService.cs)
 

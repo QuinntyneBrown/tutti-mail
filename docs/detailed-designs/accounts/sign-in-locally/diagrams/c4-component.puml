@@ -6,10 +6,12 @@ Container_Boundary(server, "Mail server") {
   Component(auth, "Authentication", "Middleware", "Checks the request origin")
   Component(api, "AccountEndpoints", "ASP.NET Core", "Checks local eligibility and sets the cookie")
   Component(net, "PrivateNetwork", "C#", "Recognises loopback")
+  Component(limit, "RateLimiter", "C#", "Holds the block on an address")
   Component(store, "AccountStore", "C#", "Finds the owner, records sign-in and creates a session")
 }
 Rel(web, auth, "Requests local sign-in", "HTTPS")
 Rel(auth, api, "Passes request")
 Rel(api, net, "Checks peer and host")
+Rel(api, limit, "Asks whether blocked")
 Rel(api, store, "Starts owner session")
 @enduml

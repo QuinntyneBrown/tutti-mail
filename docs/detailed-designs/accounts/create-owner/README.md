@@ -10,9 +10,10 @@ Only a browser on the server computer can claim the first account. A remote brow
 
 `Setup` reads `canSetUp` and proposes `home.arpa`. `SessionStore.create` submits the form to `POST /api/v1/setup`. The endpoint checks the actual peer even when a client skips the form.
 
-`AccountStore.SetUp` trims and lowercases the domain and checks the name and password. It hashes the password before entering the write transaction. The transaction rechecks the account count before inserting the domain and owner.
+`AccountStore.SetUp` trims and lowercases the domain and checks the name and password. A password has 10 to 256 characters,
+or the answer is 422 `weak_password`. It hashes the password before entering the write transaction. The transaction rechecks the account count before inserting the domain and owner.
 
-`AccountEndpoints` records setup and starts the owner session. The app reloads setup details and displays the network URL, SMTP port and authority fingerprint before opening Inbox.
+`AccountEndpoints` records setup and starts the owner session. The app reloads setup details and displays the network URL, SMTP port with STARTTLS and authority fingerprint before opening Inbox.
 
 A refused request keeps the form and shows why above it. A domain without a dot or with an empty label returns 400,
 and setup stays available. A second setup request returns 409 `already_set_up`; the page says “This server is already

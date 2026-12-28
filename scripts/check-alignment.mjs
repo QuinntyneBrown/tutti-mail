@@ -95,6 +95,17 @@ export function checkAlignment(root) {
     }
   }
 
+  // A method a sequence diagram calls is one the design's class diagram names.
+  for (const file of designFiles.filter((name) => /\/(sequence[^/]*|startup)\.puml$/.test(name))) {
+    const classes = designFiles
+      .filter((name) => path.dirname(name) === path.dirname(file) && /\/class[^/]*\.puml$/.test(name))
+      .map(read)
+      .join('\n');
+    for (const [, method] of read(file).matchAll(/->[^:\n]*:.*?\b([A-Z][A-Za-z]*Async)\b/g)) {
+      if (!classes.includes(method)) errors.push(`${file}: ${method} is not in the class diagram`);
+    }
+  }
+
   // The tables of the matrix.
   const section = (text, title) => text.split(new RegExp(`^## ${title}$`, 'm'))[1]?.split(/^## /m)[0] ?? '';
   const table = (title) => {

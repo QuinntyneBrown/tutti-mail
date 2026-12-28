@@ -32,7 +32,7 @@ box "Backend — Data folder" #FFF4E5
   database "certs" as s
 end box
 
-c -> b : Check certificates at startup
+c -> b : Check at startup and hourly
 b -> s : Load authority and leaf
 s --> b : Existing certificates
 opt New name or under 30 days left

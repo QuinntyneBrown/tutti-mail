@@ -24,7 +24,11 @@ Every response carries the content policy, `X-Content-Type-Options: nosniff` and
 a wrong field type is refused with 400 `invalid_request`. There is no listener on port 25.
 
 `ServerApp.Problem` maps exceptions to stable codes. A failure of 500 or above is logged with the exception type and
-stack, never its message. Request logging records the method, route pattern, status and elapsed time. Search terms, actual paths and exception messages stay out of these records.
+stack, never its message. Request logging records the method, route pattern, status and elapsed time. Search terms, actual paths, mail content, file names, passwords, session cookies, token
+values and exception messages stay out of these records.
+
+The contract tests check that the routes, their session, owner and token scope rules match
+[openapi.yaml](../../../api/openapi.yaml).
 
 **Implementation** · [ServerApp.cs](../../../../server/src/TuttiMail.Server/ServerApp.cs) · [ServerOptions.cs](../../../../server/src/TuttiMail.Server/ServerOptions.cs) · [PrivateNetwork.cs](../../../../server/src/TuttiMail.Server/Network/PrivateNetwork.cs)
 

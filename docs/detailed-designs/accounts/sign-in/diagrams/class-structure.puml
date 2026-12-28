@@ -19,15 +19,18 @@ class "AccountEndpoints" as type_Endpoints {
 
 class "RateLimiter" as type_Limit {
   +Blocked(address: IPAddress): TimeSpan?
+  +AttemptAsync(address, account, verify): Task<bool>
   +Failed(address: IPAddress): void
 }
 
 class "Passwords" as type_Pw {
+  +{static} Check(password: string?): void
   +{static} Hash(password: string): string
   +{static} Verify(password: string, stored: string?): bool
 }
 
 class "AccountStore" as type_Login {
+  +FindForSignIn(address: string): (Account, Hash)?
   +StartSession(account: Account, userAgent: string?): NewSession
   +FindSession(secret: string): Identity?
 }

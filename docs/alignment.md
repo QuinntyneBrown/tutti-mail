@@ -173,8 +173,9 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
   Install tab; it has no loading placeholder on setup and sign-in. The mocks and Magic Patterns have these
   states. No L2 criterion asks for them, so they are design intent rather than shipped behaviour.
 - **O-17** Setup, sign-in and Connection help still differ in wording and layout between the mocks, Magic
-  Patterns and the app: the sign-in mock links “Forgot your password?” where the others show a help line,
-  its rate-limit state disables the button, the mock’s four connection tabs wrap to two rows at 360 px, and
+  Patterns and the app: the shipped sign-in page shows a help line where both designs link “Forgot your
+  password?”, and keeps its button usable while blocked where both designs disable “Wait 60 seconds” (L2-013
+  settles neither). The mock’s four connection tabs wrap to two rows at 360 px, and
   the mocks mark fields “(required)”. Not settled in the coverage round.
 - **O-19** The shipped app's mailbox lists differ in small ways from the mocks and Magic Patterns: it shows a “New
   mail” button when mail arrives while the list is scrolled, which neither design has, and it shows nothing when
