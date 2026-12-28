@@ -5,6 +5,8 @@ export * from './lib/badge/badge';
 export * from './lib/button/button';
 export * from './lib/divider/divider';
 export * from './lib/icon/icon';
+export * from './lib/inline-message/error-link';
+export * from './lib/inline-message/inline-message';
 export * from './lib/link/link';
 export * from './lib/shortcut/shortcut';
 export * from './lib/skeleton/skeleton';

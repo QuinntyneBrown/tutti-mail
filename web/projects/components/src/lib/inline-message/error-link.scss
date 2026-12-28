@@ -1,0 +1,13 @@
+@use '../../styles/mixins';
+
+// a.inline-error in the design system's components.css: a line of its own in the error summary.
+:host {
+  display: block;
+  min-height: var(--target-min);
+  color: var(--color-danger-fg);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+:host(:focus-visible) {
+  @include mixins.focus-ring;
+}

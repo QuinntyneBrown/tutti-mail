@@ -1,0 +1,4 @@
+{
+  "variants": ["hint", "error", "success", "error-link", "wrapping", "all"],
+  "states": ["default"]
+}

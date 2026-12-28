@@ -88,7 +88,7 @@ reached by hovering or tabbing.
 | timeline | Activity, Unread | read | Read events as an ordered list. Tab reaches linked events only. | – | – | open |
 | toast | Info, Success, Warning, Danger, Action, Stacked | leaving | Keep focus on the original task. Tab reaches Undo. Z reverses an archive. | – | – | open |
 | alert | Info, Success, Warning, Danger, Persistent, Action, Dismissible | – | Leave focus where it was. Tab reaches Retry or Dismiss. | – | – | open |
-| inline-message | Hint, Error, Success | – | Associate the message through aria-describedby. Focus the control from the error link. | – | – | open |
+| inline-message | Hint, Error, Success | – | Associate the message through aria-describedby. Focus the control from the error link. | `src/lib/inline-message/inline-message.spec.ts` (5), `error-link.spec.ts` (4) | [stories](gallery/src/stories/inline-message/inline-message.stories.html) | done |
 | progress-bar | Determinate, Indeterminate, Label, Success, Danger | – | Expose progress as a value. Keep focus on the current action. | – | – | open |
 | spinner | Standalone, Inline | – | Announce the pending action once and keep keyboard focus stable. | `src/lib/spinner/spinner.spec.ts` (5) | [stories](gallery/src/stories/spinner/spinner.stories.html) | done |
 | skeleton | Text, Title, Circle, Rectangle, Row | – | Mark the region busy. Decorative bones stay hidden from assistive technology. | `src/lib/skeleton/skeleton.spec.ts` (7) | [stories](gallery/src/stories/skeleton/skeleton.stories.html) | done |
@@ -109,6 +109,7 @@ reached by hovering or tabbing.
 | Design tokens | `docs/design-system/tokens/tokens.css`, loaded once by the host; never copied | `tests/design.test.mjs` |
 | Base styles and mixins | `src/styles/` | gallery build |
 | Icon (`svg[tmIcon]`) | `src/lib/icon/`, generated from `docs/design/icons` | `src/lib/icon/icon.spec.ts` |
+| In-page links | `src/lib/shared/follow-in-page.ts`, used by the skip link and the error link | their specs |
 | Delayed status words | `src/lib/shared/announced.ts`, used by the spinner and skeleton | their specs |
 | Test helpers | `src/testing/` | `src/testing/testing.spec.ts` |
 | Gallery | `gallery/` | `gallery/src/app/app.spec.ts` |
@@ -126,6 +127,9 @@ reached by hovering or tabbing.
   other surfaces; the round that builds each decides whether the cap needs an inherited-colour form.
 - The shortcut sheet is a dialog listing `tm-shortcut` rows (`.keys` in `components.css`). Story it, and test
   that Escape closes it, when the dialog is built.
+- The form field and text field are to show their help and errors with `small[tmInlineMessage]`, and the form
+  layout's error summary its links with `a[tmErrorLink]`. The inline message stories style a native input until
+  the text field exists.
 - Using the library in `web/src/app` is separate work. The app still has its own components and icon.
 
 ## Open questions
@@ -176,3 +180,7 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     focus, but `ds.css` puts every specimen back in the flow, so the guide's default, hover, active and
     disabled cells all show it. A native link has no disabled state, and a skip link that does nothing helps
     nobody. Reading: hidden until focused, as `components.css` has it, with no disabled state.
+15. **The inline message guide gives no announcement, and draws a success like a hint.** The specimens are a bare
+    `small`, so a "Name saved." or a new error is never heard unless focus reaches the control again (WCAG
+    4.1.3). Reading: `small[tmInlineMessage]` is a polite status region, kept in place while its words change.
+    Success keeps the guide's text colour; its words carry it.

@@ -1,0 +1,38 @@
+<div class="column">
+  @for (example of examples; track example[0]) {
+    @if (shows(example[0])) {
+      <div class="stack">
+        <label [for]="'gallery-' + example[0]">Name</label>
+        <input
+          [id]="'gallery-' + example[0]"
+          [value]="example[2]"
+          [attr.aria-invalid]="example[0] === 'error' ? 'true' : null"
+          [attr.aria-describedby]="'gallery-' + example[0] + '-help'"
+        />
+        <small [tmInlineMessage]="example[0]" [id]="'gallery-' + example[0] + '-help'">{{ example[1] }}</small>
+      </div>
+    }
+  }
+  @if (story() === 'error-link' || story() === 'all') {
+    <!-- The summary's link focuses the control and leaves the address typed in it. -->
+    <div class="stack">
+      <a tmErrorLink="gallery-address">Enter the whole address.</a>
+      <label for="gallery-address">Address</label>
+      <input id="gallery-address" value="quinntyne@home" aria-invalid="true" aria-describedby="gallery-address-help" />
+      <small tmInlineMessage="error" id="gallery-address-help">Enter the whole address.</small>
+    </div>
+  }
+  @if (story() === 'wrapping') {
+    <div class="stack">
+      <a tmErrorLink="gallery-long">
+        Check quinntyne.and.a.very.long.unbroken.address.for.another.computer@home.arpa and try again.
+      </a>
+      <label for="gallery-long">Address</label>
+      <input id="gallery-long" aria-invalid="true" aria-describedby="gallery-long-help" />
+      <small tmInlineMessage="error" id="gallery-long-help">
+        The home server has no account for quinntyne.and.a.very.long.unbroken.address.for.another.computer@home.arpa.
+        Check the spelling, or ask the person who runs the server to add it.
+      </small>
+    </div>
+  }
+</div>

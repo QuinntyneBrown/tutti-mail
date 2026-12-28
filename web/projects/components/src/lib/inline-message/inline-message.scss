@@ -1,0 +1,10 @@
+// The `small` under a field in the design system's specimens, and .inline-error from components.css. Hint and
+// success take the surrounding text colour, as the guide has them.
+:host {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:host(.inline-message--error) {
+  color: var(--color-danger-fg);
+}

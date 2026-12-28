@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, inject, input } from '@angular/core';
+import { followInPage } from '../shared/follow-in-page';
 
 /**
  * `<a tmSkipLink>Skip to content</a>`: the first thing in the page, out of sight until it has focus. Put it
@@ -25,12 +26,8 @@ export class SkipLink {
   private readonly document = inject(DOCUMENT);
 
   protected skip(event: MouseEvent): void {
-    // A click for a new tab or window is the browser's.
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const target = this.document.getElementById(this.target());
+    const target = followInPage(event, this.document, this.target());
     if (!target) return;
-    event.preventDefault();
-    if (!target.hasAttribute('tabindex') && target.tabIndex < 0) target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });
     target.scrollIntoView?.({ block: 'start' });
   }
