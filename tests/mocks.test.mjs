@@ -226,3 +226,13 @@ test('TM-031: an offline banner and the sidebar agree that the server cannot be 
   assert.match(sidebar, /Can’t reach M5/);
   assert.doesNotMatch(sidebar, /On your network/);
 });
+
+// Traces to: L2-006, L2-008
+test('TM-011: the Add a person and Rename fields keep the account name limits', () => {
+  for (const state of ['default', 'busy', 'invalid', 'failed']) {
+    const add = read(`dialogs/add-person/${state}.html`);
+    assert.match(add, /id="name"[^>]*maxlength="100"/, 'add ' + state);
+    assert.match(add, /id="address"[^>]*maxlength="64"/, 'add ' + state);
+    assert.match(read(`dialogs/rename/${state}.html`), /id="name"[^>]*maxlength="100"/, 'rename ' + state);
+  }
+});

@@ -123,9 +123,9 @@ function fields(id, state, error) {
   const told = (label) => field(label,'',{type:'password',help:'At least 10 characters. Tell them, and they can change it.',error: label === 'Password' && id === 'reset-password' ? error : ''});
   switch (id) {
     case 'add-person':
-      return field('Name','Casey Park') + field('Address',invalid ? 'avery' : 'casey',{suffix:'@home.arpa',help:'Letters, digits, dot, dash, underscore.',error}) +
+      return field('Name','Casey Park',{max:100}) + field('Address',invalid ? 'avery' : 'casey',{max:64,suffix:'@home.arpa',help:'Letters, digits, dot, dash, underscore.',error}) +
         told('Password');
-    case 'rename': return field('Name',invalid ? '' : 'Morgan Lee',{error});
+    case 'rename': return field('Name',invalid ? '' : 'Morgan Lee',{max:100,error});
     case 'change-password': return field('Current password','',{type:'password', error: state === 'wrong-password' ? WRONG_PASSWORD : ''}) + password;
     case 'reset-password': return told('Password');
     case 'new-token':

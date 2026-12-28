@@ -31,6 +31,8 @@ class "AccountEndpoints" as type_Endpoints {
 
 class "AccountStore" as type_Admin {
   +Initialised: bool
+  +Create(localPart: string?, displayName: string?, password: string?): Account
+  +ReadAudit(cursor: string?, limit: int): (List<AuditEntry>, string?)
   +Administer(id: string, displayName: string?, disabled: bool?, password: string?): Account
   +Delete(id: string): Account
 }

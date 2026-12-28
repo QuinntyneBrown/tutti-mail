@@ -42,6 +42,8 @@ a --> f : 409
 else New member
 s --> b : Account
 b --> a : Member details
+a -> b : Audit account_created [L2-009]
+b -> s : Append action without mail
 a --> f : 201
 end
 f --> p : Display result

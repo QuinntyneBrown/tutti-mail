@@ -232,7 +232,8 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
   every mock dialog, is a sheet at the bottom of the screen, where Magic Patterns and the app place it near the
   top. The mock drawer has a “Mailboxes” title and a Close button, and the mock More actions has a title, a Close
   button and becomes a bottom sheet on a phone; Magic Patterns shows the sidebar alone and a menu beside its
-  button. The mock labels error summary is a link to the field; Magic Patterns’ is plain text. These are about
+  button. The mock labels error summary is a link to the field; Magic Patterns’ is plain text. In the invalid
+  Rename dialog, Magic Patterns disables Rename while the name is empty; the mock leaves it enabled. These are about
   look, not which screens and states exist, so the coverage round changed none of them.
 - **O-31** With the long display name of the Profile `edge` state, Magic Patterns and (from its code) the app take
   the dash as a second initial and draw “Q—” in the avatar; the mock draws “Q”. No L2 criterion settles initials,
