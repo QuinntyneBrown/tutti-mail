@@ -1,0 +1,25 @@
+// The design system draws the group as .cluster. It takes only the room its buttons need, so that a row of groups
+// wraps between them; a group wider than its line wraps inside rather than overflow.
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+}
+.button-group__label {
+  min-width: 0;
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+:host ::ng-deep > .button {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:host([hidden]) {
+  display: none;
+}

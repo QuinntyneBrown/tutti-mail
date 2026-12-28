@@ -1,0 +1,4 @@
+{
+  "variants": ["segmented", "toolbar", "sizes", "label", "icons", "density", "groups", "all"],
+  "states": ["pressed", "disabled"]
+}

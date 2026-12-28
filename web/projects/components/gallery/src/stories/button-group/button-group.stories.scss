@@ -1,0 +1,11 @@
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-4);
+}
+.column > tm-container {
+  justify-self: stretch;
+  // More room between groups than within one, so that each reads as its own.
+  column-gap: var(--space-8);
+}

@@ -1,0 +1,8 @@
+<tm-button-group id="filters" [variant]="variant()" [label]="label()" [showLabel]="showLabel()">
+  <button tmButton id="all" [pressed]="filter() === 'all'" (click)="filter.set('all')">All</button>
+  <button tmButton id="unread" [pressed]="filter() === 'unread'" (click)="filter.set('unread')">Unread</button>
+</tm-button-group>
+<div tmButtonGroup id="message" label="Message" [showLabel]="showLabel()">
+  <button tmButton id="archive" (click)="archived = archived + 1">Archive</button>
+  <button tmButton id="label" disabled (click)="archived = archived + 1">Label</button>
+</div>

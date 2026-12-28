@@ -49,7 +49,7 @@ reached by hovering or tabbing.
 | Component | Variants | States | Keyboard | Tests | Story | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | button | Primary, Secondary, Ghost, Link, Danger, Leading icon, Trailing icon, Icon only, Block | loading, pressed, expanded | Enter or Space fires once. Tab advances to the next action. | `src/lib/button/button.spec.ts` (9) | [stories](gallery/src/stories/button/button.stories.html) | done |
-| button-group | Segmented, Toolbar | pressed | Tab reaches each button. Space toggles the reading density. | – | – | open |
+| button-group | Segmented, Toolbar | pressed | Tab reaches each button. Space or Enter presses it; what it changes is the host's (open question 19). | `src/lib/button-group/button-group.spec.ts` (6) | [stories](gallery/src/stories/button-group/button-group.stories.html) | done |
 | link | Inline, Standalone, External | visited | Enter follows the link. The browser owns history and visited styling. | `src/lib/link/link.spec.ts` (7) | [stories](gallery/src/stories/link/link.stories.html) | done |
 | menu | Icons, Shortcuts, Sections, Danger, Checkable | open, checked | Enter opens. Arrows and type-ahead move through items. Escape returns to More. | – | – | open |
 | text-field | Text, Email, Password, Number, Search, Prefix, Icon, Counter | required, invalid, readonly | Tab enters. Home and End move within text. Preserve paste and password managers. | – | – | open |
@@ -200,3 +200,13 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     `.card__actions`, right aligned. Reading: bare content looks as the specimens do, and `tmCardHeader` and
     `tmCardActions` look as the mocks do. A `tm-badge` in a card keeps its own width, where the specimen's
     stretches.
+19. **The button group's keyboard rule names one screen's choice.** "Space toggles the reading density" is not what
+    the guide's groups ("All, Unread" and "Archive, Label") do. Reading: Space or Enter presses the focused native
+    button and the host decides what that changes; the `button-group/density` story is a density choice. The
+    group holds no selection, and both variants are `role="group"`, not `toolbar`, which would promise the arrow
+    keys the rule does not give.
+20. **The guide draws actions as toggles.** Its Toolbar shows Archive with `aria-pressed`, so it would be read as
+    a switch that is on. Reading: only a real toggle or choice sets `pressed`; an action such as Archive does not.
+21. **The button group's label is named but never drawn.** Its anatomy has a group label and its tablet rule
+    says to keep it visible, but every specimen has only an `aria-label`. Reading: `label` always names the group,
+    and `showLabel` draws it too.

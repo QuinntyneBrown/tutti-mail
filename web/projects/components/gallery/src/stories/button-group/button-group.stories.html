@@ -1,0 +1,73 @@
+<!-- Hover, focus and active are each button's own: use the pointer and the keyboard. -->
+<div class="column">
+  @if (shows('segmented')) {
+    <tm-button-group label="Show">
+      <button tmButton [pressed]="filter() === 'all'" (click)="filter.set('all')">All</button>
+      <button tmButton [pressed]="filter() === 'unread'" (click)="filter.set('unread')">Unread</button>
+    </tm-button-group>
+  }
+  @if (shows('toolbar')) {
+    <tm-button-group variant="toolbar" label="Message">
+      <button tmButton>Archive</button>
+      <button tmButton>Label</button>
+    </tm-button-group>
+  }
+  @if (shows('sizes')) {
+    @for (size of sizes; track size) {
+      <tm-button-group [label]="'Show, ' + size">
+        <button tmButton [size]="size" [pressed]="true">All</button>
+        <button tmButton [size]="size" [pressed]="false">Unread</button>
+      </tm-button-group>
+    }
+  }
+  @if (shows('label')) {
+    <tm-button-group label="Show" showLabel>
+      <button tmButton [pressed]="filter() === 'all'" (click)="filter.set('all')">All</button>
+      <button tmButton [pressed]="filter() === 'unread'" (click)="filter.set('unread')">Unread</button>
+    </tm-button-group>
+  }
+  @if (shows('icons')) {
+    <tm-button-group variant="toolbar" label="Message">
+      <button tmButton aria-label="Archive"><svg tmIcon="archive"></svg></button>
+      <button tmButton aria-label="Delete"><svg tmIcon="trash-2"></svg></button>
+      <button tmButton aria-label="Star" [pressed]="starred()" (click)="starred.set(!starred())">
+        <svg tmIcon="star"></svg>
+      </button>
+    </tm-button-group>
+  }
+  @if (shows('density')) {
+    <tm-button-group label="Reading density" showLabel>
+      <button tmButton [pressed]="density() === 'comfortable'" (click)="density.set('comfortable')">Comfortable</button>
+      <button tmButton [pressed]="density() === 'compact'" (click)="density.set('compact')">Compact</button>
+    </tm-button-group>
+  }
+  @if (shows('groups')) {
+    <tm-container variant="cluster">
+      <tm-button-group variant="toolbar" label="Message">
+        <button tmButton>Archive this conversation</button>
+        <button tmButton>Move to another label</button>
+        <button tmButton>Report as unwanted mail</button>
+      </tm-button-group>
+      <tm-button-group variant="toolbar" label="Reply">
+        <button tmButton>Reply</button>
+        <button tmButton>Forward</button>
+      </tm-button-group>
+    </tm-container>
+  }
+  @if (story() === 'state-pressed') {
+    <tm-button-group label="Show">
+      <button tmButton [pressed]="false">All</button>
+      <button tmButton [pressed]="true">Unread</button>
+    </tm-button-group>
+  }
+  @if (story() === 'state-disabled') {
+    <tm-button-group label="Show">
+      <button tmButton disabled [pressed]="true">All</button>
+      <button tmButton disabled [pressed]="false">Unread</button>
+    </tm-button-group>
+    <tm-button-group variant="toolbar" label="Message">
+      <button tmButton disabled>Archive</button>
+      <button tmButton>Label</button>
+    </tm-button-group>
+  }
+</div>
