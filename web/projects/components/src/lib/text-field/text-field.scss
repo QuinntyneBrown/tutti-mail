@@ -1,0 +1,19 @@
+// The design system's .cluster around a specimen's field: the prefix, icon and Show button beside the input, not
+// beside the label. A long suffix takes its own line rather than squeeze the input away.
+.text-field__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+::ng-deep .text-field__row > .control {
+  flex: 1 1 var(--size-144);
+  width: auto;
+}
+.text-field__icon {
+  flex: none;
+}
+.text-field__affix {
+  max-width: 100%;
+}

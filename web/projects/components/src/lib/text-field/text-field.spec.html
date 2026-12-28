@@ -1,0 +1,17 @@
+<form (submit)="$event.preventDefault()">
+  <tm-text-field label="Name" [help]="help()" [error]="error()">
+    <input tmControl [formControl]="name" [readonly]="readonly()" [required]="required()" />
+  </tm-text-field>
+  <tm-text-field label="Password">
+    <input tmControl type="password" autocomplete="current-password" [formControl]="password" />
+  </tm-text-field>
+  <tm-text-field label="Username" prefix="@" suffix="@home.arpa" help="Letters and numbers." limit="40">
+    <input tmControl value="sam" />
+  </tm-text-field>
+  <tm-text-field label="Find" icon="search">
+    <input tmControl controlSize="lg" />
+  </tm-text-field>
+  <tm-text-field label="Delay">
+    <input tmControl type="number" controlSize="sm" [formControl]="delay" />
+  </tm-text-field>
+</form>

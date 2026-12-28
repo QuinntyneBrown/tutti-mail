@@ -1,0 +1,4 @@
+{
+  "variants": ["text", "email", "password", "number", "search", "prefix", "icon", "counter", "suffix", "sizes", "all"],
+  "states": ["default", "required", "invalid", "readonly", "disabled"]
+}

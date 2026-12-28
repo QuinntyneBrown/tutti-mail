@@ -12,6 +12,20 @@
   background: var(--color-bg-raised);
   color: var(--color-fg-default);
 }
+:host(.control--sm) {
+  min-height: var(--control-height-sm);
+  padding-inline: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+:host(.control--lg) {
+  min-height: var(--control-height-lg);
+  padding-inline: var(--space-6);
+  font-size: var(--font-size-lg);
+}
+// The browser's own placeholder grey is too faint in one theme or the other.
+:host::placeholder {
+  color: var(--color-fg-muted);
+}
 :host(:hover:not(:disabled)) {
   border-color: var(--color-fg-muted);
 }
@@ -30,7 +44,8 @@
 }
 // Text under 16 px makes some phones zoom the page when a control takes focus.
 @media (pointer: coarse) {
-  :host {
+  :host,
+  :host(.control--sm) {
     font-size: var(--font-size-lg);
   }
 }

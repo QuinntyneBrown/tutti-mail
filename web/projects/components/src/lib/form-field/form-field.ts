@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, contentChild, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, contentChild, input, signal, type Signal } from '@angular/core';
 import { InlineMessage } from '../inline-message/inline-message';
 import { FieldControl } from './field-control';
 import { FORM_FIELD, type FormFieldContext } from './form-field-context';
@@ -36,13 +36,16 @@ export class FormField implements FormFieldContext {
   });
 
   protected readonly control = contentChild(FieldControl);
-  private readonly base = `tm-form-field-${++fields}`;
+  protected readonly base = `tm-form-field-${++fields}`;
+  /** The ids of words beside the control, which a field with any reads first. */
+  protected readonly affixes: Signal<readonly string[]> = signal([]);
   protected readonly messageId = `${this.base}-message`;
   protected readonly counterId = `${this.base}-counter`;
 
   readonly invalid = computed(() => !!this.error());
   protected readonly message = computed(() => this.error() || this.help());
   readonly describedBy = computed(() => [
+    ...this.affixes(),
     ...(this.message() ? [this.messageId] : []),
     ...(this.limit() === null ? [] : [this.counterId]),
   ]);

@@ -1,0 +1,40 @@
+<label class="form-field__label" [attr.for]="control()?.controlId()"
+  >{{ label() }}{{ control()?.required() ? ' (required)' : '' }}</label
+>
+<div class="text-field__row">
+  @if (icon(); as name) {
+    <svg class="text-field__icon" [tmIcon]="name"></svg>
+  }
+  @if (prefix()) {
+    <span class="text-field__affix" [id]="prefixId">{{ prefix() }}</span>
+  }
+  <ng-content />
+  @if (suffix()) {
+    <span class="text-field__affix" [id]="suffixId">{{ suffix() }}</span>
+  }
+  @if (control(); as box) {
+    @if (box.password()) {
+      <button
+        tmButton="ghost"
+        [size]="box.controlSize()"
+        [disabled]="box.disabled()"
+        [attr.aria-label]="box.revealed() ? 'Hide password' : 'Show password'"
+        [attr.aria-controls]="box.controlId()"
+        (click)="box.reveal(!box.revealed())"
+      >
+        {{ box.revealed() ? 'Hide' : 'Show' }}
+      </button>
+    }
+  }
+</div>
+<!-- Kept in place with no words, so that an error arriving later is heard. -->
+<small
+  class="form-field__message"
+  [class.form-field__message--empty]="!message()"
+  [id]="messageId"
+  [tmInlineMessage]="invalid() ? 'error' : 'hint'"
+  >{{ message() }}</small
+>
+@if (limit() !== null) {
+  <small class="form-field__counter" [id]="counterId">{{ control()?.length() ?? 0 }} of {{ limit() }}</small>
+}

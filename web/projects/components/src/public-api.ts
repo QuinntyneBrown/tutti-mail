@@ -27,5 +27,6 @@ export * from './lib/shortcut/shortcut';
 export * from './lib/skeleton/skeleton';
 export * from './lib/skip-link/skip-link';
 export * from './lib/spinner/spinner';
+export * from './lib/text-field/text-field';
 export type { IconName } from './lib/icon/icons';
 export { ICON_NAMES } from './lib/icon/icons';

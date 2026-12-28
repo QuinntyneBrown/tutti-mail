@@ -52,7 +52,7 @@ reached by hovering or tabbing.
 | button-group | Segmented, Toolbar | pressed | Tab reaches each button. Space or Enter presses it; what it changes is the host's (open question 19). | `src/lib/button-group/button-group.spec.ts` (6) | [stories](gallery/src/stories/button-group/button-group.stories.html) | done |
 | link | Inline, Standalone, External | visited | Enter follows the link. The browser owns history and visited styling. | `src/lib/link/link.spec.ts` (7) | [stories](gallery/src/stories/link/link.stories.html) | done |
 | menu | Icons, Shortcuts, Sections, Danger, Checkable | open, checked | Enter opens. Arrows and type-ahead move through items. Escape returns to More. | – | – | open |
-| text-field | Text, Email, Password, Number, Search, Prefix, Icon, Counter | required, invalid, readonly | Tab enters. Home and End move within text. Preserve paste and password managers. | – | – | open |
+| text-field | Text, Email, Password, Number, Search, Prefix, Icon, Counter | required, invalid, readonly | Tab enters. Home and End move within text. Preserve paste and password managers. | `src/lib/text-field/text-field.spec.ts` (10) | [stories](gallery/src/stories/text-field/text-field.stories.html) | done |
 | textarea | Grow, Counter | invalid, readonly | Enter inserts a line. Tab leaves the editor. Ctrl or Command and Enter sends in the composer. | – | – | open |
 | select | Native, Placeholder | invalid | Type to match an option. Use arrows to change the native selection. | – | – | open |
 | combobox | Single, Multiple, Async | open, loading, no results | Arrows move the active option. Enter accepts. Escape closes suggestions without clearing the query. | – | – | open |
@@ -125,10 +125,11 @@ reached by hovering or tabbing.
   other surfaces; the round that builds each decides whether the cap needs an inherited-colour form.
 - The shortcut sheet is a dialog listing `tm-shortcut` rows (`.keys` in `components.css`). Story it, and test
   that Escape closes it, when the dialog is built.
-- The text field, textarea and select are to use `tm-form-field` and `tmControl`, which draws `.control` at the
-  medium size; their rounds add what they need (sizes, readonly, prefix, icon, placeholder, grow). The form
-  layout's error summary takes its links from `a[tmErrorLink]`. The inline message stories still style a native
-  input of their own.
+- The textarea and select are to use `tm-form-field` and `tmControl` as `tm-text-field` does. `tmControl` has the
+  three sizes (`controlSize`) and the placeholder colour; their rounds add what is left (grow, the select's sizes
+  and placeholder). `tm-text-field` repeats the form field's label, message and counter markup around its own row,
+  so change the two together. The form layout's error summary takes its links from `a[tmErrorLink]`. The inline
+  message stories still style a native input of their own.
 - `tm-container` offers only the gaps and alignment the catalog draws. `components.css` also has `.stack--sm` and
   `--lg` and `.cluster--between` and `--end`; the round that needs one adds it.
 - The composer's recipients in the app (`.person`, with a portrait and an outside-address warning) and the
@@ -274,3 +275,12 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     edge and no `aria-invalid`, which only the Invalid state has. Reading: any `error` marks the control invalid.
     The counter ("3 of 40") is read with its control through `aria-describedby` and is not announced on each key;
     it stops nothing, so the page sets `maxlength` where the limit is hard.
+38. **The text field guide sets the prefix, icon, Show button and count beside the label and input together**,
+    because its `.cluster` wraps both, and in the state matrix the Show button drops under the field. Reading: the
+    prefix, icon and Show button sit in one row with the input, and the count goes under it, as in the form field.
+    The layout rule also names a suffix that no variant draws: `suffix` draws one, as the mocks' `.field__suffix`
+    does. A prefix and a suffix are read with the input; an icon is decoration.
+39. **The guide's password button says the opposite of what it will do**: its script writes "Show" once the
+    password is in view. Reading: "Hide" while it is in view and "Show" while it is not ("Hide password" and "Show
+    password" to assistive technology), and it is hidden again when its form is sent, so that a password manager
+    still sees a password.

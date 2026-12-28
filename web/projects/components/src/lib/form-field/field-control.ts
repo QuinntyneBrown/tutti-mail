@@ -15,12 +15,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgControl } from '@angular/forms';
 import { FORM_FIELD } from './form-field-context';
 
+export type ControlSize = 'sm' | 'md' | 'lg';
+
 let controls = 0;
 
 /**
  * `<input tmControl />`, `<textarea tmControl>` or `<select tmControl>`: a native control drawn as the design
  * system's, so that typing, selection, paste, password managers and Angular forms work as the browser has them.
- * Inside a `tm-form-field` it is named and described by the field, and marked invalid while the field has an error.
+ * Inside a `tm-form-field` or `tm-text-field` it is named and described by the field, and marked invalid while the
+ * field has an error.
  */
 @Component({
   selector: 'input[tmControl], textarea[tmControl], select[tmControl]',
@@ -29,6 +32,8 @@ let controls = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'control',
+    '[class.control--sm]': "controlSize() === 'sm'",
+    '[class.control--lg]': "controlSize() === 'lg'",
     '[id]': 'controlId()',
     '[required]': 'required()',
     '[attr.aria-invalid]': "field?.invalid() ? 'true' : null",
@@ -40,6 +45,8 @@ export class FieldControl {
   /** The control's id; one is made when the page gives none. */
   readonly id = input('');
   readonly required = input(false, { transform: booleanAttribute });
+  /** `size` is the native input's width in characters, so the drawn size has its own name. */
+  readonly controlSize = input<ControlSize>('md');
   /** The page's own description of the control, read before the field's. */
   readonly description = input('', { alias: 'aria-describedby' });
 
@@ -54,13 +61,33 @@ export class FieldControl {
   private readonly written = signal(0);
   /** The length of the value, for the field's counter. */
   readonly length = this.written.asReadonly();
+  private readonly off = signal(false);
+  readonly disabled = this.off.asReadonly();
+  private readonly secret = signal(false);
+  /** A password input, whether or not it is shown just now. */
+  readonly password = this.secret.asReadonly();
+  private readonly shown = signal(false);
+  readonly revealed = this.shown.asReadonly();
 
   constructor() {
     const forms = inject(NgControl, { optional: true, self: true });
     const destroy = inject(DestroyRef);
     // A value can be set without an input event: by a binding, seen after a render, or through Angular forms.
     afterEveryRender({ read: () => this.measure() });
-    afterNextRender(() => forms?.valueChanges?.pipe(takeUntilDestroyed(destroy)).subscribe(() => this.measure()));
+    afterNextRender(() => {
+      forms?.valueChanges?.pipe(takeUntilDestroyed(destroy)).subscribe(() => this.measure());
+      // Angular forms disable a control without drawing the field again.
+      const attributes = new MutationObserver(() => this.measure());
+      attributes.observe(this.element, { attributeFilter: ['disabled', 'type'] });
+      // A password goes back to dots as its form is sent, so that a password manager still sees a password.
+      const form = this.element.form;
+      const hide = () => this.reveal(false);
+      form?.addEventListener('submit', hide, true);
+      destroy.onDestroy(() => {
+        attributes.disconnect();
+        form?.removeEventListener('submit', hide, true);
+      });
+    });
   }
 
   /** What is in the control: a template reference such as `#box` is this component, not the element. */
@@ -68,7 +95,20 @@ export class FieldControl {
     return this.element.value;
   }
 
+  /** Shows a password as typed, or hides it again. It does nothing to any other control. */
+  reveal(shown: boolean): void {
+    if (!this.secret()) return;
+    this.element.type = shown ? 'text' : 'password';
+    this.shown.set(shown);
+  }
+
   protected measure(): void {
     this.written.set(this.element.value.length);
+    this.off.set(this.element.disabled);
+    if (this.shown() || this.element.type !== 'password') return;
+    this.secret.set(true);
+    // A shown password is not for a spelling service or a phone's capital letters.
+    this.element.setAttribute('spellcheck', 'false');
+    this.element.setAttribute('autocapitalize', 'off');
   }
 }

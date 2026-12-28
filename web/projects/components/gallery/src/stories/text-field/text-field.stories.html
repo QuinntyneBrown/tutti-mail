@@ -1,0 +1,84 @@
+<form class="column" (submit)="$event.preventDefault()">
+  @if (shows('text') || story() === 'state-default') {
+    <tm-text-field label="Name">
+      <input tmControl autocomplete="name" value="Sam" />
+    </tm-text-field>
+  }
+  @if (shows('email')) {
+    <tm-text-field label="Email">
+      <input tmControl type="email" autocomplete="email" value="sam@home.arpa" />
+    </tm-text-field>
+  }
+  @if (shows('password')) {
+    <tm-text-field label="Password">
+      <input tmControl type="password" autocomplete="current-password" />
+    </tm-text-field>
+  }
+  @if (shows('number')) {
+    <tm-text-field label="Delay" help="Seconds before a message is sent.">
+      <input tmControl type="number" min="0" max="60" value="10" />
+    </tm-text-field>
+  }
+  @if (shows('search')) {
+    <tm-text-field label="Search">
+      <input tmControl type="search" placeholder="Sender or subject" />
+    </tm-text-field>
+  }
+  @if (shows('prefix')) {
+    <tm-text-field label="Username" prefix="@">
+      <input tmControl autocomplete="username" />
+    </tm-text-field>
+  }
+  @if (shows('icon')) {
+    <tm-text-field label="Find" icon="search">
+      <input tmControl />
+    </tm-text-field>
+  }
+  @if (shows('counter')) {
+    <tm-text-field label="Display name" limit="40">
+      <input tmControl maxlength="40" />
+    </tm-text-field>
+  }
+  @if (shows('suffix')) {
+    <tm-text-field label="Username" suffix="@home.arpa">
+      <input tmControl autocomplete="username" value="quinntyne" />
+    </tm-text-field>
+    <tm-text-field label="Address" suffix="@a-very-long-household-mail-name.home.arpa">
+      <input tmControl value="quinntyne" />
+    </tm-text-field>
+  }
+  @if (shows('sizes')) {
+    <tm-text-field label="Small">
+      <input tmControl controlSize="sm" value="Sam" />
+    </tm-text-field>
+    <tm-text-field label="Medium">
+      <input tmControl value="Sam" />
+    </tm-text-field>
+    <tm-text-field label="Large">
+      <input tmControl controlSize="lg" value="Sam" />
+    </tm-text-field>
+  }
+  @if (shows('state-required')) {
+    <tm-text-field label="Name">
+      <input tmControl required value="Sam" />
+    </tm-text-field>
+  }
+  @if (shows('state-invalid')) {
+    <tm-text-field label="Email" [error]="correction()">
+      <input tmControl type="email" #box [value]="typed()" (input)="typed.set(box.value)" />
+    </tm-text-field>
+  }
+  @if (shows('state-readonly')) {
+    <tm-text-field label="Address" help="Your address cannot be changed.">
+      <input tmControl readonly value="quinntyne@home.arpa" />
+    </tm-text-field>
+  }
+  @if (shows('state-disabled')) {
+    <tm-text-field label="Name">
+      <input tmControl [formControl]="off" />
+    </tm-text-field>
+    <tm-text-field label="Password">
+      <input tmControl type="password" [formControl]="offPassword" />
+    </tm-text-field>
+  }
+</form>
