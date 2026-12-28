@@ -158,3 +158,15 @@ test('a password dialog row lists its states under password=', () => {
   assert.deepEqual(run(row('`password=default,wrong-password`')).errors, []);
   fails(row('`password=default`'), /inbox.*missing state wrong-password/);
 });
+
+test('banner and permission rows list their states under banner= and permission=', () => {
+  for (const argument of ['banner', 'permission']) {
+    const manifest = JSON.stringify({ screens: [
+      { id: 'inbox', kind: 'page', states: ['default', 'danger'], requirements: ['L2-001', 'TM-001'] },
+      { id: 'about', kind: 'page', requirements: ['L2-002', 'TM-001'] },
+    ] });
+    const row = (states) => ({ 'docs/mocks/manifest.json': manifest, ...edit(`\`${frame}\` | [mock]`, `\`${frame}\` ${states} | [mock]`) });
+    assert.deepEqual(run(row(`\`${argument}=default,danger\``)).errors, []);
+    fails(row(`\`${argument}=default\``), /inbox.*missing state danger/);
+  }
+});
