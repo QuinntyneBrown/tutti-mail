@@ -31,7 +31,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Download as docs/setup-m5.md says, and run the tool
-        run: awk '/^<!-- smoke: mac-download -->$/{m=1;next} m&&/^```sh$/{f=1;next} f&&/^```$/{exit} f' docs/setup-m5.md | bash -e
+        run: |
+          awk '/^<!-- smoke: mac-download -->$/{m=1;next} m&&/^```sh$/{f=1;next} f&&/^```$/{exit} f' docs/setup-m5.md | bash -e
       - name: Every asset matches SHA256SUMS.txt
         run: |
           cd "$HOME/Downloads/tutti-mail"
