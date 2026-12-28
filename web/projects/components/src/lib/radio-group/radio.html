@@ -1,0 +1,21 @@
+<div class="radio__row">
+  <ng-content select="input[tmRadio]" />
+  <div class="radio__body">
+    <label class="radio__label" [attr.for]="control()?.controlId()">
+      <ng-content />
+    </label>
+    @if (description()) {
+      <small class="radio__description" [id]="descriptionId">{{ description() }}</small>
+    }
+  </div>
+</div>
+@if (!inGroup) {
+  <!-- Kept in place with no words for a standalone radio, so an error arriving later is heard. -->
+  <small
+    class="radio__message"
+    [class.radio__message--empty]="!error()"
+    [id]="messageId"
+    tmInlineMessage="error"
+    >{{ error() }}</small
+  >
+}

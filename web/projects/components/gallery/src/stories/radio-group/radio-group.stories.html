@@ -1,0 +1,78 @@
+<form class="column" (submit)="$event.preventDefault()">
+  @if (shows('vertical') || story() === 'state-default') {
+    <fieldset tmRadioGroup legend="Appearance">
+      <tm-radio>
+        <input type="radio" tmRadio value="light" [formControl]="verticalChoice" />
+        Light
+      </tm-radio>
+      <tm-radio>
+        <input type="radio" tmRadio value="dark" [formControl]="verticalChoice" />
+        Dark
+      </tm-radio>
+    </fieldset>
+  }
+  @if (shows('horizontal')) {
+    <fieldset tmRadioGroup="horizontal" legend="Appearance">
+      <tm-radio>
+        <input type="radio" tmRadio value="light" [formControl]="horizontalChoice" />
+        Light
+      </tm-radio>
+      <tm-radio>
+        <input type="radio" tmRadio value="dark" [formControl]="horizontalChoice" />
+        Dark
+      </tm-radio>
+    </fieldset>
+  }
+  @if (shows('cards')) {
+    <fieldset tmRadioGroup="cards" legend="Appearance" help="System follows this device.">
+      <tm-radio description="Follows this device.">
+        <input type="radio" tmRadio value="system" [formControl]="cardsChoice" />
+        System
+      </tm-radio>
+      <tm-radio description="Paper canvas and surface.">
+        <input type="radio" tmRadio value="light" [formControl]="cardsChoice" />
+        Light
+      </tm-radio>
+      <tm-radio description="Night canvas and surface.">
+        <input type="radio" tmRadio value="dark" [formControl]="cardsChoice" />
+        Dark
+      </tm-radio>
+    </fieldset>
+  }
+  @if (shows('state-checked')) {
+    <fieldset tmRadioGroup legend="Appearance">
+      <tm-radio>
+        <input type="radio" tmRadio value="light" [formControl]="checkedChoice" />
+        Light
+      </tm-radio>
+      <tm-radio>
+        <input type="radio" tmRadio value="dark" [formControl]="checkedChoice" />
+        Dark
+      </tm-radio>
+    </fieldset>
+  }
+  @if (shows('state-invalid')) {
+    <fieldset tmRadioGroup legend="Appearance" [error]="correction()">
+      <tm-radio>
+        <input type="radio" tmRadio value="light" [formControl]="requiredChoice" />
+        Light
+      </tm-radio>
+      <tm-radio>
+        <input type="radio" tmRadio value="dark" [formControl]="requiredChoice" />
+        Dark
+      </tm-radio>
+    </fieldset>
+  }
+  @if (shows('state-disabled')) {
+    <fieldset tmRadioGroup legend="Appearance">
+      <tm-radio description="Managed by this device.">
+        <input type="radio" tmRadio value="light" [formControl]="disabledChoice" />
+        Light
+      </tm-radio>
+      <tm-radio>
+        <input type="radio" tmRadio value="dark" [formControl]="disabledChoice" />
+        Dark
+      </tm-radio>
+    </fieldset>
+  }
+</form>

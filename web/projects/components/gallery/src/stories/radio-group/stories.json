@@ -1,0 +1,4 @@
+{
+  "variants": ["vertical", "horizontal", "cards", "all"],
+  "states": ["default", "checked", "invalid", "disabled"]
+}

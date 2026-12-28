@@ -1,0 +1,98 @@
+@use '../../styles/mixins';
+
+// An option row in vertical or horizontal radio groups, and a raised selectable card in `variant="cards"`.
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+:host(.radio--card) {
+  padding: var(--space-4);
+  border: var(--line) solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-raised);
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+:host(.radio--card:not(.radio--disabled):hover) {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-hover);
+}
+// Matches .choice--on and tm-card[selected]: a 2 px accent edge without shifting layout.
+:host(.radio--card:is(.radio--checked, :has(.radio-control:checked))) {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 var(--line) var(--color-accent);
+}
+:host(.radio--card.radio--invalid) {
+  border-color: var(--color-danger-fg);
+}
+:host(.radio--card.radio--invalid:is(.radio--checked, :has(.radio-control:checked))) {
+  border-color: var(--color-danger-fg);
+  box-shadow: inset 0 0 0 var(--line) var(--color-danger-fg);
+}
+.radio__row {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: var(--target-min);
+}
+:host ::ng-deep .radio__row > .radio-control {
+  z-index: 1;
+  margin-top: var(--focus-ring-width);
+}
+.radio__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  flex: 1;
+  min-width: 0;
+}
+.radio__label {
+  display: block;
+  min-width: 0;
+  min-height: var(--target-min);
+  padding-inline-start: var(--space-3);
+  cursor: pointer;
+}
+// Stretches the native label target across the whole card without putting the description inside the accessible name.
+:host(.radio--card) .radio__label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+:host(.radio--disabled) .radio__label {
+  color: var(--color-fg-muted);
+  cursor: default;
+}
+:host ::ng-deep .radio__label code {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+}
+.radio__description {
+  display: block;
+  min-width: 0;
+  padding-inline-start: var(--space-3);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+}
+.radio__message {
+  margin-top: var(--space-1);
+}
+.radio__message--empty {
+  @include mixins.visually-hidden;
+}
+:host([hidden]) {
+  display: none;
+}
+@media (forced-colors: active) {
+  :host(.radio--card:is(.radio--checked, :has(.radio-control:checked))) {
+    outline: var(--focus-ring-width) solid Highlight;
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+}

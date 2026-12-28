@@ -1,0 +1,84 @@
+<form>
+  <span id="outside">Saved per browser.</span>
+  <fieldset
+    tmRadioGroup
+    legend="Appearance"
+    [variant]="variant()"
+    [help]="help()"
+    [error]="groupError()"
+    [disabled]="groupDisabled()"
+  >
+    <tm-radio [description]="systemHelp()">
+      <input
+        #systemRadio="tmRadio"
+        id="appearance-system"
+        type="radio"
+        tmRadio
+        value="system"
+        aria-describedby="outside"
+        [formControl]="appearance"
+        (change)="seen = systemRadio.checked"
+      />
+      System
+    </tm-radio>
+    <tm-radio description="Paper canvas and surface.">
+      <input type="radio" tmRadio value="light" [formControl]="appearance" />
+      Light
+    </tm-radio>
+    <tm-radio>
+      <input type="radio" tmRadio value="dark" [formControl]="appearance" />
+      Dark
+    </tm-radio>
+  </fieldset>
+
+  <fieldset tmRadioGroup="cards" legend="Density">
+    <tm-radio description="Two lines with a message preview.">
+      <input type="radio" tmRadio value="comfortable" [formControl]="density" />
+      Comfortable
+    </tm-radio>
+    <tm-radio>
+      <input type="radio" tmRadio value="compact" [formControl]="density" />
+      Compact
+    </tm-radio>
+  </fieldset>
+
+  <fieldset tmRadioGroup="horizontal" legend="Undo delay" [formGroup]="mailSettings">
+    <tm-radio>
+      <input type="radio" tmRadio value="10" formControlName="delay" />
+      10 seconds
+    </tm-radio>
+    <tm-radio>
+      <input type="radio" tmRadio value="30" formControlName="delay" />
+      30 seconds
+    </tm-radio>
+  </fieldset>
+
+  <fieldset tmRadioGroup legend="Grouping" name="grouping">
+    <tm-radio>
+      <input type="radio" tmRadio name="grouping" value="threads" [(ngModel)]="grouping" />
+      Conversations
+    </tm-radio>
+    <tm-radio>
+      <input type="radio" tmRadio name="grouping" value="messages" [(ngModel)]="grouping" />
+      Messages
+    </tm-radio>
+  </fieldset>
+
+  <fieldset tmRadioGroup legend="Plain">
+    <tm-radio>
+      <input type="radio" tmRadio value="light" checked />
+      Light
+    </tm-radio>
+    <tm-radio>
+      <input type="radio" tmRadio value="dark" [disabled]="plainDarkOff()" />
+      Dark
+    </tm-radio>
+  </fieldset>
+
+  <tm-radio description="Follows this device." [error]="singleError()">
+    <input type="radio" tmRadio name="standalone" value="system" />
+    Automatic
+  </tm-radio>
+
+  <input type="radio" tmRadio name="colour" value="blue" aria-label="Blue" [invalid]="bareInvalid()" />
+</form>

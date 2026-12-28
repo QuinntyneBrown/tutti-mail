@@ -57,7 +57,7 @@ reached by hovering or tabbing.
 | select | Native, Placeholder | invalid | Type to match an option. Use arrows to change the native selection. | `src/lib/select/select.spec.ts` (11) | [stories](gallery/src/stories/select/select.stories.html) | done |
 | combobox | Single, Multiple, Async | open, loading, no results | Arrows move the active option. Enter accepts. Escape closes suggestions without clearing the query. | – | – | open |
 | checkbox | Single, Group, Description | checked, indeterminate, invalid | Space changes one permission. Tab reaches the next one. | `src/lib/checkbox/checkbox.spec.ts` (12) | [stories](gallery/src/stories/checkbox/checkbox.stories.html) | done |
-| radio-group | Vertical, Horizontal, Cards | checked, invalid | Tab enters the checked option. Arrows move and select within the group. | – | – | open |
+| radio-group | Vertical, Horizontal, Cards | checked, invalid | Tab enters the checked option. Arrows move and select within the group. | `src/lib/radio-group/radio-group.spec.ts` (10) | [stories](gallery/src/stories/radio-group/radio-group.stories.html) | done |
 | switch | Label left, Label right, Description | on, off | Space changes the checked state. The accessible name stays constant. | – | – | open |
 | file-upload | Button, Drop zone, File list | dragging, uploading, failed | Tab reaches the chooser. Enter opens the native picker. Remove acts on one file. | – | – | open |
 | form-field | Help, Error, Counter | invalid, required | The label focuses its input. Tab skips the description. | `src/lib/form-field/form-field.spec.ts` (11) | [stories](gallery/src/stories/form-field/form-field.stories.html) | done |
@@ -310,3 +310,18 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     through `aria-describedby` so explanations wrap under the label without lengthening the accessible name; and
     `fieldset[tmCheckboxGroup]` (or a standalone `tm-checkbox`) announces `error` through `small[tmInlineMessage]`,
     linking it and marking the permission inputs `aria-invalid="true"` (question 37).
+44. **The radio group guide leaves the mark to the browser, neither styles nor announces its error, and leaves cards half-wired.**
+    `components.css` has no `input[type="radio"]` rule, so `radio-group.html` draws the browser's unthemed 13 px dot
+    (which ignores nested `data-theme` surfaces, sits below the 24 px target minimum, and shows no invalid border or
+    error message), and its Cards specimen wraps `<label class="cluster">` inside `.card` in a `.cluster`, leaving
+    card padding unclickable, showing no selected card edge (unlike `.choice--on` in `appearance/default.html`), and
+    adding no phone stacking rule for its own "Stack cards when their visible names would be cut off". Reading:
+    `input[type="radio"][tmRadio]` stays a native radio input drawn as an 18 px (`--icon-size`, with a 24 px
+    `--target-min` hit area) circle from the tokens across default, hover, focus, active, checked, invalid and
+    disabled states, sharing `fieldset[tmRadioGroup]`'s generated or explicit `name` so Tab enters the checked option
+    and arrow keys move and select within the group even when Angular reactive forms omit `name`; `tm-radio` keeps
+    `description` outside `<label>` linked through `aria-describedby`, and in `variant="cards"` stretches the native
+    label target across the card, thickens the chosen card's edge to 2 px in `--color-accent` (question 17), and
+    stacks cards under 768 px; and `fieldset[tmRadioGroup]` (or a standalone `tm-radio`) announces `error` through
+    `small[tmInlineMessage]`, linking it and marking the radios `aria-invalid="true"` without clearing the current
+    choice (question 37).

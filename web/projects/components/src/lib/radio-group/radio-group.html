@@ -1,0 +1,12 @@
+<legend class="radio-group__legend">{{ legend() }}</legend>
+<div class="radio-group__options">
+  <ng-content />
+</div>
+<!-- Kept in place with no words, so that an error arriving later is heard. -->
+<small
+  class="radio-group__message"
+  [class.radio-group__message--empty]="!message()"
+  [id]="messageId"
+  [tmInlineMessage]="invalid() ? 'error' : 'hint'"
+  >{{ message() }}</small
+>

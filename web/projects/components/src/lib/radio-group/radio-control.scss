@@ -1,0 +1,94 @@
+@use '../../styles/mixins';
+
+// A native radio button drawn as a token-styled circle rather than the browser's unthemed OS dot so nested themes,
+// hover, focus, active, checked, invalid and disabled states all show clearly.
+:host {
+  appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin: 0;
+  border: var(--line) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-raised);
+  color: var(--color-fg-on-accent);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-instant);
+}
+// Widens the touch and pointer area to the 24 px minimum without moving surrounding text.
+:host::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--icon-size) - var(--target-min)) / 2 - var(--line));
+}
+:host(:hover:not(:disabled)) {
+  border-color: var(--color-fg-muted);
+  background: var(--color-bg-hover);
+}
+:host(:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+:host(:checked:hover:not(:disabled)) {
+  border-color: var(--color-accent-hover);
+  background: var(--color-accent-hover);
+}
+:host([aria-invalid='true']) {
+  border-color: var(--color-danger-fg);
+}
+:host([aria-invalid='true']:checked) {
+  border-color: var(--color-danger-solid);
+  background: var(--color-danger-solid);
+  color: var(--color-fg-on-danger);
+}
+:host(:checked)::after {
+  content: '';
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+:host(:focus-visible) {
+  @include mixins.focus-ring;
+}
+:host(:active:not(:disabled)) {
+  border-color: var(--color-accent);
+  transform: scale(0.96);
+}
+:host(:checked:active:not(:disabled)) {
+  border-color: var(--color-accent-active);
+  background: var(--color-accent-active);
+}
+:host(:disabled) {
+  opacity: 0.6;
+  cursor: default;
+}
+@media (forced-colors: active) {
+  :host {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background: Canvas;
+    color: HighlightText;
+  }
+  :host(:checked) {
+    border-color: Highlight;
+    background: Highlight;
+  }
+  :host([aria-invalid='true']) {
+    border-width: var(--focus-ring-width);
+  }
+  :host(:disabled) {
+    opacity: 1;
+    border-color: GrayText;
+  }
+  :host(:disabled:checked) {
+    background: GrayText;
+    color: Canvas;
+  }
+}
