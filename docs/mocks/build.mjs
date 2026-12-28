@@ -52,8 +52,7 @@ function content(example) {
   // The mail shell names its skip link as L2-047 does; the pages before it have no mail to skip to.
   const skip = `<a class="skip-link" href="#main">Skip to ${id === 'setup' || id === 'signin' || state === 'unreachable' ? 'content' : 'mail'}</a>`;
   if (id === 'setup' || id === 'signin') {
-    const html = entry(id,state);
-    return skip + (state === 'default' ? html.replace('<input ', '<input autofocus ') : html);
+    return skip + entry(id,state);
   }
   if (state === 'unreachable') return skip + `<main class="unreachable" id="main" tabindex="-1">
   <h1>Can’t reach your mail server</h1>
@@ -64,6 +63,7 @@ function content(example) {
   const query = id === 'search' ? (state === 'no-results' ? 'boiler warranty' : state === 'empty' ? '' : state === 'suggest' ? 's' : 'from:sam') : state === 'suggest' ? 's' : '';
   const classes = ['app'];
   if (!mail) classes.push('app--page');
+  if (id === 'connect') classes.push('app--connect');
   if (id === 'conversation') classes.push('app--reading');
   // With nothing in the list there is nothing to read, so the list has the room.
   if (mail && ['empty','zero','no-results'].includes(state)) classes.push('app--solo');

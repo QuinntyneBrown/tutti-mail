@@ -23,12 +23,11 @@ function iconPath(name) {
 export const emptyState = (icon, title, text, action = '') => `<div class="empty"><span class="empty__icon">${I(icon)}</span><h2 class="empty__title">${title}</h2><p class="empty__text">${text}</p>${action}</div>`;
 export const field = (label, value = '', o = {}) => {
   const id = label.toLowerCase().replace(/\W+/g, '-');
-  return `<div class="field ${o.error ? 'field--invalid' : ''}"><label class="field__label" for="${id}">${label} <span class="field__required">(required)</span></label><span class="field__control"><input id="${id}" type="${o.type || 'text'}" value="${value}" required ${o.max ? `maxlength="${o.max}" ` : ''}${o.error ? 'aria-invalid="true"' : ''} aria-describedby="${id}-help">${o.suffix ? `<span class="field__suffix">${o.suffix}</span>` : ''}${o.type === 'password' ? btn('eye', 'Show password') : ''}</span><small class="field__help" id="${id}-help">${o.error ? I('circle-alert', 'icon--sm') : ''}${o.error || o.help || ''}</small></div>`;
+  return `<div class="field ${o.error ? 'field--invalid' : ''}"><label class="field__label" for="${id}">${label} <span class="field__required">(required)</span></label><span class="field__control"><input id="${id}" type="${o.type || 'text'}" value="${value}" ${o.placeholder ? `placeholder="${o.placeholder}" ` : ''}required ${o.max ? `maxlength="${o.max}" ` : ''}${o.error ? 'aria-invalid="true"' : ''} aria-describedby="${id}-help">${o.suffix ? `<span class="field__suffix">${o.suffix}</span>` : ''}${o.type === 'password' ? btn('eye', 'Show password') : ''}</span><small class="field__help" id="${id}-help">${o.error ? I('circle-alert', 'icon--sm') : ''}${o.error || o.help || ''}</small></div>`;
 };
 export const card = (title, hint, body) => `<section class="card"><header class="card__head"><h2>${title}</h2><p>${hint}</p></header>${body}</section>`;
 
-export function notice(kind, text, action = '') {
-  const icon = { danger: 'circle-alert', success: 'circle-check', warning: 'triangle-alert', info: 'info' }[kind];
+export function notice(kind, text, action = '', icon = { danger: 'circle-alert', success: 'circle-check', warning: 'triangle-alert', info: 'info' }[kind]) {
   return `<div class="banner banner--${kind}" role="${kind === 'danger' ? 'alert' : 'status'}" aria-live="${kind === 'danger' ? 'assertive' : 'polite'}">${I(icon)}<span>${text}</span>${action}</div>`;
 }
 

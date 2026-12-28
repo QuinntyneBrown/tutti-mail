@@ -22,6 +22,38 @@ const step = async (name, run, options = {}) => {
 };
 const count = (page) => page.locator('.rows .row:not(.row--gone)').count();
 
+await step('TM-010, TM-012, TM-052: entry examples and connection steps fit at 360 px', async page => {
+  for (const id of ['setup', 'signin']) {
+    await page.goto(at(id));
+    const password = page.locator('#password');
+    assert.equal(await password.inputValue(), '');
+    assert.equal(await password.getAttribute('placeholder'), '••••••••••••');
+    await page.getByRole('button', {name:'Show password'}).click();
+    assert.equal(await password.getAttribute('placeholder'), 'Example only');
+    await page.getByRole('button', {name:'Hide password'}).click();
+    assert.equal(await password.getAttribute('placeholder'), '••••••••••••');
+    assert.equal(await page.locator('.field__required:visible').count(), 0);
+    assert.equal(await page.locator('.gate input:not([required])').count(), 0);
+    if (id === 'setup') {
+      await page.fill('#domain', 'mail.home.arpa');
+      assert.equal(await page.locator('.field__suffix').innerText(), '@mail.home.arpa');
+    }
+  }
+  for (const state of ['default', 'address', 'alerts', 'install']) {
+    await page.goto(at('connect', state));
+    await page.getByRole('button', {name:'Copy fingerprint'}).click();
+    assert.ok(await page.getByRole('button', {name:'Copied in preview'}).isVisible());
+    await page.getByRole('button', {name:'Download certificate'}).click();
+    assert.ok(await page.getByText('This preview has no certificate to download.').isVisible());
+    const tops = await page.getByRole('tab').evaluateAll(tabs => tabs.map(tab => tab.offsetTop));
+    assert.equal(tops.length, 4);
+    assert.equal(new Set(tops).size, 1);
+    await page.getByRole('tab', {name:'Install'}).focus();
+    assert.ok(await page.getByRole('tab', {name:'Install'}).evaluate(tab =>
+      tab.getBoundingClientRect().right <= tab.parentElement.getBoundingClientRect().right + 1));
+  }
+}, {viewport:{width:360, height:900}});
+
 await step('TM-014: revoke only the chosen token and keep the other grants on reload', async page => {
   await page.goto(at('apps', 'long'));
   const rows = page.locator('.page__body .table__row');

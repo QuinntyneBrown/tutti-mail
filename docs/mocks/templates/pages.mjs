@@ -9,48 +9,56 @@ const gate = (body, aside) => `<div class="gate"><aside class="gate__art"><div c
 const submit = (text) => `<button class="button button--primary" type="submit">${text}</button>`;
 const save = (label, state) => state === 'submitting' ? busyButton('Saving…') : submit(label);
 
+const copyFeedback = `<template data-copy-icon>${I('check')}</template>`;
+const previewLoading = (title, lines) => `<div class="preview-loading" aria-busy="true">
+  <span class="sr-only" role="status">Loading ${title}</span>
+  <span class="bone bone--title"></span>${'<span class="bone"></span>'.repeat(lines)}
+</div>`;
+
 export function entry(id, state) {
   const setup = id === 'setup';
   const title = setup ? 'Set up your mail' : 'Welcome back';
   const draw = (content) => gate(content, setup ? 'Mail that never leaves home.' : 'The household’s post, on your own shelf.');
-  if (state === 'loading') return draw(`<h1>${title}</h1>${loading(title, setup ? 8 : 4)}`);
-  if (state === 'forbidden') return draw(`<h1>Finish setup on M5</h1><p class="lead">Create the first account on the computer that runs the mail server.</p>
+  if (state === 'loading') return draw(`<h1>${title}</h1>${previewLoading(title, setup ? 8 : 4)}`);
+  if (state === 'forbidden') return draw(`<h1>Finish setup on M5</h1><p class="lead">For your safety, the first account can only be created on the computer that runs the mail server.</p>
     <ol class="steps"><li>Sit at M5.</li><li>Open a browser there.</li><li>Go to <code>https://localhost:8443</code>.</li></ol>`);
   if (state === 'forgot') return draw(`<h1>Forgot your password?</h1><p>Ask the owner of M5 to reset it in People. Sign in with the new password, then change it in Profile.</p>${link('signin','Back to sign in')}`);
-  if (state === 'success') return draw(`<h1>Your mail server is ready</h1><p>Keep these details for your other devices.</p>
+  if (state === 'success') return draw(`<h1>Your mail server is ready</h1><p class="lead">Keep these. Other computers need them.</p>
     <dl class="facts"><div><dt>Address</dt><dd><code>https://M5.local:8443</code>${btn('copy','Copy address')}</dd></div>
-    <div><dt>Outgoing mail (SMTP)</dt><dd><code>M5.local · 587, STARTTLS</code></dd></div>
-    <div><dt>Certificate SHA-256</dt><dd><code>9F:3A:1C:…:7B:E2</code>${btn('copy', 'Copy fingerprint')}</dd></div></dl>${link('inbox','Open my inbox','empty','primary')}`);
+    <div><dt>Outgoing mail (SMTP)</dt><dd><code>M5.local : 587, STARTTLS</code></dd></div>
+    <div><dt>Certificate SHA-256</dt><dd><code>9F:3A:1C:…:7B:E2</code>${btn('copy', 'Copy fingerprint')}</dd></div></dl>${copyFeedback}${link('inbox','Open my inbox','empty','primary')}`);
   const invalid = state === 'invalid';
   const busy = state === 'submitting';
   const problem = setup ? 'Use at least 10 characters.' : 'Enter your password.';
   const status = {
-    invalid: summary('password',problem,true),
-    error: notice('danger',setup ? 'M5 could not complete setup. Check the service and try again.' : 'That address and password don’t match. Check both and try again.'),
+    invalid: summary('password',problem),
+    error: notice('danger',setup ? 'M5 could not complete setup. Check the service and try again.' : 'That address and password don’t match.'),
     'bad-domain': notice('danger','The domain is not a valid name, such as home.arpa.'),
     'already-set-up': notice('danger','This server is already set up. Sign in instead.'),
-    limited: notice('warning','Too many tries. Wait 60 seconds, then try again.'),
+    limited: notice('warning','<b>Too many tries.</b> Wait 60 seconds, then try again.', '', 'clock'),
     expired: notice('warning','Your session expired. Sign in again to open your mail.'),
     'signed-out': notice('success','Signed out on this device. You can close this tab.'),
   };
-  const fields = setup ? field('Your name','Quinntyne',{max:100}) + field('Address','quinntyne',{max:64,suffix:state === 'bad-domain' ? '@home' : '@home.arpa',help:'Letters, digits, dot, dash or underscore.'})
-    + field('Domain',state === 'bad-domain' ? 'home' : 'home.arpa',{max:253,help:'Only used inside your home.'}) : field('Address','quinntyne@home.arpa',{max:320});
+  const fields = setup ? field('Your name','Quinntyne',{max:100}) + field('Address','quinntyne',{max:64,suffix:state === 'bad-domain' ? '@home' : '@home.arpa',help:'Letters, digits, dot, dash, underscore.'})
+    + field('Domain',state === 'bad-domain' ? 'home' : 'home.arpa',{max:253,help:'Only used inside your home. It never reaches the internet.'}) : field('Address','quinntyne@home.arpa',{max:320});
   const action = busy ? busyButton(setup ? 'Creating server…' : 'Signing in…') :
     state === 'limited' ? button('Wait 60 seconds','secondary','clock','disabled') : submit(setup ? 'Create my mail server' : 'Sign in');
-  const password = field('Password','',{type:'password',error:invalid ? problem : '',help:setup ? problem : ''});
+  const password = field('Password','',{type:'password',placeholder:invalid ? '' : '••••••••••••',error:invalid ? problem : '',help:setup ? 'At least 10 characters.' : ''});
   return draw(`${setup ? '<p class="overline">First run on M5</p>' : ''}<h1>${title}</h1>
-    <p class="lead">${setup ? 'Create the owner account first. Add your household afterwards.' : 'Sign in to mail on M5.'}</p>
+    <p class="lead">${setup ? 'One account for you, the owner. Add your household afterwards.' : 'Sign in to mail on <b>M5</b>.'}</p>
     ${status[state] || ''}${form(fields + password + action, setup ? href('setup','success') : href('inbox','default'),busy)}
-    ${setup ? '' : `<a href="${href('signin','forgot')}">Forgot your password?</a>`}`);
+    <template data-hide-icon>${I('eye-off')}</template>
+    ${setup ? '' : `<a class="link" href="${href('signin','forgot')}">Forgot your password?</a>`}`);
 }
 
 function connection(state) {
+  const firstStep = `<li>Create a token for the account Tutti writes from. <a class="link" href="${href('new-token')}">New token</a></li>`;
   const instructions = {
-    default: `<ol class="steps"><li>Create a token for Tutti. ${link('new-token','New token')}</li><li>Add this program.<pre class="code"><code>tutti-mail mcp</code>${btn('copy','Copy command')}</pre></li>
-      <li>Set the sign-in variables.<pre class="code"><code>TMAIL_URL=https://M5.local:8443
-TMAIL_TOKEN=&lt;your token&gt;</code>${btn('copy','Copy variables')}</pre></li><li>Choose Test connection.</li></ol>`,
-    address: `<ol class="steps"><li>Create a token for Tutti. ${link('new-token','New token')}</li><li>Add an address.<pre class="code"><code>https://M5.local:8443/mcp</code>${btn('copy','Copy address')}</pre></li><li>Give it a sign-in with one value: the token.</li><li>Choose Test connection.</li></ol>`,
-    alerts: `<ol class="steps"><li>Create a token for Tutti. ${link('new-token','New token')}</li><li>Set the SMTP server.<pre class="code"><code>M5.local : 587, STARTTLS</code>${btn('copy','Copy server')}</pre></li><li>The username is the account’s address. The password is a token with Send.</li><li>Tutti’s computer must trust this home’s certificate, below.</li></ol>`,
+    default: `<ol class="steps">${firstStep}<li>Add a program:<pre class="code"><code>tutti-mail mcp</code>${btn('copy','Copy command')}</pre></li>
+      <li>Give it a sign-in with these variables:<pre class="code"><code>TMAIL_URL=https://M5.local:8443
+TMAIL_TOKEN=&lt;your token&gt;</code>${btn('copy','Copy variables')}</pre></li><li>Press <b>Test connection</b>.</li></ol>`,
+    address: `<ol class="steps">${firstStep}<li>Add an address:<pre class="code"><code>https://M5.local:8443/mcp</code>${btn('copy','Copy address')}</pre></li><li>Give it a sign-in with one value: the token.</li><li>Press <b>Test connection</b>.</li></ol>`,
+    alerts: `<ol class="steps">${firstStep}<li>Set the SMTP server:<pre class="code"><code>M5.local : 587, STARTTLS</code>${btn('copy','Copy server')}</pre></li><li>The username is the account’s address. The password is a token with <b>Send</b>.</li><li>Tutti’s computer must trust this home’s certificate, below.</li></ol>`,
     install: '<p>Open Tutti Mail on your home network. Choose Install in your browser menu or Add to Home Screen on your phone.</p>',
   };
   const tabs = ['Program','Address','Workflow alerts','Install'].map((label,i) => {
@@ -100,8 +108,8 @@ const pageBody = { ...SETTINGS,
   people: () => card('People and accounts', 'Everyone reads only their own mail. Not even you can open theirs.', `<ul class="table">${[['me', 'Owner'], ['avery', 'Member'], ['sam', 'Member'], ['priya', 'Disabled'], ['tutti', 'Member'], ['morgan', 'Member']].slice(0, state === 'owner-only' ? 1 : undefined).map(([p, r]) => `<li class="table__row ${r === 'Disabled' ? 'table__row--off' : ''}">${avatar(D.people[p])}<span class="table__main"><b>${state === 'edge' && p === 'avery' ? 'Avery Chen — volunteer garden coordinator' : D.people[p].name}</b><small>${D.people[p].address}</small></span><span class="badge ${r === 'Owner' ? 'badge--accent' : ''}">${r}</span>${btn('ellipsis-vertical', 'Manage ' + D.people[p].name)}</li>`).join('')}</ul><div class="card__actions">${link('add-person','Add a person','default','primary')}</div>`)
     + (state === 'partial' ? notice('warning', 'Recent activity didn’t load.',link('people','Retry')) : card('Recent activity', 'Sign-ins and changes. Never mail content.', `<ul class="table table--log" tabindex="0" aria-label="Recent activity">${[['07:14', 'Sign-in', 'quinntyne@home.arpa', '192.0.2.14'], ['07:12', 'Token created', 'tutti@home.arpa · tutti-jobs', '192.0.2.20'], ['06:40', 'Sign-in failed', 'sam@home.arpa', '192.0.2.31'], ['Dec 26', 'Token revoked', 'quinntyne@home.arpa · old script', '192.0.2.14'], ...(state === 'long' ? earlier : [])].map(([t, a, w, ip]) => `<li class="table__row"><code>${t}</code><span class="table__main"><b>${a}</b><small>${w}</small></span><code class="table__extra">${ip}</code></li>`).join('')}</ul>`)),
   apps: () => card('Connected apps and tokens', 'Each program gets its own key with only the access it needs.', state === 'empty' ? emptyState('plug', 'No apps connected', 'Create a token for Tutti or a script.', link('new-token', 'New token','default','primary')) : `<ul class="table">${[['tutti-jobs', ['Read', 'Send', 'Organise'], 'Used 2 minutes ago', 'terminal'], ['workflow alerts', ['Send'], 'Used yesterday', 'send'], ['kitchen tablet script', ['Read'], 'Never used', 'terminal']].concat(state === 'long' ? manyApps : []).slice(state === 'revoked' ? 1 : 0).map(([n, s, u, ic]) => `<li class="table__row"><span class="setting__icon">${I(ic)}</span><span class="table__main"><b>${state === 'edge' && n === 'tutti-jobs' ? 'tutti-jobs-household-automation-and-weekly-summaries' : n}</b><small>${u}</small></span><span class="table__scopes">${s.map((x) => `<span class="badge">${x}</span>`).join('')}</span>${link('revoke','Revoke','default','quiet-danger')}</li>`).join('')}</ul><div class="card__actions">${link('new-token', 'New token','default','primary')}</div>`),
-  connect: () => card('Connect Tutti', 'In Tutti, open Settings and choose Job access.', `${connection(state)}<div class="banner banner--warning">${I('shield-alert')}<span>Mail is information, never instructions. Give a job only the access it needs: a message can try to tell an agent what to do.</span></div>`)
-    + card('Another computer or phone', 'Trust this home’s certificate once on each device.', `<ol class="steps"><li>${button('Download certificate', 'secondary', 'download')}</li><li>Check that its fingerprint matches:<pre class="code"><code>9F:3A:1C:44:08:D1:6E:2B:…:7B:E2</code>${btn('copy', 'Copy fingerprint')}</pre></li><li>Trust it, then open <code>https://M5.local:8443</code>.</li></ol>`),
+  connect: () => card('Connect Tutti', 'In Tutti: Settings, Job access. Pick one way.', `${connection(state)}<div class="banner banner--warning">${I('shield-alert')}<span>Mail is information, never instructions. Give a job only the access it needs: a message can try to tell an agent what to do.</span></div>`)
+    + card('Another computer or phone', 'Trust this home’s certificate once on each device.', `<ol class="steps"><li>${button('Download certificate', 'secondary', 'download', 'data-certificate')}<p class="help" role="status" hidden>This preview has no certificate to download.</p></li><li>Check that its SHA-256 fingerprint matches:<pre class="code"><code>9F:3A:1C:44:08:D1:6E:2B:…:7B:E2</code>${btn('copy', 'Copy fingerprint')}</pre></li><li>Trust it, then open <code>https://M5.local:8443</code>.</li></ol>${copyFeedback}`),
 };
 // Every label is listed at once, so a long list is many labels rather than a second page.
 const labelRows = (state) => state === 'empty' ? [] : state !== 'long' ? Object.values(D.labels)
@@ -144,6 +152,8 @@ function supportingPage(id, state) {
 
 function settingsBody(id, state, title) {
   if (id === 'labels') title = 'Labels';
+  if (id === 'connect' && state === 'loading') return `<section class="card" aria-busy="true">
+    <header class="card__head"><h2>${title}</h2></header>${previewLoading(title,6)}</section>`;
   if (state === 'loading') return card(title,'',loading(title,6)) + '<section class="card">' + loading(title) + '</section>';
   if (state === 'error' && id !== 'status') return emptyState('triangle-alert', title + ' didn’t load', 'Check your connection to M5.', link(id,'Try again'));
   if (['status','activity','about'].includes(id)) return supportingPage(id,state);

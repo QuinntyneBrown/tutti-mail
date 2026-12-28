@@ -288,6 +288,30 @@ export function checkAlignment(root) {
     if (!/<input autofocus[^>]*aria-label="Type a command or search"/.test(page)) errors.push(`${file}: focus the palette input`);
   }
 
+  // First-run setup, Sign in and Connection help share the design's loading rhythm (L2-046).
+  for (const [id, lines] of [['setup', 8], ['signin', 4], ['connect', 6]]) {
+    if (!manifest.screens.some(screen => screen.id === id)) continue;
+    const loading = read(`docs/mocks/pages/${id}/loading.html`);
+    if ((loading.match(/class="bone"/g) ?? []).length !== lines ||
+        (loading.match(/class="bone bone--title"/g) ?? []).length !== 1 ||
+        (id === 'connect' && (loading.match(/<section class="card"/g) ?? []).length !== 1)) {
+      errors.push(`${id}: expected one loading block with a title and ${lines} lines`);
+    }
+  }
+  // The four tabs share the same certificate instructions (L2-003, L2-054).
+  const connect = manifest.screens.find(screen => screen.id === 'connect');
+  for (const state of connect?.states ?? []) {
+    if (state === 'loading' || state === 'error') continue;
+    const page = read(`docs/mocks/pages/connect/${state}.html`);
+    const selected = [...page.matchAll(/<a role="tab" id="tab-([^"]+)" aria-selected="true"/g)];
+    if (selected.length !== 1 || selected[0][1] !== state || !page.includes(`aria-labelledby="tab-${state}"`))
+      errors.push(`connect/${state}: select and label the active connection method`);
+    if (!page.includes('SHA-256 fingerprint') || !page.includes('Download certificate'))
+      errors.push(`connect/${state}: identify the certificate and its fingerprint algorithm`);
+    if (state !== 'install' && !page.includes('class="link" href="../../dialogs/new-token/default.html"'))
+      errors.push(`connect/${state}: keep New token inline in the first step`);
+  }
+
   // The first-run, sign-in, profile and change-password forms take no longer entries in the mocks than in the app (L2-005, L2-006, L2-008, L2-010).
   for (const [id, template] of [['setup', 'setup/setup.html'], ['signin', 'sign-in/sign-in.html'], ['profile', 'settings-profile/settings-profile.html']]) {
     const page = read(`docs/mocks/pages/${id}/default.html`);

@@ -164,16 +164,15 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
 - **O-14** The brand frames (Logo Sheet, Lockups, App Icon, Logo Usage, Social Preview) have no mock or detailed
   design. Their counterpart is [the brand files](design/brand/). The Logo Sheet and App Icon use
   the current artwork under [L2-045](specs/L2.md#l2-045-local-resources-and-product-identity).
-- **O-15** No Magic Patterns frame has been audited for WCAG 2.2 AA contrast and target sizes, or for another mail
-  product's colours and artwork.
+- **O-15** First-run setup, Sign in and Connection help passed axe contrast and target-size checks
+  in local renders of the Magic Patterns screens at 360 and 1280 px in both themes. The other frames
+  and a full branding audit remain open.
 - **O-16** The shipped app shows no expired-session or signed-out notice, no “Forgot your password?” page and no
   Install tab; it has no loading placeholder on setup and sign-in. The mocks and Magic Patterns have these
   states. No L2 criterion asks for them, so they are design intent rather than shipped behaviour.
-- **O-17** Setup, sign-in and Connection help still differ in wording and layout between the mocks, Magic
-  Patterns and the app: the shipped sign-in page shows a help line where both designs link “Forgot your
-  password?”, and keeps its button usable while blocked where both designs disable “Wait 60 seconds” (L2-013
-  settles neither). The mock’s four connection tabs wrap to two rows at 360 px, and
-  the mocks mark fields “(required)”. Not settled in the coverage round.
+- **O-17** The shipped sign-in page shows a help line where both designs link “Forgot your password?”,
+  and keeps its button usable while blocked where both designs disable “Wait 60 seconds”. L2-013
+  settles neither choice.
 - **O-19** The shipped app's mailbox lists differ in small ways from the mocks and Magic Patterns: it shows a “New
   mail” button when mail arrives while the list is scrolled, which neither design has, and it shows nothing when
   label counts fail to load (the `partial` state). Its Empty confirmation keeps the refresh button, which in the
@@ -222,10 +221,9 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
   button that neither has. Both previews now filter commands as the user types. The mock offers a subset
   of the commands and uses fixed search examples. L2-049 does not specify a complete command list or
   the presentation of an unmatched query.
-- **O-28** Magic Patterns draws every heading in regular weight (its style reset removes the browser’s bold),
-  while the mocks and the shipped app’s unstyled headings are bold: for example a conversation subject and the
-  titles of empty and failed views. It covers every screen and no rule in either design says which is meant, so
-  neither was changed. Needs the owner’s decision.
+- **O-28** Setup, sign-in and Connection help now use regular headings like Magic Patterns. Other
+  mocks and the shipped app still have bold headings, for example conversation subjects and the
+  titles of empty and failed views. Check each screen against its frame.
 - **O-29** The shipped search results have no day headings (“Today”, “Earlier this week”), which the mocks and
   Magic Patterns show. No L2 criterion settles it, and no product code changes in this loop.
 - **O-30** Some overlays look different in the mocks and Magic Patterns. Below 640 px the design system, and so
@@ -240,8 +238,8 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
   the dash as a second initial and draw “Q—” in the avatar; the mock draws “Q”. No L2 criterion settles initials,
   and no product code changes in this loop.
 - **O-32** Avatar colours differ: the mocks draw Quinntyne orange, Priya Raman pink and Morgan Lee green (among
-  others), where Magic Patterns draws teal, blue and red. It covers every screen with a person on it. Magic
-  Patterns wins on look, but it was not compared with the design system or the app in this coverage round.
+  others), where Magic Patterns draws teal, blue and red. Connection help now uses the teal account avatar. Other screens
+  with people still need comparison.
 - **O-33** The Inbox and Search mail screens draw the conversation open beside the list as still unread, and count it,
   in both the mocks and Magic Patterns. The app marks it read on opening (L2-040). Only the Conversation screen was
   corrected; changing the sample mail on the other two also changes their counts and the mock notes.

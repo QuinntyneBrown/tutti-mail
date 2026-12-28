@@ -684,3 +684,22 @@ h1, h2, p, code, .table__main, .dialog, .setting__text, .banner { overflow-wrap:
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation: none; }
 }
+
+/* Entry and Connection help use regular headings and short, repeating loading lines. */
+.gate__card h1, .app--connect :is(h1, h2) { font-weight: var(--font-weight-regular); }
+.gate__card > .link { text-align: center; }
+.gate .field__required { display: none; }
+.gate input::placeholder { color: var(--color-fg-default); opacity: 1; }
+.gate button:disabled { opacity: .5; }
+.gate .banner a { color: var(--color-fg-accent); }
+.gate .field__suffix { max-width: 65%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preview-loading .bone:nth-of-type(3n) { width: 90%; }
+.preview-loading .bone:nth-of-type(3n+4) { width: 75%; }
+.preview-loading .bone:nth-of-type(3n+5) { width: 60%; }
+.app--connect .tabs { flex-wrap: nowrap; }
+.app--connect .subnav__item { min-height: var(--control-height-md); }
+.app--connect .search__input { padding: 0; }
+.app--connect .account .avatar { color: var(--color-label-teal-fg); background: var(--color-label-teal-bg); }
+.gate p, .app--connect .card p { text-wrap: wrap; }
+.app--connect :is(.kbd, .nav__count, .nav__heading, .server__text small) { font-size: var(--size-11px); }
+.app--connect .tabs__tab:focus-visible { outline-offset: calc(-1 * var(--focus-ring-width)); }

@@ -437,3 +437,18 @@ test('TM-050 L2-057: tool sequences show the label and submission operations', (
   const file = 'docs/detailed-designs/service/use-mail-tools/diagrams/sequence-send-or-change-mail-with-a-tool.puml';
   fails({ [file]: 'POST /api/v1/send' }, /GET \/api\/v1\/submissions/);
 });
+
+test('L2-003, L2-046, L2-054: connection help keeps one loading card and identifies the selected method and certificate', () => {
+  const manifest = JSON.parse(good['docs/mocks/manifest.json']);
+  manifest.screens.push({id:'connect', kind:'page', requirements:['L2-002'], states:['default','loading']});
+  const fixture = {
+    ...edit('## Detailed designs', '| `connect` Connection help | L2-002 | — | — | [mock](mocks/pages/connect/default.html) | O-1 |\n## Detailed designs'),
+    'docs/mocks/manifest.json': JSON.stringify(manifest),
+    'docs/mocks/pages/connect/loading.html': '<section class="card"><span class="bone bone--title"></span>' + '<span class="bone"></span>'.repeat(6) + '</section>',
+    'docs/mocks/pages/connect/default.html': '<a role="tab" id="tab-default" aria-selected="true">Program</a><div aria-labelledby="tab-default"><a class="link" href="../../dialogs/new-token/default.html">New token</a></div>Download certificate and check SHA-256 fingerprint',
+  };
+  assert.deepEqual(run(fixture).errors, []);
+  const broken = run({...fixture, 'docs/mocks/pages/connect/loading.html':'', 'docs/mocks/pages/connect/default.html':'<h1>Connect</h1>'});
+  for (const issue of ['loading block', 'active connection method', 'fingerprint algorithm', 'New token inline'])
+    assert.ok(broken.errors.some(error => error.includes(issue)), issue);
+});

@@ -39,6 +39,13 @@
   function initialise() {
     if (root.dataset.theme) applyTheme(root.dataset.theme, false);
     const modal = $('[role=dialog]');
+    $('.app--connect .tabs')?.addEventListener('focusin', (event) => {
+      event.target.scrollIntoView({block:'nearest', inline:'nearest'});
+    });
+    const domain = $('.gate #domain');
+    domain?.addEventListener('input', () => {
+      $('.gate .field__suffix').textContent = '@' + domain.value;
+    });
     // Choices made on the settings screens hold on every screen and after a reload (L2-047, L2-048).
     const choose = (group, name) => $(`[role="radiogroup"][aria-label="${group}"]`)?.querySelectorAll('[role="radio"]').forEach((option) => {
       const on = option.textContent.trim().toLowerCase() === name;
@@ -786,6 +793,21 @@
       if (modal && e.target.matches('.scrim')) return close();
       if (!t) return;
       if (t.matches('[data-close]')) { e.preventDefault(); return close(); }
+      if (t.matches('.icon-button[aria-label^="Copy "]') && $('[data-copy-icon]')) {
+        const label = t.getAttribute('aria-label');
+        const icon = t.querySelector('svg');
+        t.replaceChildren($('[data-copy-icon]').content.cloneNode(true));
+        t.setAttribute('aria-label', 'Copied in preview');
+        setTimeout(() => {
+          t.replaceChildren(icon);
+          t.setAttribute('aria-label', label);
+        }, 1800);
+        return;
+      }
+      if (t.matches('[data-certificate]')) {
+        t.nextElementSibling.hidden = false;
+        return;
+      }
       if (t.matches('[data-dismiss]')) return t.closest('.toast').remove();
       if (t.dataset.action === 'undo') { e.preventDefault(); undo(); return; }
       if (t.dataset.more) {
@@ -883,6 +905,13 @@
       if (/^(Show|Hide) password/.test(name)) {
         const input = t.parentElement.querySelector('input');
         input.type = input.type === 'text' ? 'password' : 'text';
+        if (t.closest('.gate')) {
+          if (input.placeholder) input.placeholder = input.type === 'text' ? 'Example only' : '••••••••••••';
+          const icons = $('[data-hide-icon]').content;
+          const current = t.querySelector('svg');
+          current.replaceWith(icons.firstElementChild);
+          icons.append(current);
+        }
         t.setAttribute('aria-label', t.title = input.type === 'text' ? 'Hide password' : 'Show password');
         return;
       }
