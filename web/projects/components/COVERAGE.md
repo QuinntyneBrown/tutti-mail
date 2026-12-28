@@ -141,6 +141,8 @@ reached by hovering or tabbing.
 - The compose mock and the app draw an upload as an unnamed or separately named rail along the bottom of the
   file tile (`.file__progress`), not as the catalog's progress bar. The attachment round decides whether
   `tm-progress-bar` goes in the tile or the tile keeps its own.
+- The app's browser test "triage by keyboard never leaves you wondering where you are" (`e2e/tests/polish.spec.ts`)
+  failed once on Windows CI (749ab94): the heading "Item 01" did not appear within 5 seconds. It passed on rerun.
 - Using the library in `web/src/app` is separate work. The app still has its own components and icon.
 
 ## Open questions
