@@ -3,7 +3,23 @@
 What has been tried, what it showed, and what is still open. Every result here comes from a run; what was
 not run is listed under [Not tested](#not-tested).
 
-## Latest result
+## Release 1.0.0
+
+Built from `7bfd1ad` and published on 27 December 2026.
+
+| Run | Result |
+| --- | --- |
+| CI (`npm test`) on Windows and macOS runners | pass |
+| Installer workflow: x64 and arm64, Windows PowerShell 5.1 and PowerShell 7, with the smoke test | pass |
+| `npm test` from a clean clone on macOS (112 server, 24 tool tests, web, components, 31 browser tests) | pass |
+| `npm run test:system` there: 11 journeys each in Chromium, WebKit and Firefox | pass |
+| `npm run test:system -- load` there: 50,000 messages in 816 s, first inbox page 34 ms, restore 204 s | pass |
+| Release check: the published download verified, installed and smoke tested on x64 and arm64; every asset's checksum and the macOS tool on a macOS runner | pass |
+
+The browser tests failed twice on macOS CI runners on neighbouring commits (a chip on a phone 30 px from its
+label; an element not found) and passed on the commits after them. They are not yet explained.
+
+## Earlier result
 
 On 27 December 2026, two full runs in a row passed from a wiped checkout of `5d922ec`, on macOS:
 
@@ -115,7 +131,8 @@ phone.
 ## Windows installer
 
 CI's Installer workflow passed on x64 and arm64, each with Windows PowerShell 5.1 and PowerShell 7
-(install, send, read, restart, update, roll back, uninstall). The runners' network is Public, so the
+(install, send, read, restart, update, roll back, uninstall, then `installer/test/smoke.ps1`, which follows
+[setup-m5.md](setup-m5.md)). The runners' network is Public, so the
 firewall rules are checked by their settings, not by a connection from another computer.
 
 ## Fixed by this testing

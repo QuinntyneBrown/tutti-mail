@@ -3,9 +3,11 @@
 Copy and paste, top to bottom. `M5` is the Windows PC that serves the mail. The Mac is where Tutti runs.
 Run `hostname` on the PC: if it is not `M5`, put its name wherever you see `m5.local`.
 
-The release check runs the Windows download, sign-in and command blocks of this page on fresh GitHub
-runners (x64 and arm64), and the Mac download block on a macOS runner. **Nothing here has been run on M5,
-and no certificate has been trusted on a real computer.** The steps in Tutti have not been tried either.
+On fresh GitHub runners (x64 and arm64), the release check ran the download block of step 1 and the block of
+step 2 as written, installed and uninstalled with the commands here (uninstalling with `-Force`), and made
+the accounts through the API instead of the web pages. A macOS runner ran the download block of step 4.
+**Nothing here has been run on M5. The network, certificate trust, Tutti and Mac undo steps have not been
+tried on any computer.**
 
 ## 1. Download, verify and install on M5
 
@@ -162,10 +164,9 @@ To send Tutti's workflow alerts through M5 as well, sign in as `quinntyne@home.a
 **On the Mac:**
 
 ```sh
-security find-certificate -c "tutti-mail authority" -p ~/Library/Keychains/login.keychain-db > /tmp/tutti-mail-authority.crt &&
-  security remove-trusted-cert /tmp/tutti-mail-authority.crt &&
-  security delete-certificate -c "tutti-mail authority" ~/Library/Keychains/login.keychain-db
-rm -f /tmp/tutti-mail-authority.crt
+security remove-trusted-cert ~/Tools/tutti-mail-tools/ca.crt &&
+  security delete-certificate -Z "$(openssl x509 -in ~/Tools/tutti-mail-tools/ca.crt -noout -fingerprint -sha1 | sed 's/.*=//; s/://g')" \
+    ~/Library/Keychains/login.keychain-db
 rm -rf ~/Tools/tutti-mail-tools ~/Downloads/tutti-mail
 ```
 
