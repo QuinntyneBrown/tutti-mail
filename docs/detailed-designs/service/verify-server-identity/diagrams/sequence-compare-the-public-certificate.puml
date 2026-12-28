@@ -23,6 +23,7 @@ box "Frontend — Trust scripts" #E0F2FE
 end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "AccountEndpoints" as a
+  participant "ServerApp" as h
 end box
 box "Backend — TuttiMail.Server logic" #ECFDF3
   participant "LocalAuthority" as b
@@ -38,8 +39,15 @@ f --> p : Display digest
 alt Expected digest differs
 f --> p : Report failure, change nothing [L2-067]
 else No difference
+opt macOS
+f -> h : GET /api/v1/health, trusting only this authority
+break Certificate from another authority
+f --> p : Report failure, change nothing
+end
+end
 opt Confirmed outside check-only mode
 f -> f : Register public authority
+f -> h : GET /api/v1/health with the trust in place
 end
 end
 @enduml
