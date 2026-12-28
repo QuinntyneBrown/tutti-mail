@@ -224,6 +224,12 @@ export function checkAlignment(root) {
   for (const file of list('docs/mocks').sort()) {
     const [, kind, id, state] = file.match(/^docs\/mocks\/(page|dialog|notification)s\/([^/]+)\/([^/]+)\.html$/) ?? [];
     if (!id) continue;
+    // TM-014: only the one-time result may contain the sample secret.
+    if (['apps', 'new-token', 'revoke'].includes(id)) {
+      const result = id === 'new-token' && state === 'success';
+      const shown = /\bcode--secret\b|tmail_/.test(read(file));
+      if (shown !== result) errors.push(file + (shown ? ': token example outside creation result' : ': missing token example'));
+    }
     const screen = manifest.screens.find((entry) => entry.id === id && entry.kind === kind);
     if (!screen || (screen.states && !screen.states.includes(state))) errors.push(`${file}: not in the mock manifest`);
   }

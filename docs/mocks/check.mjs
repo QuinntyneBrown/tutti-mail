@@ -22,6 +22,54 @@ const step = async (name, run, options = {}) => {
 };
 const count = (page) => page.locator('.rows .row:not(.row--gone)').count();
 
+await step('TM-014: revoke only the chosen token and keep the other grants on reload', async page => {
+  await page.goto(at('apps', 'long'));
+  const rows = page.locator('.page__body .table__row');
+  await rows.nth(1).getByText('Revoke').click();
+  assert.equal(await page.locator('#dialog-title').innerText(), 'Revoke workflow alerts?');
+  await page.keyboard.press('Escape');
+  await page.waitForURL(/pages\/apps\//);
+  assert.equal(await rows.count(), 20);
+  await rows.nth(1).getByText('Revoke').click();
+  await page.locator('.dialog [type=submit]').click();
+  await page.waitForURL(/pages\/apps\//);
+  await page.reload();
+  assert.equal(await rows.count(), 19);
+  assert.equal(await rows.filter({hasText:'workflow alerts'}).count(), 0);
+  assert.match(await rows.first().innerText(), /tutti-jobs/);
+});
+
+await step('TM-014: reject blank names and empty access, then show once and list only metadata', async page => {
+  await page.goto(at('apps', 'empty'));
+  await page.locator('.page__body').getByText('New token').click();
+  const submit = () => page.locator('.dialog [type=submit]').click();
+  await page.fill('#name', '   ');
+  await submit();
+  assert.equal(await page.locator('#name[aria-invalid=true]').count(), 1);
+  await page.fill('#name', 'Kitchen');
+  await page.uncheck('#access-0');
+  await page.uncheck('#access-1');
+  await submit();
+  assert.equal(await page.locator('#access-0[aria-invalid=true]').count(), 1);
+  await page.check('#access-2');
+  await submit();
+  await page.getByRole('button', {name:'Copy token'}).click();
+  assert.ok(await page.getByRole('button', {name:'Copied in preview'}).isVisible());
+  await page.reload();
+  await page.waitForURL(/pages\/apps\//);
+  const row = page.locator('.page__body .table__row');
+  assert.equal(await row.count(), 1);
+  assert.match(await row.innerText(), /Kitchen[\s\S]*Never used/);
+  assert.deepEqual(await row.locator('.badge').allTextContents(), ['Organise']);
+  assert.equal(await page.locator('.code--secret').count(), 0);
+  await row.getByText('Revoke').click();
+  await submit();
+  await page.waitForURL(/pages\/apps\/empty/);
+  await page.goto(at('new-token', 'busy'));
+  assert.ok(await page.locator('#name').isDisabled());
+  assert.ok(await page.locator('#access-0').isDisabled());
+});
+
 await step('TM-012: the invalid reset can recover with an example, and busy stays blocked', async (page) => {
   await page.goto(at('reset-password', 'invalid'));
   const submit = page.locator('.dialog [type=submit]');

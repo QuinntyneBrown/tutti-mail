@@ -176,6 +176,7 @@
     const openPage = (id, state = 'default') => go(`../../pages/${id}/${state}.html`);
     const openDialog = (id, state = 'default') => go(`../../dialogs/${id}/${state}.html`);
     const close = () => {
+      if (returnToApps) return returnToApps();
       if (returnToPeople) return returnToPeople();
       const path = modal.querySelector('[data-close]').href;
       const previous = document.referrer;
@@ -322,6 +323,154 @@
       if (row.classList.toggle('row--unread', unread) && row.classList.contains('row--open')) closeReader();
     };
     const screenId = () => $('meta[name="mock:screen"]').content;
+    // TM-014. Keep fictional metadata only. Each walkthrough has its own list.
+    function appsFlow() {
+      const id = screenId(), state = $('meta[name="mock:state"]').content;
+      if (!['apps', 'new-token', 'revoke'].includes(id)) return;
+      const list = $('.page__body .table');
+      if (!list && state !== 'empty') return;
+      const rows = [...(list?.children || [])];
+      const ref = params.get('apps') || crypto.randomUUID();
+      const key = 'mock-apps-' + ref;
+      let demo;
+      try { demo = JSON.parse(sessionStorage.getItem(key)); } catch { /* static example */ }
+      demo ??= {
+        items: rows.map((row, i) => ({
+          id: String(i), name: row.querySelector('b').textContent,
+          used: row.querySelector('small').textContent,
+          scopes: [...row.querySelectorAll('.badge')].map(b => b.textContent),
+        })),
+        revoked: state === 'revoked' ? 'tutti-jobs' : '',
+      };
+      const { items } = demo;
+      const visit = (path, selected) => {
+        const url = new URL(path, location.href);
+        try {
+          sessionStorage.setItem(key, JSON.stringify(demo));
+          url.searchParams.set('apps', ref);
+          if (selected) url.searchParams.set('selected', selected);
+        } catch { /* fall back to the static example */ }
+        go(url);
+      };
+      const back = () => visit('../../pages/apps/' + (!items.length ? 'empty' : demo.revoked ? 'revoked' : 'default') + '.html');
+      const follow = (link, run) => {
+        link.onclick = e => { e.preventDefault(); e.stopPropagation(); run(); };
+      };
+      const success = state === 'success';
+      if (success && params.has('apps')) {
+        if (!demo.showOnce) return back();
+        delete demo.showOnce;
+        sessionStorage.setItem(key, JSON.stringify(demo));
+        window.addEventListener('pagehide', () => { modal.hidden = true; });
+        window.addEventListener('pageshow', e => { if (e.persisted) back(); });
+      }
+      if (success && !params.has('apps')) {
+        items.unshift({id: 'sample', name: 'tutti-jobs', scopes: ['Read', 'Send'], used: 'Never used'});
+      }
+      if (list && !items.length && id === 'apps') return back();
+      if (list) {
+        const withRead = rows.find(row => row.querySelector('.badge').textContent === 'Read');
+        const withoutRead = rows.find(row => row.querySelector('.badge').textContent === 'Send');
+        list.replaceChildren(...items.map(item => {
+          const row = (item.scopes.includes('Read') ? withRead : withoutRead).cloneNode(true);
+          row.querySelector('b').textContent = item.name;
+          row.querySelector('small').textContent = item.used;
+          row.querySelector('.table__scopes').replaceChildren(...item.scopes.map(scope => {
+            const badge = document.createElement('span');
+            badge.className = 'badge';
+            badge.textContent = scope;
+            return badge;
+          }));
+          const revoke = row.querySelector('a');
+          follow(revoke, () => visit(revoke.href, item.id));
+          return row;
+        }));
+      }
+      if (id === 'apps') {
+        const create = $('.page__body a[href*="/new-token/"]');
+        follow(create, () => visit(create.href));
+        if (demo.revoked) {
+          let notice = $('.page__body .banner--success span');
+          if (!notice) {
+            notice = document.createElement('div');
+            notice.className = 'banner banner--success';
+            notice.setAttribute('role', 'status');
+            $('.page__body').prepend(notice);
+          }
+          notice.textContent = demo.revoked + ' is revoked. Programs using it can no longer reach your mail.';
+        }
+        window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+        return;
+      }
+      modal.querySelectorAll('[data-close], .dialog__actions a').forEach(link => follow(link, back));
+      const selected = items.find(item => item.id === (params.get('selected') ?? '0'));
+      if (id === 'revoke') {
+        if (!selected) return back();
+        $('#dialog-title').textContent = 'Revoke ' + selected.name + '?';
+      }
+      if (success) {
+        const copy = modal.querySelector('[aria-label="Copy token"]');
+        copy.onclick = () => {
+          copy.setAttribute('aria-label', 'Copied in preview');
+          copy.title = 'Copied in preview';
+          showToast('Copied in preview');
+        };
+      }
+      const name = modal.querySelector('#name');
+      const boxes = [...modal.querySelectorAll('.checks input')];
+      if (name && state === 'default' && params.has('apps')) name.value = '';
+      const clear = () => {
+        modal.querySelector('.banner--danger')?.remove();
+        modal.querySelector('#access-help')?.remove();
+        boxes.forEach(box => { box.removeAttribute('aria-invalid'); box.removeAttribute('aria-describedby'); });
+        name.removeAttribute('aria-invalid');
+        name.closest('.field').classList.remove('field--invalid');
+        $('#name-help').textContent = 'Shown on mail this program sends.';
+      };
+      if (name) modal.oninput = clear;
+      modal.onsubmit = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (state === 'busy' || success) return;
+        if (id === 'revoke') {
+          demo.revoked = selected.name;
+          items.splice(items.indexOf(selected), 1);
+          return back();
+        }
+        clear();
+        const value = name.value.trim();
+        const scopes = boxes.filter(box => box.checked).map(box => box.closest('label').querySelector('b').textContent);
+        const badName = !value || value.length > 60 || /\p{Cc}/u.test(value);
+        if (badName || !scopes.length) {
+          const target = badName ? name : boxes[0];
+          const message = badName ? (value ? 'Use up to 60 characters on one line.' : 'Enter a name for this program.') : 'Choose at least one permission.';
+          const alert = document.createElement('div');
+          alert.className = 'banner banner--danger';
+          alert.setAttribute('role', 'alert');
+          alert.textContent = message;
+          $('.dialog__body').prepend(alert);
+          target.setAttribute('aria-invalid', 'true');
+          if (badName) {
+            name.closest('.field').classList.add('field--invalid');
+            $('#name-help').textContent = message;
+          } else {
+            const help = document.createElement('small');
+            help.id = 'access-help';
+            help.textContent = message;
+            target.closest('fieldset').append(help);
+            boxes.forEach(box => { box.setAttribute('aria-invalid', 'true'); box.setAttribute('aria-describedby', help.id); });
+          }
+          return target.focus();
+        }
+        items.unshift({id: crypto.randomUUID(), name: value, scopes, used: 'Never used'});
+        demo.revoked = '';
+        demo.showOnce = true;
+        visit(modal.action);
+      };
+      return back;
+    }
+    const returnToApps = appsFlow();
+
     // Keep each People walkthrough in this tab. Only an opaque reference travels
     // between files. The demo never saves a password (TM-011, TM-012, TM-015).
     function peopleFlow() {

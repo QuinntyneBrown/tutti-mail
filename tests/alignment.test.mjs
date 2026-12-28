@@ -409,3 +409,10 @@ test('TM-015: the People audit class includes the remote address', () => {
     [base + '.png']: '',
   }, /AuditEntry is missing remoteAddress/);
 });
+
+test('TM-014: only successful creation shows a token example', () => {
+  const secret = '<pre class="code code--secret">example</pre>';
+  fails({ 'docs/mocks/pages/apps/default.html': secret }, /token example outside/);
+  fails({ 'docs/mocks/dialogs/new-token/success.html': '<p>Created</p>' }, /missing token example/);
+  assert.doesNotMatch(run({ 'docs/mocks/dialogs/new-token/success.html': secret }).errors.join('\n'), /token example/);
+});

@@ -44,6 +44,8 @@ contact a server. Use fictional input only.
   locally. There is no public registration, external verification, invitation service,
   billing, tracking consent or trial. The privacy and use notes describe the local
   session. The sample token and fingerprint are deliberately incomplete.
+- Connected apps keeps fictional names, grants and usage in tab storage for each walkthrough.
+  Copy simulates feedback. No secret is stored or put on the clipboard.
 - In People, each step keeps a snapshot of fictional accounts and recent activity in tab storage.
   Opening a fresh gallery example starts over. Passwords are never saved.
 - Mail, settings and device actions illustrate transitions with fixed data. They cannot
