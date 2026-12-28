@@ -90,7 +90,7 @@ reached by hovering or tabbing.
 | alert | Info, Success, Warning, Danger, Persistent, Action, Dismissible | – | Leave focus where it was. Tab reaches Retry or Dismiss. | – | – | open |
 | inline-message | Hint, Error, Success | – | Associate the message through aria-describedby. Focus the control from the error link. | – | – | open |
 | progress-bar | Determinate, Indeterminate, Label, Success, Danger | – | Expose progress as a value. Keep focus on the current action. | – | – | open |
-| spinner | Standalone, Inline | – | Announce the pending action once and keep keyboard focus stable. | – | – | open |
+| spinner | Standalone, Inline | – | Announce the pending action once and keep keyboard focus stable. | `src/lib/spinner/spinner.spec.ts` (5) | [stories](gallery/src/stories/spinner/spinner.stories.html) | done |
 | skeleton | Text, Title, Circle, Rectangle, Row | – | Mark the region busy. Decorative bones stay hidden from assistive technology. | – | – | open |
 | empty-state | First run, No results, Permission, Error | – | Tab reaches the single recovery action. Announce changed search counts politely. | – | – | open |
 | error-page | 404, 403, 500, Offline, Maintenance | – | Focus the page heading on navigation. Tab reaches the recovery link. | – | – | open |
@@ -116,7 +116,9 @@ reached by hovering or tabbing.
 
 - The components above that are marked open.
 - A loading button does not announce itself: the page puts the pending action in its own status region, as the
-  form specimens do. Revisit when `spinner` is built.
+  form specimens do. A `tm-spinner` beside the button is one (the `spinner/with-action` story).
+- A button's `loadingLabel` that is longer than its words widens it while it waits, against the spinner's "Keep
+  the original action width". Leave the label off and put it in the spinner until the button is revisited.
 - `@angular/forms` is not yet a dependency. The first form control adds it (a peer in the library's
   `package.json`, a dependency in `web/package.json`).
 - Using the library in `web/src/app` is separate work. The app still has its own components and icon.

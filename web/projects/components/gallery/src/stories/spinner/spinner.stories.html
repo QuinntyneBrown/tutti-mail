@@ -1,0 +1,33 @@
+<div class="column">
+  @for (variant of variants(); track variant) {
+    <tm-spinner [variant]="variant" label="Loading mail" />
+  }
+  @switch (story()) {
+    @case ('sizes') {
+      @for (size of sizes; track size) {
+        <tm-spinner [size]="size" label="Loading mail" />
+      }
+    }
+    @case ('with-action') {
+      <!-- Press Send: the button keeps its focus and width, and the spinner says what is happening. -->
+      <div class="row">
+        <button tmButton="primary" [loading]="sending()" (click)="sending.set(true)">
+          Send
+        </button>
+        @if (sending()) {
+          <tm-spinner variant="inline" label="Sending…" />
+        }
+      </div>
+    }
+    @case ('wrapping') {
+      <tm-spinner
+        variant="inline"
+        label="Loading the conversation about the thermostat schedule from the other computer at home"
+      />
+      <tm-spinner
+        variant="inline"
+        label="Loading quinntyne.and.a.very.long.unbroken.address.for.another.computer@home.arpa"
+      />
+    }
+  }
+</div>

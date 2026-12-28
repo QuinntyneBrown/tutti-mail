@@ -1,0 +1,4 @@
+{
+  "variants": ["standalone", "inline", "sizes", "with-action", "wrapping", "all"],
+  "states": ["default"]
+}
