@@ -113,7 +113,7 @@
       "title": "Profile and devices",
       "route": "/settings/profile",
       "requirements": ["L2-008", "L2-012", "TM-011", "TM-012"],
-      "states": ["default", "loading", "error", "invalid", "submitting", "success", "partial", "edge"],
+      "states": ["default", "loading", "error", "invalid", "submitting", "success", "partial", "edge", "password-changed", "device-signed-out"],
       "not_applicable": {
         "empty": "The current session always exists."
       }
@@ -335,7 +335,7 @@
       "title": "Change password",
       "opens_from": "profile",
       "requirements": ["L2-012", "TM-012"],
-      "states": ["default", "busy", "invalid", "failed"]
+      "states": ["default", "busy", "invalid", "failed", "wrong-password"]
     },
     {
       "id": "revoke",

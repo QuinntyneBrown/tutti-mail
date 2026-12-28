@@ -133,3 +133,34 @@ test('TM-025: More actions is a menu of the message actions, and Reply all addre
   assert.match(more, /class="menu__list"/);
   assert.match(more, /href="[^"]*compose\/reply-all\.html"[^>]*>(?:<svg[\s\S]*?<\/svg>)?Reply all</);
 });
+
+// Traces to: L2-012
+test('TM-012: ending another device keeps this one, and Sign out here leaves at once', () => {
+  const main = (state) => read(`pages/profile/${state}.html`).match(/<main\b[\s\S]*?<\/main>/)[0];
+  assert.match(main('default'), /href="[^"]*device-signed-out\.html"[^>]*>(?:<svg[\s\S]*?<\/svg>)?Sign out</);
+  assert.match(main('default'), /href="[^"]*signin\/signed-out\.html"[^>]*>(?:<svg[\s\S]*?<\/svg>)?Sign out here</);
+  assert.doesNotMatch(main('default'), /dialogs\/signout\//);
+  for (const [state, words] of [['device-signed-out', /That device is signed out\./], ['password-changed', /Password changed\. Other devices are signed out\./]]) {
+    assert.match(main(state), words);
+    assert.match(main(state), /Laptop \(this one\)/);
+    assert.doesNotMatch(main(state), /<b>Phone<\/b>/, state);
+  }
+});
+
+// Traces to: L2-012
+test('TM-012: a password change reports the wrong current password, and ends the other devices when it succeeds', () => {
+  const dialog = (state) => read(`dialogs/change-password/${state}.html`).match(/role="dialog"[\s\S]*?<\/form>/)[0];
+  assert.match(dialog('default'), /action="[^"]*profile\/password-changed\.html"/);
+  assert.match(dialog('wrong-password'), /The current password is not right\./);
+  assert.match(dialog('wrong-password'), /id="current-password"[^>]*aria-invalid="true"/);
+});
+
+// Traces to: L2-008
+test('TM-011: settings keep the name and signature limits, and mail preferences save as they change', () => {
+  const profile = read('pages/profile/default.html');
+  assert.match(profile, /id="display-name"[^>]*maxlength="100"/);
+  assert.match(profile, /aria-label="Signature"[^>]*maxlength="4000"/);
+  assert.doesNotMatch(profile.match(/<main\b[\s\S]*?<\/main>/)[0], /aria-label="Bold"/);
+  assert.doesNotMatch(read('pages/mail/default.html'), /Save preferences/);
+  assert.match(read('pages/mail/submitting.html'), /Saving…/);
+});

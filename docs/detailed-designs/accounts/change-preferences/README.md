@@ -6,9 +6,11 @@ A profile combines the display name and signature with preferences for reading a
 
 ## Description
 
-`SettingsProfile` saves the name and signature. `SettingsAppearance` updates theme, density and conversation grouping. `SettingsMail` offers undo delays of 0, 5, 10, 20 and 30 seconds. The API accepts any integer from 0 through 30.
+`SettingsProfile` saves the name and signature. `SettingsAppearance` updates theme, density and conversation grouping. `SettingsMail` offers undo delays of 0, 5, 10, 20 and 30 seconds. The API accepts any integer from 0 through 30. It also holds the time zone and the single-key shortcut switch. Each choice on Appearance and Mail saves as it changes; only Profile has a Save button.
 
-`SessionStore.update` sends `PATCH /api/v1/account`. `AccountStore.Update` validates the name, signature, time zone and choices before merging the settings. The transaction writes the account and an `account.updated` event.
+A new account starts with the system theme, comfortable density, conversations and shortcuts on, notifications off, a 10 second undo delay and the UTC time zone. After web setup or sign-in, `SessionStore` replaces UTC with the browser's zone.
+
+`SessionStore.update` sends `PATCH /api/v1/account`. `AccountStore.Update` validates the name, signature, time zone and choices before merging the settings. The transaction writes the account and an `account.updated` event. A blank name, a signature over 4,000 characters or an unsupported choice returns 400 and changes nothing.
 
 `Theme` saves an explicit light or dark choice locally for the next paint. System mode clears that override. `AppShell` applies the account density. Reduced motion follows the device preference independently.
 

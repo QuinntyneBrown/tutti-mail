@@ -85,6 +85,9 @@ const decisions = {
   signout: ['Sign out here?', 'You will need your password to open mail on this device.', 'Sign out','signin','signed-out'],
 };
 
+// The server answers 422 and ends no session (L2-012).
+const WRONG_PASSWORD = 'The current password is not right.';
+
 const edits = {
   'add-person': ['Add person','Create a local account for Casey.','address','This address is in use. Choose another one.'],
   rename: ['Save name','Change how Morgan appears in the household.','name','Enter a display name.'],
@@ -101,7 +104,7 @@ function fields(id, state, error) {
       return field('Name','Casey Park') + field('Address',invalid ? 'avery' : 'casey',{suffix:'@home.arpa',error}) +
         field('Password','',{type:'password',help:'At least 10 characters.'});
     case 'rename': return field('Name',invalid ? '' : 'Morgan Lee',{error});
-    case 'change-password': return field('Current password','',{type:'password'}) + password;
+    case 'change-password': return field('Current password','',{type:'password', error: state === 'wrong-password' ? WRONG_PASSWORD : ''}) + password;
     case 'reset-password': return password;
     case 'new-token':
       return field('Name',invalid ? '' : 'tutti-jobs',{error,help:'Shown on mail this program sends.'}) +
@@ -161,10 +164,10 @@ export function dialog({ id, title, state, opens_from: parent }) {
     const [action, hint, fieldId, error] = edits[id];
     description = hint;
     const invalid = state === 'invalid';
-    content = (state === 'no-access' ? summary('access-0','Choose at least one permission.') : invalid ? summary(fieldId,error) : '') + fields(id,state,invalid ? error : '');
+    content = (state === 'no-access' ? summary('access-0','Choose at least one permission.') : invalid ? summary(fieldId,error) : state === 'wrong-password' ? summary('current-password', WRONG_PASSWORD) : '') + fields(id,state,invalid ? error : '');
     actions = link(parent, 'Cancel','default','ghost') + (busy ? busyButton('Saving…') : submit(action));
     if (id === 'new-token') destination = href('new-token','success');
-    if (id === 'change-password') destination = href('profile','success');
+    if (id === 'change-password') destination = href('profile','password-changed');
   } else if (id === 'apply-label') {
     title = 'Labels';
     content = labelList(state);

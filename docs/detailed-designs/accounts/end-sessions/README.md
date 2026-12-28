@@ -8,7 +8,9 @@ A device in Profile represents one browser session. Ending a session signs out i
 
 `SettingsProfile` loads `GET /api/v1/sessions`. `AccountStore.Sessions` orders active records by last use and flags the requesting session. Device descriptions derive from the recorded browser user agent.
 
-`EndSession` scopes deletion to the current account. `ChangePassword` verifies the current password and commits the new hash with removal of the other sessions. A failed check leaves sessions intact.
+`EndSession` scopes deletion to the current account. `ChangePassword` verifies the current password and commits the new hash with removal of the other sessions. A wrong current password returns 422 and leaves every session intact; the dialog says so.
+
+Profile signs another device out at once. **Sign out here** also acts at once, without a confirmation: `DELETE /api/v1/session` clears the cookie.
 
 `EventHub.Signal` wakes open streams. `EventStream` closes a stream whose credential no longer resolves. `LiveEvents` rechecks the session after a healthy connection check. A 401 clears the tab. Explicit sign-out also broadcasts to sibling tabs.
 

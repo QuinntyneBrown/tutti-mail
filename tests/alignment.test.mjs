@@ -148,3 +148,13 @@ test('a label picker row lists its states under labels=, and a one-state screen 
   fails(picker('`labels=default`'), /inbox.*missing state failed/);
   assert.deepEqual(run(rows(['default'])('`state=drawer`')).errors, []);
 });
+
+test('a password dialog row lists its states under password=', () => {
+  const manifest = JSON.stringify({ screens: [
+    { id: 'inbox', kind: 'page', states: ['default', 'wrong-password'], requirements: ['L2-001', 'TM-001'] },
+    { id: 'about', kind: 'page', requirements: ['L2-002', 'TM-001'] },
+  ] });
+  const row = (states) => ({ 'docs/mocks/manifest.json': manifest, ...edit(`\`${frame}\` | [mock]`, `\`${frame}\` ${states} | [mock]`) });
+  assert.deepEqual(run(row('`password=default,wrong-password`')).errors, []);
+  fails(row('`password=default`'), /inbox.*missing state wrong-password/);
+});
