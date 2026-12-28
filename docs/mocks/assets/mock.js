@@ -98,6 +98,19 @@
         else openPage('inbox');
         return;
       }
+      // A refused or empty recipient list keeps the message open and names the problem (L2-016, L2-042).
+      if (form.matches('.composer__sheet')) {
+        const to = form.querySelector('#to'), help = form.querySelector('#to-help');
+        const empty = !form.querySelector('.person');
+        if (empty || to.getAttribute('aria-invalid')) {
+          if (empty) help.querySelector('span').textContent = 'Enter at least one recipient.';
+          help.hidden = false;
+          to.setAttribute('aria-invalid', 'true');
+          to.setAttribute('aria-describedby', 'to-help');
+          to.focus();
+          return;
+        }
+      }
       go(form.action);
     });
 
@@ -201,7 +214,17 @@
       if (/^Reply|^Forward/.test(name)) return openDialog('compose',{ Forward: 'forward', 'Reply all': 'reply-all' }[name] || 'reply');
       if (/^Edit /.test(name)) return openPage('labels','edit');
       if (/^Delete /.test(name)) return openPage('labels','confirm');
-      if (/^Remove /.test(name)) return t.closest('.file,.person')?.remove();
+      if (/^Remove /.test(name)) {
+        // Taking off the file that was uploading or had failed frees Send (L2-043).
+        const file = t.closest('.file');
+        if (file && (file.matches('.file--uploading') || /Upload failed/.test(file.textContent))) {
+          const send = $('.composer__foot .button--primary');
+          send.disabled = false;
+          send.type = 'submit';
+          $('.composer__sheet > .banner:not(#to-help)')?.remove();
+        }
+        return t.closest('.file,.person')?.remove();
+      }
       if (name === 'Minimise') return openDialog('compose','minimised');
       if (name === 'Link' && modal) return openDialog('compose','link');
       if (/^Discard draft/.test(name)) return t.closest('.row') ? leave(row, 'discarded') : openPage('drafts','empty');

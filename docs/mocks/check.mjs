@@ -50,6 +50,23 @@ await step('L2-044: Reply all under a conversation opens a reply to everyone', a
   await page.getByRole('button', { name: 'Reply all', exact: true }).click();
   await page.waitForURL(/\/compose\/reply-all\.html/);
 });
+await step('L2-042: a refused or empty recipient list keeps the message open', async (page) => {
+  for (const state of ['invalid', 'unknown-recipient', 'missing-recipient', 'forward']) {
+    await page.goto(at('compose', state));
+    await page.locator('.composer__foot button[type="submit"]').click();
+    assert.match(page.url(), new RegExp(`/compose/${state}\\.html`));
+    assert.ok(await page.locator('#to-help').isVisible());
+  }
+});
+await step('L2-043: removing the file that did not upload frees Send', async (page) => {
+  for (const state of ['attach', 'upload-failed']) {
+    await page.goto(at('compose', state));
+    assert.ok(await page.locator('.composer__foot .button--primary').isDisabled());
+    await page.locator('[aria-label="Remove energy-use-2026.csv"]').click();
+    await page.locator('.composer__foot .button--primary').click();
+    await page.waitForURL(/mail-toast\/with-action\.html/);
+  }
+});
 await step('L2-040: marking the open conversation unread returns to the list', async (page) => {
   await page.goto(at('conversation'));
   assert.equal(await page.locator('.row--open.row--unread').count(), 0, 'an opened conversation is read');

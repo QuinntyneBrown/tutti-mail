@@ -76,7 +76,7 @@ Quinntyne`;
       ${state === 'inline-image' ? '<img class="inline-picture" src="../../../design/brand/mark.svg" alt="Tutti Mail envelope">' : ''}
       ${upload ? files(true,state, state === 'forward-failed' ? D.files.slice(0,-1) : D.files) : ''}
       ${notices[state] || ''}
-      ${invalid ? `<div class="banner banner--danger" role="alert" id="to-help">${I('circle-alert')}<span>${refused}</span></div>` : ''}
+      <div class="banner banner--danger" role="alert" id="to-help"${invalid ? '' : ' hidden'}>${I('circle-alert')}<span>${invalid ? refused : ''}</span></div>
       ${state === 'link' ? '<div class="composer__field"><label for="url">Link</label><input id="url" value="https://example.org/schedule"><button class="button button--secondary" type="button">Add link</button></div>' : ''}
       <footer class="composer__foot">
         ${busy ? busyButton('Sending…') : ['offline','attach','conflict','upload-failed'].includes(state) ? button('Send','primary','send','disabled') : `<button type="submit" class="button button--primary"><span>${state === 'failed' ? 'Retry send' : 'Send'}</span>${I('send')}</button>`}
