@@ -1,0 +1,107 @@
+@use '../../styles/mixins';
+
+// .stack.stack--sm around a <progress> in the design system's specimen, which draws the browser's own bar. That
+// takes no token and differs between browsers, so the track and fill are drawn here.
+:host {
+  position: relative;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+.progress-bar__field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+.progress-bar__label {
+  overflow-wrap: anywhere;
+}
+.progress-bar__amount {
+  white-space: nowrap;
+}
+.progress-bar__track {
+  appearance: none;
+  width: 100%;
+  height: var(--space-2);
+  margin: 0;
+  overflow: hidden;
+  border: var(--line) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-accent);
+}
+:host(.progress-bar--success) .progress-bar__track {
+  color: var(--color-success-solid);
+}
+:host(.progress-bar--danger) .progress-bar__track {
+  color: var(--color-danger-solid);
+}
+// One rule each: a browser drops a whole list that holds another engine's selector.
+.progress-bar__track::-webkit-progress-bar {
+  background: transparent;
+}
+.progress-bar__track::-webkit-progress-value {
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+.progress-bar__track::-moz-progress-bar {
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+// Unknown total: a segment that crosses the track, and claims no amount.
+.progress-bar__track:indeterminate {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 40% 100%;
+  animation: cross var(--duration-shimmer) linear infinite;
+}
+.progress-bar__track:indeterminate::-moz-progress-bar {
+  background: transparent;
+}
+// From wholly before the track to wholly past it, for a segment of 40%.
+@keyframes cross {
+  from {
+    background-position: -66.7% 0;
+  }
+  to {
+    background-position: 166.7% 0;
+  }
+}
+
+// Standing still, a single segment would read as an amount, so stripes fill the track instead. A failed transfer
+// of unknown size stands still too.
+@mixin stripes {
+  background-image: repeating-linear-gradient(
+    135deg,
+    currentColor 0 var(--space-1),
+    transparent var(--space-1) var(--space-2)
+  );
+  background-repeat: repeat;
+  background-size: auto;
+  animation: none;
+}
+:host(.progress-bar--danger) .progress-bar__track:indeterminate {
+  @include stripes;
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar__track:indeterminate {
+    @include stripes;
+  }
+}
+@media (forced-colors: active) {
+  .progress-bar__track {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background-color: Canvas;
+    color: CanvasText;
+  }
+  :host(.progress-bar--success) .progress-bar__track,
+  :host(.progress-bar--danger) .progress-bar__track {
+    color: CanvasText;
+  }
+}
+.progress-bar__status {
+  @include mixins.visually-hidden;
+}

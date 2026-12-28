@@ -1,0 +1,29 @@
+<div class="column">
+  @for (example of examples(); track example.variant) {
+    <tm-progress-bar [variant]="example.variant" [label]="example.label" [value]="example.value" />
+  }
+  @switch (story()) {
+    @case ('transfer') {
+      <!-- Press Send a part: the button keeps the focus, and the end is announced. -->
+      <tm-progress-bar
+        [variant]="sent() < 3 ? 'label' : 'success'"
+        [label]="sent() < 3 ? 'Uploading' : 'Attached'"
+        [value]="sent()"
+        [max]="3"
+      />
+      <button tmButton (click)="sent.set(sent() < 3 ? sent() + 1 : 0)">Send a part</button>
+    }
+    @case ('wrapping') {
+      <tm-progress-bar
+        variant="label"
+        label="Uploading the thermostat schedule for the whole of the coming winter"
+        [value]="42"
+      />
+      <tm-progress-bar
+        variant="danger"
+        label="thermostat-schedule-for-the-whole-of-the-coming-winter-final-version.pdf failed"
+        [value]="null"
+      />
+    }
+  }
+</div>

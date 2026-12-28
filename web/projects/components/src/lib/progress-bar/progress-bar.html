@@ -1,0 +1,10 @@
+<label class="progress-bar__field">
+  <span class="progress-bar__label">
+    {{ label() }}
+    @if (variant() === 'label' && percent() !== null) {
+      <span class="progress-bar__amount" aria-hidden="true">{{ percent() }}%</span>
+    }
+  </span>
+  <progress class="progress-bar__track" max="100" [attr.value]="percent()"></progress>
+</label>
+<span class="progress-bar__status" role="status">{{ outcome() }}</span>

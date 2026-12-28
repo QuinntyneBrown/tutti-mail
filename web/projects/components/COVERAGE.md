@@ -89,7 +89,7 @@ reached by hovering or tabbing.
 | toast | Info, Success, Warning, Danger, Action, Stacked | leaving | Keep focus on the original task. Tab reaches Undo. Z reverses an archive. | – | – | open |
 | alert | Info, Success, Warning, Danger, Persistent, Action, Dismissible | – | Leave focus where it was. Tab reaches Retry or Dismiss. | – | – | open |
 | inline-message | Hint, Error, Success | – | Associate the message through aria-describedby. Focus the control from the error link. | `src/lib/inline-message/inline-message.spec.ts` (5), `error-link.spec.ts` (4) | [stories](gallery/src/stories/inline-message/inline-message.stories.html) | done |
-| progress-bar | Determinate, Indeterminate, Label, Success, Danger | – | Expose progress as a value. Keep focus on the current action. | – | – | open |
+| progress-bar | Determinate, Indeterminate, Label, Success, Danger | – | Expose progress as a value. Keep focus on the current action. | `src/lib/progress-bar/progress-bar.spec.ts` (8) | [stories](gallery/src/stories/progress-bar/progress-bar.stories.html) | done |
 | spinner | Standalone, Inline | – | Announce the pending action once and keep keyboard focus stable. | `src/lib/spinner/spinner.spec.ts` (5) | [stories](gallery/src/stories/spinner/spinner.stories.html) | done |
 | skeleton | Text, Title, Circle, Rectangle, Row | – | Mark the region busy. Decorative bones stay hidden from assistive technology. | `src/lib/skeleton/skeleton.spec.ts` (7) | [stories](gallery/src/stories/skeleton/skeleton.stories.html) | done |
 | empty-state | First run, No results, Permission, Error | – | Tab reaches the single recovery action. Announce changed search counts politely. | – | – | open |
@@ -138,6 +138,9 @@ reached by hovering or tabbing.
 - `components.css` also has `.code`, a filled row with an inline Copy button, which the mocks' connection pages
   use and the app copies for its one-time token. The catalog's code block does not draw it; the round that builds
   the connection or settings screens decides whether `tm-code-block` needs that form.
+- The compose mock and the app draw an upload as an unnamed or separately named rail along the bottom of the
+  file tile (`.file__progress`), not as the catalog's progress bar. The attachment round decides whether
+  `tm-progress-bar` goes in the tile or the tile keeps its own.
 - Using the library in `web/src/app` is separate work. The app still has its own components and icon.
 
 ## Open questions
@@ -238,3 +241,16 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     button to "Select the address above" and never back. Reading: "Select the text above", since the value need not
     be an address, with the reason in a status region; either word goes back to "Copy" after three seconds or when
     the value changes. Trailing line breaks are neither shown nor copied, so a pasted command does not run itself.
+29. **The progress bar is the browser's own in the guide.** `components.css` has no `progress` rule, so each
+    specimen is blue or whatever the browser chooses, uses no token and, in Chromium and WebKit, is 130 px wide,
+    against its own "Fill the parent track". Reading: a full-width 8 px track with a `--color-border-strong` edge
+    and an accent fill, still a native `<progress>`.
+30. **Success and Danger look like Determinate** in the guide: only the example's words differ. Reading: the success
+    and danger colours as well, with the words still required to say how it ended. Success is always full; danger
+    stays where it stopped.
+31. **The guide gives no announcement for how a transfer ended** (WCAG 4.1.3). Reading: `tm-progress-bar` says its
+    label once from a status region when it changes to success or danger while shown, and nothing for a bar that
+    had already ended, or while the value moves.
+32. **An unknown total must not look like an amount.** The guide leaves the indeterminate look to the browser.
+    Reading: a moving segment; with reduced motion, and for a failed transfer of unknown size, still stripes over
+    the whole track.

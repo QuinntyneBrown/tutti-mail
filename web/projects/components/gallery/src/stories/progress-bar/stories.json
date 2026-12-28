@@ -1,0 +1,4 @@
+{
+  "variants": ["determinate", "indeterminate", "label", "success", "danger", "transfer", "wrapping", "all"],
+  "states": ["default"]
+}
