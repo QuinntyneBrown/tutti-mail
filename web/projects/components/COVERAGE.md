@@ -99,7 +99,7 @@ reached by hovering or tabbing.
 | composer | New, Reply, Forward, Minimised | saving, invalid, failed | Tab visits recipients, subject and body. Escape closes. Ctrl or Command and Enter sends. | – | – | open |
 | attachment | Document, Image, Spreadsheet | uploading, failed | Tab reaches the named file. Enter opens it when available. | – | – | open |
 | search | Query, Filter, Suggestions | open, loading, no results | Slash focuses the field. Enter runs a search. Escape closes suggestions. | – | – | open |
-| setting | Switch, Select, Action | changed | Tab reaches the control after its explanation. Preserve focus after saving. | – | – | open |
+| setting | Switch, Select, Action | changed | Tab reaches the control after its explanation. Preserve focus after saving. | `src/lib/setting/setting.spec.ts` (10) | [stories](gallery/src/stories/setting/setting.stories.html) | done |
 | shortcut | Single, Sequence, Chord | – | Question mark shows shortcuts. Escape closes the sheet. The keys and the sheet are the host's (open question 12). | `src/lib/shortcut/shortcut.spec.ts` (7) | [stories](gallery/src/stories/shortcut/shortcut.stories.html) | done |
 
 ## Shared
@@ -338,3 +338,17 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     calls `preventDefault` (for opt-in notification permission); and `tm-switch` keeps the switch beside its `<label>`
     without wrapping onto a second row (`labelPosition` `'left'` or `'right'`, matching DOM and visual order) while
     wrapping `description` outside `<label>` in muted `<small>` linked through `aria-describedby`.
+46. **The setting guide neither associates its name nor links its explanation, announces `changed` silently, and leaves narrow-card wrapping in `ds.css` only.**
+    `specimens.mjs` sets `<b>Desktop alerts</b>` / `<b>Preferences</b>` and `<small>On this device</small>` as unlinked
+    text beside `<button role="switch" aria-label="Desktop alerts">`, `example('select', 'Native')` or `<button>Edit</button>`
+    (and `mail/default.html` puts bare `<select aria-label="…">` beside unlinked `.setting__text`), swaps `"On this device"`
+    for a bare `<small>Saved</small>` with no `role="status"` when `changed` (so saving while preserving focus says nothing,
+    against WCAG 4.1.3), and puts `.setting__text`'s `flex: 1 1 var(--size-144)` narrow-card wrapping basis in `ds.css`
+    instead of `components.css`. Reading: `tm-setting` (`tm-setting, [tmSetting]`, with optional `[tmSettingIcon]`)
+    provides `SWITCH_ITEM` and `FORM_FIELD` so a direct `button[tmSwitch]` or `FieldControl` (`select[tmSelect]`, sized to
+    `width: auto; max-width: 100%`) is labelled by `<label class="setting__name">` and described by an in-place
+    `small[tmInlineMessage]` (`role="status"`) that switches politely between `description`, `changedLabel` (`"Saved"`) and
+    `error` without moving focus (questions 15 and 37); a nested `tm-form-field` keeps its own `<label>`, a direct action
+    button or link keeps its own accessible name while receiving the setting's name and explanation through
+    `aria-describedby`, and `.setting__text` keeps `flex: 1 1 var(--size-144)` so controls move below the description on a
+    narrow card instead of clipping at the phone edge.

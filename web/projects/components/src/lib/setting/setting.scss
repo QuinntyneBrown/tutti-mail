@@ -1,0 +1,72 @@
+@use '../../styles/mixins';
+
+// .setting and .setting__text from components.css, with ds.css's 9rem (144 px) text basis so the control moves
+// below the description on a narrow card instead of clipping at the phone edge.
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.setting__text {
+  display: grid;
+  flex: 1 1 var(--size-144);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.setting__name {
+  min-width: 0;
+  color: var(--color-fg-default);
+  font-weight: var(--font-weight-bold);
+}
+label.setting__name {
+  cursor: pointer;
+}
+:host(.setting--disabled) label.setting__name,
+:host(:has(> :disabled)) label.setting__name {
+  cursor: default;
+}
+.setting__description {
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-xs);
+}
+.setting__description.inline-message--error {
+  color: var(--color-danger-fg);
+}
+.setting__description--empty {
+  @include mixins.visually-hidden;
+}
+
+// `:where` keeps specificity low so the page's and control's own rules win.
+:where(:host) ::ng-deep > :where(*) {
+  min-width: 0;
+  max-width: 100%;
+}
+// FieldControl gives select[tmSelect] width: 100% for stacked form fields; beside a setting's text it sizes to its
+// options and wraps below the description when the card is too narrow.
+:host ::ng-deep > select:where(.control) {
+  width: auto;
+  max-width: 100%;
+}
+:where(:host) ::ng-deep > :where(.setting__icon) {
+  display: grid;
+  place-items: center;
+  width: var(--size-36);
+  height: var(--size-36);
+  flex: none;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-muted);
+}
+:host ::ng-deep > svg:where(.setting__icon) {
+  width: var(--size-36);
+  height: var(--size-36);
+  padding: var(--size-9);
+}
+
+:host([hidden]) {
+  display: none;
+}

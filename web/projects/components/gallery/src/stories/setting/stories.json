@@ -1,0 +1,4 @@
+{
+  "variants": ["switch", "select", "action", "narrow", "all"],
+  "states": ["default", "changed", "disabled"]
+}

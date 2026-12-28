@@ -1,0 +1,17 @@
+<ng-content select="[tmSettingIcon]" />
+<div class="setting__text">
+  @if (targetControlId(); as controlId) {
+    <label class="setting__name" [id]="labelId" [attr.for]="controlId">{{ name() }}{{ requiredSuffix() }}</label>
+  } @else {
+    <b class="setting__name" [id]="labelId">{{ name() }}</b>
+  }
+  <!-- Kept in place with no words when empty, so that "Saved" or an error arriving later is heard. -->
+  <small
+    class="setting__description"
+    [class.setting__description--empty]="!message()"
+    [id]="messageId"
+    [tmInlineMessage]="messageVariant()"
+    >{{ message() }}</small
+  >
+</div>
+<ng-content />

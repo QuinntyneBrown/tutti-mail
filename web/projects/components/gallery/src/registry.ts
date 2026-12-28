@@ -28,6 +28,7 @@ export const registry: Readonly<Record<string, () => Promise<StoryModule>>> = {
   'progress-bar': () => import('./stories/progress-bar/progress-bar.stories'),
   'radio-group': () => import('./stories/radio-group/radio-group.stories'),
   'select': () => import('./stories/select/select.stories'),
+  'setting': () => import('./stories/setting/setting.stories'),
   'shortcut': () => import('./stories/shortcut/shortcut.stories'),
   'skeleton': () => import('./stories/skeleton/skeleton.stories'),
   'skip-link': () => import('./stories/skip-link/skip-link.stories'),

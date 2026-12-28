@@ -1,0 +1,92 @@
+<p id="extra-note">Opens the account form.</p>
+
+<form (submit)="$event.preventDefault()">
+  <tm-setting
+    id="switch-row"
+    name="Desktop alerts"
+    [description]="switchDescription()"
+    [changed]="switchChanged()"
+    [changedLabel]="changedWords()"
+  >
+    <button tmSwitch id="desktop-alerts" [formControl]="alerts"></button>
+  </tm-setting>
+
+  <tm-setting
+    id="direct-select-row"
+    name="Time to undo a send"
+    description="Mail waits this long on M5 before delivery."
+    [changed]="delayChanged()"
+  >
+    <select tmSelect id="undo-delay" [required]="delayRequired()" [formControl]="delay">
+      <option [ngValue]="0">Off</option>
+      <option [ngValue]="10">10 seconds</option>
+      <option [ngValue]="30">30 seconds</option>
+    </select>
+  </tm-setting>
+
+  <tm-setting
+    id="zone-direct-row"
+    name="Time zone"
+    description="Used by before: and after: in search."
+    [error]="zoneError()"
+  >
+    <select tmSelect id="direct-zone" placeholder="Choose a zone" [formControl]="zone">
+      <option value="America/Toronto">America/Toronto</option>
+      <option value="Europe/London">Europe/London</option>
+    </select>
+  </tm-setting>
+
+  <tm-setting id="nested-select-row" name="Preferences" description="On this device" [changed]="nestedChanged()">
+    <tm-form-field label="Time zone">
+      <select tmSelect id="nested-zone">
+        <option>Toronto</option>
+        <option>London</option>
+      </select>
+    </tm-form-field>
+  </tm-setting>
+
+  <tm-setting id="action-row" name="Preferences" description="On this device" [changed]="actionChanged()">
+    <button tmButton id="edit-preferences" (click)="edited = edited + 1">Edit</button>
+  </tm-setting>
+
+  <tm-setting id="icon-action-row" name="Signature" description="Added under new messages.">
+    <button
+      tmButton="ghost"
+      id="edit-signature"
+      aria-label="Edit signature"
+      aria-describedby="extra-note"
+    >
+      <svg tmIcon="pencil"></svg>
+    </button>
+  </tm-setting>
+
+  <tm-setting id="bare-row" name="Single-key shortcuts" [changed]="bareChanged()">
+    <button tmSwitch id="bare-shortcuts"></button>
+  </tm-setting>
+
+  <tm-setting
+    id="permission-row"
+    name="Tell me about new mail"
+    description="Your browser asks for permission when you turn this on."
+    [changed]="notificationsSaved()"
+  >
+    <button
+      tmSwitch
+      id="mail-notifications"
+      [checked]="notificationsOn()"
+      (click)="$event.preventDefault(); askNotifications()"
+    ></button>
+  </tm-setting>
+</form>
+
+<ul id="devices">
+  <li tmSetting id="current-device" name="Laptop (this one)" description="Active now">
+    <span tmSettingIcon><svg tmIcon="laptop"></svg></span>
+  </li>
+  <li tmSetting id="other-device" name="Phone" description="Seen 2 hours ago">
+    @if (canSignOut()) {
+      <button tmButton="ghost" id="sign-out-phone">Sign out</button>
+    }
+    <span tmSettingIcon><svg tmIcon="smartphone"></svg></span>
+  </li>
+</ul>

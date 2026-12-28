@@ -1,0 +1,94 @@
+<form class="column" (submit)="$event.preventDefault()">
+  @if (shows('switch') || story() === 'state-default') {
+    <tm-setting name="Desktop alerts" description="On this device" [changed]="alertsSaved()">
+      <button tmSwitch [formControl]="alerts" (checkedChange)="alertsSaved.set(true)"></button>
+    </tm-setting>
+  }
+  @if (shows('select')) {
+    <tm-setting name="Preferences" description="On this device" [changed]="zoneSaved()">
+      <tm-form-field label="Time zone">
+        <select tmSelect [formControl]="zone" (change)="zoneSaved.set(true)">
+          <option value="Toronto">Toronto</option>
+          <option value="London">London</option>
+        </select>
+      </tm-form-field>
+    </tm-setting>
+    <tm-setting
+      name="Time to undo a send"
+      description="Mail waits this long on M5 before delivery."
+      [changed]="delaySaved()"
+    >
+      <select tmSelect [formControl]="delay" (change)="delaySaved.set(true)">
+        <option [ngValue]="0">Off</option>
+        <option [ngValue]="5">5 seconds</option>
+        <option [ngValue]="10">10 seconds</option>
+        <option [ngValue]="20">20 seconds</option>
+        <option [ngValue]="30">30 seconds</option>
+      </select>
+    </tm-setting>
+  }
+  @if (shows('action')) {
+    <tm-setting name="Preferences" description="On this device" [changed]="editSaved()">
+      <button tmButton (click)="editSaved.set(true)">Edit</button>
+    </tm-setting>
+  }
+  @if (story() === 'state-changed') {
+    <tm-setting name="Desktop alerts" description="On this device" changed>
+      <button tmSwitch [formControl]="changedAlerts"></button>
+    </tm-setting>
+    <tm-setting name="Preferences" description="On this device" changed>
+      <tm-form-field label="Time zone">
+        <select tmSelect [formControl]="changedZone">
+          <option value="Toronto">Toronto</option>
+          <option value="London">London</option>
+        </select>
+      </tm-form-field>
+    </tm-setting>
+    <tm-setting name="Preferences" description="On this device" changed>
+      <button tmButton>Edit</button>
+    </tm-setting>
+  }
+  @if (story() === 'state-disabled') {
+    <tm-setting name="Desktop alerts" description="On this device">
+      <button tmSwitch [formControl]="disabledAlerts"></button>
+    </tm-setting>
+    <tm-setting name="Preferences" description="On this device">
+      <tm-form-field label="Time zone">
+        <select tmSelect [formControl]="disabledZone">
+          <option value="Toronto">Toronto</option>
+          <option value="London">London</option>
+        </select>
+      </tm-form-field>
+    </tm-setting>
+    <tm-setting name="Preferences" description="On this device">
+      <button tmButton disabled>Edit</button>
+    </tm-setting>
+  }
+  @if (shows('narrow')) {
+    <tm-card class="narrow">
+      <tm-setting name="Desktop alerts" description="On this device">
+        <button tmSwitch checked></button>
+      </tm-setting>
+      <tm-setting name="Time zone" description="Used by before: and after: in search.">
+        <select tmSelect [formControl]="narrowZone">
+          <option value="America/Argentina/ComodRivadavia">America/Argentina/ComodRivadavia</option>
+          <option value="Europe/London">Europe/London</option>
+        </select>
+      </tm-setting>
+      <tm-setting name="Preferences" description="On this device">
+        <button tmButton>Edit</button>
+      </tm-setting>
+    </tm-card>
+    <tm-card>
+      <ul class="devices">
+        <li tmSetting name="Laptop (this one)" description="Active now">
+          <span tmSettingIcon><svg tmIcon="laptop"></svg></span>
+        </li>
+        <li tmSetting name="Kitchen tablet" description="Seen 2 hours ago on home.arpa">
+          <span tmSettingIcon><svg tmIcon="smartphone"></svg></span>
+          <button tmButton="ghost">Sign out</button>
+        </li>
+      </ul>
+    </tm-card>
+  }
+</form>

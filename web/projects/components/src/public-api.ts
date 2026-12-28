@@ -30,6 +30,7 @@ export * from './lib/radio-group/radio';
 export * from './lib/radio-group/radio-control';
 export * from './lib/radio-group/radio-group';
 export * from './lib/select/select';
+export * from './lib/setting/setting';
 export * from './lib/shortcut/shortcut';
 export * from './lib/skeleton/skeleton';
 export * from './lib/skip-link/skip-link';

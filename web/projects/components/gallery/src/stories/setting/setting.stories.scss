@@ -1,0 +1,13 @@
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  max-width: var(--size-704);
+}
+.narrow {
+  max-width: var(--size-208);
+}
+.devices {
+  display: grid;
+  gap: var(--space-4);
+}
