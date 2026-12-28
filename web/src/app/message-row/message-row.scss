@@ -409,6 +409,14 @@
 }
 }
 
+// Beside its own reading pane, the open row's actions are already on screen: they stay out of the way of its
+// words until the pointer or the keyboard asks for them.
+@media (min-width: 75rem) {
+.row--open .row__body:not(:hover, :has(:focus-visible)) .row__actions {
+  display: none;
+}
+}
+
 @media (forced-colors: active) {
 .row--unread .row__node {
   background: CanvasText;
