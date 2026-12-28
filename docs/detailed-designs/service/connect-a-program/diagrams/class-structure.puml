@@ -13,11 +13,6 @@ skinparam classAttributeIconSize 0
 hide empty members
 title Class structure — Connect a program
 
-class "Setup" as type_Setup {
-  +domain: WritableSignal<string>
-  +create(): Promise<void>
-  +open(): void
-
 class "ConnectPage" as page {
   +tab: WritableSignal<string>
   +fingerprint: Signal<string>

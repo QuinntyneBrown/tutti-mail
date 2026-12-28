@@ -84,6 +84,17 @@ export function checkAlignment(root) {
     if (!designFiles.includes(other)) errors.push(`${file}: ${path.basename(other)} is missing`);
   }
 
+  // A class left open takes the next one in as text, and the picture still renders.
+  for (const file of designFiles.filter((name) => name.endsWith('.puml'))) {
+    let open = false;
+    for (const line of read(file).split('\n')) {
+      const start = line.match(/^\s*(?:abstract )?(?:class|interface|enum) +"?([^"\s{]+)"?[^{}]*(\{?)\s*$/);
+      if (start && open) errors.push(`${file}: class "${start[1]}" begins inside another class`);
+      if (start?.[2]) open = true;
+      else if (/^\s*\}\s*$/.test(line)) open = false;
+    }
+  }
+
   // The tables of the matrix.
   const section = (text, title) => text.split(new RegExp(`^## ${title}$`, 'm'))[1]?.split(/^## /m)[0] ?? '';
   const table = (title) => {

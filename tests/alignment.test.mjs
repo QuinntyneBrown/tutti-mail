@@ -157,6 +157,13 @@ test('the design guide records the project link and every frame ID', () => {
   fails({ 'docs/design/README.md': '# D\n' }, /design\/README\.md/);
 });
 
+test('a class in a diagram is closed before the next begins', () => {
+  const file = 'docs/detailed-designs/mailbox/browse/diagrams/class-structure';
+  const source = (first) => `@startuml\nclass "A" as a {\n+x: Task<T>\n${first}class "B" as b {\n}\n@enduml\n`;
+  assert.deepEqual(run({ [`${file}.puml`]: source('}\n'), [`${file}.png`]: 'png' }).errors, []);
+  fails({ [`${file}.puml`]: source(''), [`${file}.png`]: 'png' }, /class-structure\.puml: class "B" begins inside another class/);
+});
+
 test('each diagram has its source and its picture', () => {
   fails({ 'docs/detailed-designs/mailbox/browse/diagrams/a.puml': '@startuml\n@enduml\n' }, /a\.png/);
 });
