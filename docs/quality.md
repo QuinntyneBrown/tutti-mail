@@ -145,11 +145,17 @@ firewall rules are checked by their settings, not by a connection from another c
 | A search for only symbols or emoji (`🎉`, `%`) listed all mail | The term is looked for in the text itself | `Search_for_symbols_alone_finds_only_mail_that_holds_them` |
 | The `wait-for` test failed on a slow Windows runner: it assumed the command was watching after 3 s | It waits until the server has seen the command poll | the test itself |
 
+## Keyboard timing since 1.0.0
+
+Moving to the first row took 102 ms and later 111 ms on two macOS CI runs. The
+[100 ms budget](../e2e/tests/performance.spec.ts) still applies to the first press.
+[Issue 006](issues/006-keyboard-row-feedback.md) also checks six moves in a single frame.
+Each move now renders the cursor and focuses the visible row during the key press.
+
 ## Open issues
 
 | Issue | Effect | Suggestion |
 | --- | --- | --- |
-| The browser speed test failed once on a macOS CI runner: moving to the next row took 102 ms (budget 100 ms; usually under 15 ms) | An occasional red CI run | Left as it is; if it recurs, measure several presses |
 | Apple's `/usr/bin/python3` (LibreSSL 2.8) rejects the local authority: "unsupported name constraint type" | Python scripts on macOS cannot verify the server. `curl`, Node, .NET and browsers in the tests can | The cause is the IP address limits on the authority, which are there on purpose. Use `curl` or `tutti-mail` |
 | Search matches the start of a word only | Text without spaces, such as Japanese, is found only from the start of a run | A trigram index, if wanted |
 | Restoring 50,000 messages takes over three minutes, because each file is flushed to disk | Slow, but complete | Leave unless it matters |

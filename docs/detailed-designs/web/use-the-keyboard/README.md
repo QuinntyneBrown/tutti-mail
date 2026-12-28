@@ -12,8 +12,19 @@ returns from an open conversation to the list, or clears the selection; from a s
 `shortcut` maps J and K, and the Down and Up arrows (from the list or from nowhere, so that they still scroll
 elsewhere), to cursor movement, X to selection and Enter to opening a row. G starts a 1.5-second window for I, S, T, D or A to open Inbox, Starred, Sent, Drafts or All mail. Slash focuses search, C starts a draft and the question mark opens help.
 
+When a shortcut moves the cursor, `AppShell` updates the view within the key handler.
+`MessageList` focuses the new row's link so another key can use it immediately. If the list has
+to render an off-screen row first, it scrolls to it and focuses it after rendering, provided the
+cursor still points there. Fetching the conversation in advance never holds up the move.
+The [large-mailbox budget](../../../specs/L2.md#l2-069-browser-interaction-and-scrolling-budgets)
+allows 100 ms for the first move.
+
 `Ui` resolves the current targets. E archives, the number sign bins, the exclamation mark reports spam, U toggles read, S toggles star, L opens labels and Z invokes Undo. With no row pointed at, an action key first points at one and acts when
 pressed again. In a conversation R, A and F open reply, reply all and forward.
+
+When archiving from the reading pane, the cursor can move ahead of the address bar. A second
+archive follows the new cursor even if the first navigation has yet to finish. Rows already
+leaving the list cannot be the next target.
 
 In the composer, Shift with Control or Command and A opens the file picker.
 

@@ -20,6 +20,7 @@ hide footbox
 actor "Keyboard user" as p
 box "Frontend — Web app" #E0F2FE
   participant "AppShell" as f
+  participant "MessageList" as list
 end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "MailEndpoints" as a
@@ -31,19 +32,31 @@ box "Backend — Mail database" #FFF4E5
   database "entries" as s
 end box
 
-p -> f : Press e
+p -> f : Press J, K, Down, Up or E
 alt Editing or shortcuts off
 f -> f : Leave key to control [L2-048]
-else Nothing pointed at
+else Move the cursor
+f -> list : Render the move during the key press [L2-069]
+alt Row already rendered
+list --> p : Focus the new link before the next key
+else Row outside the rendered range
+list -> list : Scroll and render the row
+list --> p : Focus it if still current
+end
+else E with nothing pointed at
 f --> p : Point at a row, change nothing
-else Mail target active
+else E with a mail target
 f -> f : Resolve current rows
 f -> a : Archive via MailStore
+f -> list : Advance past leaving rows
+opt Acting on the open or incoming conversation
+f -> f : Move the wide reading pane to the new cursor
+end
+f --> p : Update list and offer Undo [L2-069]
 a -> b : Apply action
 b -> s : Update Inbox membership
 s --> b : Changed IDs
 b --> a : Changes
 a --> f : Confirm archive
-f --> p : Update list and offer Undo
 end
 @enduml

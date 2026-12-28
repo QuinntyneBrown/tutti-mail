@@ -38,7 +38,7 @@
 | J36 Back up and restore | Back up a running server and restore into empty storage. | 100% | 4 |
 | J37 Update safely | Back up, update and roll back if the new version fails. | 100% | 4 |
 | J38 Uninstall | Remove the service, keeping mail unless deletion is confirmed. | 100% | 2 |
-| J39 Use a large mailbox | Stay responsive while working through 50,000 messages. | 100% | 5 |
+| J39 Use a large mailbox | Stay responsive with 50,000 messages and keep focus with the keyboard cursor. | 100% | 6 |
 | J40 Review recent notifications | Revisit unread and read updates in a notification centre. | 0% | 3 |
 | J41 Understand access problems | See why mail is unavailable and what to do next. | 25% | 3 |
 | J42 Read product information | See version details, privacy notes and terms of use. | 0% | 1 |

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, untracked, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, effect, inject, signal, untracked, ViewEncapsulation } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -33,6 +33,7 @@ import { shortcut } from './shortcuts';
 export class AppShell {
   readonly ui = inject(Ui);
   readonly compose = inject(Compose);
+  private readonly view = inject(ChangeDetectorRef);
   private readonly session = inject(SessionStore);
   private readonly mail = inject(MailStore);
   private readonly threads = inject(Threads);
@@ -100,7 +101,10 @@ export class AppShell {
     // Enter on a focused button or link does what it says.
     if (event.key === 'Enter' && target.closest('a, button')) return;
     event.preventDefault();
+    const moved = this.ui.moved();
     run();
+    // A following Enter uses the focused link, even if it arrives before the next frame.
+    if (this.ui.moved() !== moved) this.view.detectChanges();
   }
 
   private escape(target: HTMLElement): void {

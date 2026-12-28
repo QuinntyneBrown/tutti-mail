@@ -218,6 +218,7 @@ export class MessageList implements OnDestroy {
 
   private toCursor(): void {
     const id = this.ui.cursor();
+    if (!id) return;
     const { items, at } = this.layout();
     const index = items.findIndex((item) => item.key === id);
     if (index < 0) return;
@@ -228,7 +229,15 @@ export class MessageList implements OnDestroy {
     const element = this.scroller().nativeElement;
     if (at[index] < element.scrollTop) this.scrollTo(at[index]);
     else if (at[index + 1] > element.scrollTop + element.clientHeight) this.scrollTo(at[index + 1] - element.clientHeight);
-    this.after(() => element.querySelector<HTMLElement>(`[data-id="${CSS.escape(id!)}"] .row__link`)?.focus({ preventScroll: true }));
+    const focus = () => {
+      const link = element.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"] .row__link`);
+      link?.focus({ preventScroll: true });
+      return link;
+    };
+    // A row outside the virtual window only exists after scrolling and rendering.
+    if (!focus()) this.after(() => {
+      if (this.ui.cursor() === id) focus();
+    });
   }
 
   toTop(): void {

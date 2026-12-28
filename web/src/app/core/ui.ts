@@ -173,6 +173,8 @@ export class Ui {
     }
     const before = this.mail.rows();
     const ids = new Set(rows.map((row) => row.id));
+    const cursor = this.cursor();
+    const touchesCursor = cursor !== null && ids.has(cursor);
     const open = this.threads.openId();
     const touchesOpen = rows.some((row) => row.conversationId === open);
     const done = this.mail.act(action, rows, labelId);
@@ -181,12 +183,14 @@ export class Ui {
     if (leaves) {
       // The cursor goes to the next row, or the previous one at the end.
       const at = before.findIndex((row) => ids.has(row.id));
-      const next = before.slice(at + 1).find((row) => !ids.has(row.id)) ?? before.slice(0, Math.max(at, 0)).findLast((row) => !ids.has(row.id));
-      if (this.cursor() && ids.has(this.cursor()!)) {
+      const available = (row: Row) => !ids.has(row.id) && !this.mail.leaving().has(row.id);
+      const next = before.slice(at + 1).find(available) ?? before.slice(0, Math.max(at, 0)).findLast(available);
+      if (touchesCursor) {
         this.cursor.set(next?.id ?? null);
         this.moved.update((n) => n + 1);
       }
-      if (open && touchesOpen) {
+      // A second archive can reach the new cursor before the router opens its conversation.
+      if (open && (touchesOpen || touchesCursor)) {
         if (next && next.kind !== 'drafts' && matchMedia('(min-width: 75rem)').matches) this.open(next);
         else this.back();
       }

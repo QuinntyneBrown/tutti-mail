@@ -1,4 +1,4 @@
-// Traces to: L2-034, L2-037, L2-048, L2-049
+// Traces to: L2-034, L2-037, L2-048, L2-049, L2-069
 // Keyboard actions, Undo and rollback (TM-025, TM-031, TM-040, TM-041).
 import type { Route } from '@playwright/test';
 import { MailPage } from '../pages/mail.page';
@@ -59,6 +59,57 @@ test('move, act, undo and go places with single keys', async ({ browser }) => {
   await expect(mail.rows()).toHaveCount(3);
   await expect(mail.composer()).toHaveCount(0);
   await context.close();
+});
+
+test('quick moves keep focus with the cursor between frames (TM-041, TM-046)', async ({ browser }) => {
+  const person = await member(browser, 'Quick');
+  const sender = await Client.signIn(browser, owner());
+  for (const subject of ['Second', 'First']) await sender.send([person.address], subject, subject);
+  await sender.close();
+  const { context, page } = await signedIn(browser, person);
+  const mail = new MailPage(page);
+  try {
+    await mail.open();
+    await expect(mail.rows()).toHaveCount(2);
+    // Deliver the next key to the focused element before a timer or frame can run.
+    const moves = await page.evaluate(() =>
+      ['j', 'j', 'k', 'ArrowDown', 'ArrowUp', 'j'].map((key) => {
+        (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        return document.querySelector('.row--cursor .row__link:focus .row__subject')?.textContent?.trim();
+      }),
+    );
+    expect(moves).toEqual(['First', 'Second', 'First', 'Second', 'First', 'Second']);
+    await page.keyboard.press('Enter');
+    await expect(mail.thread().getByRole('heading', { name: 'Second' })).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test('two quick archives keep the reading pane with the cursor (TM-041)', async ({ browser }) => {
+  const person = await member(browser, 'Triage');
+  const sender = await Client.signIn(browser, owner());
+  for (const subject of ['Fourth', 'Third', 'Second', 'First']) await sender.send([person.address], subject, subject);
+  await sender.close();
+  const { context, page } = await signedIn(browser, person);
+  const mail = new MailPage(page);
+  try {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mail.open();
+    await mail.row('First').locator('.row__link').click();
+    await expect(mail.thread().getByRole('heading', { name: 'First' })).toBeVisible();
+    // The route to the second conversation has yet to settle when the second archive starts.
+    await page.evaluate(() => {
+      for (let i = 0; i < 2; i++)
+        (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true, cancelable: true }));
+    });
+    await expect(mail.rows()).toHaveCount(2);
+    await expect(mail.thread().getByRole('heading', { name: 'Third' })).toBeVisible();
+    await expect(mail.row('Third').locator('.row__link')).toBeFocused();
+    await expect(page.locator('.row--cursor')).toContainText('Third');
+  } finally {
+    await context.close();
+  }
 });
 
 test('the palette and the shortcut sheet keep the keyboard inside them', async ({ browser }) => {
