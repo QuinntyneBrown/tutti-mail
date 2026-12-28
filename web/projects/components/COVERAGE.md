@@ -68,7 +68,7 @@ reached by hovering or tabbing.
 | breadcrumb | Full, Collapsed | current | Tab visits ancestors. Enter follows a link. The current page is plain text. | – | – | open |
 | pagination | Numbers, Previous and next, Page size | current | Tab visits available links. Enter loads the requested range. | – | – | open |
 | stepper | Horizontal, Vertical, Description | current, complete, error | Reading order follows the list. Tab stops only at actions. | – | – | open |
-| skip-link | Main content | focused | First Tab reveals the link. Enter moves focus to the main landmark. | – | – | open |
+| skip-link | Main content | focused | First Tab reveals the link. Enter moves focus to the main landmark. | `src/lib/skip-link/skip-link.spec.ts` (6) | [stories](gallery/src/stories/skip-link/skip-link.stories.html) | done |
 | command-palette | Commands | open, loading, no results | Ctrl or Command and K opens. Arrows choose. Enter runs. Escape returns. | – | – | open |
 | card | Default, Interactive, Header and footer, Media, Selected | selected | Tab reaches the action only. Enter follows its link. | – | – | open |
 | accordion | Single, Multiple, Icon | expanded | Enter or Space on the summary toggles its details. | – | – | open |
@@ -172,3 +172,7 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
 13. **Keys that are only drawn are not read well.** The guide sets a sequence and a chord the same way and the
     mocks use symbols such as ⌘ and ↵. Reading: same look, with hidden words for assistive technology ("G then
     I", "Ctrl plus K", "Command").
+14. **The skip link's state matrix shows it in view.** Its CSS keeps the link above the page until it has
+    focus, but `ds.css` puts every specimen back in the flow, so the guide's default, hover, active and
+    disabled cells all show it. A native link has no disabled state, and a skip link that does nothing helps
+    nobody. Reading: hidden until focused, as `components.css` has it, with no disabled state.

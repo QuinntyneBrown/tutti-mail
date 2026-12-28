@@ -1,0 +1,21 @@
+<!-- Out of sight until the first Tab; the focused and wrapping stories start with it focused. Its hover, focus
+     and active states are then reached with the pointer and the keyboard. -->
+<div class="column">
+  <a tmSkipLink="gallery-mail">
+    @if (story() === 'wrapping') {
+      Skip to the conversations waiting for quinntyne.and.a.very.long.unbroken.address@home.arpa
+    } @else {
+      Skip to content
+    }
+  </a>
+  <p>Press Tab to reveal the skip link, then Enter to pass the mailboxes.</p>
+  <nav class="column__nav" aria-label="Mailboxes">
+    <a href="#gallery-inbox">Inbox</a>
+    <a href="#gallery-sent">Sent</a>
+    <a href="#gallery-archive">Archive</a>
+  </nav>
+  <!-- The gallery already has the page's one main landmark, so the target here is a named region. -->
+  <section id="gallery-mail" aria-label="Mail">
+    <a href="#gallery-message">Saturday's plan</a>
+  </section>
+</div>

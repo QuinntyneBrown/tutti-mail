@@ -8,6 +8,7 @@ export * from './lib/icon/icon';
 export * from './lib/link/link';
 export * from './lib/shortcut/shortcut';
 export * from './lib/skeleton/skeleton';
+export * from './lib/skip-link/skip-link';
 export * from './lib/spinner/spinner';
 export type { IconName } from './lib/icon/icons';
 export { ICON_NAMES } from './lib/icon/icons';

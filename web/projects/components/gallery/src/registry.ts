@@ -17,6 +17,7 @@ export const registry: Readonly<Record<string, () => Promise<StoryModule>>> = {
   'link': () => import('./stories/link/link.stories'),
   'shortcut': () => import('./stories/shortcut/shortcut.stories'),
   'skeleton': () => import('./stories/skeleton/skeleton.stories'),
+  'skip-link': () => import('./stories/skip-link/skip-link.stories'),
   'spinner': () => import('./stories/spinner/spinner.stories'),
 };
 

@@ -1,0 +1,4 @@
+{
+  "variants": ["main-content", "wrapping", "all"],
+  "states": ["default", "hover", "focus", "active", "focused"]
+}

@@ -1,0 +1,21 @@
+// .skip-link, as in the design system: above the page until it has focus, then pinned inside the safe area.
+:host {
+  position: absolute;
+  top: calc(-1 * var(--space-16));
+  left: max(var(--space-2), env(safe-area-inset-left));
+  z-index: var(--z-toast);
+  max-width: calc(100% - 2 * var(--space-2));
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  color: var(--color-fg-accent);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+// Words long enough to wrap are taller than the offset above.
+:host(:not(:focus)) {
+  transform: translateY(-100%);
+}
+:host(:focus) {
+  top: max(var(--space-2), env(safe-area-inset-top));
+}
