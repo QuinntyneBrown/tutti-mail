@@ -54,10 +54,100 @@
     }
     const keysOff = () => readStored('mock-shortcuts') === 'off';
     if (keysOff()) $('[role="switch"][aria-label="Single-key shortcuts"]')?.setAttribute('aria-checked', 'false');
-    // A blank display name cannot be saved (L2-008).
-    $('#display-name')?.addEventListener('input', (e) => {
-      e.target.form.querySelector('button[type="submit"]').disabled = !e.target.value.trim();
+    // Conversation grouping, undo delay, time zone, display name and signature hold across views (L2-008, L2-027, L2-042, L2-044).
+    if (readStored('mock-conversations') === 'off') {
+      $('[role="switch"][aria-label="Group replies into conversations"]')?.setAttribute('aria-checked', 'false');
+      const id = $('meta[name="mock:screen"]')?.content, st = $('meta[name="mock:state"]')?.content;
+      if (['inbox', 'starred', 'archive', 'label', 'search', 'conversation'].includes(id) && st !== 'ungrouped' && $('.rows .row:not(.row--skeleton)')) {
+        document.querySelectorAll('.row__count').forEach((el) => el.remove());
+        const cloneSingle = (base, nextId, subjectText, snippetText) => {
+          const copy = base.cloneNode(true);
+          copy.dataset.id = nextId;
+          copy.classList.remove('row--unread', 'row--checked', 'row--open');
+          copy.querySelector('.row__node')?.replaceChildren();
+          copy.querySelector('.row__pick')?.setAttribute('aria-checked', 'false');
+          const star = copy.querySelector('.row__star');
+          if (star) { star.classList.remove('row__star--on'); star.setAttribute('aria-pressed', 'false'); }
+          if (subjectText) copy.querySelector('.row__subject').textContent = subjectText;
+          copy.querySelectorAll('.row__snippet').forEach((el) => (el.textContent = snippetText));
+          copy.querySelector('.row__time').textContent = 'Yesterday';
+          return copy;
+        };
+        if (id === 'inbox' || id === 'conversation') {
+          const m2 = $('.rows .row[data-id="m2"]'), m4 = $('.rows .row[data-id="m4"]');
+          if (m2 && m4 && !$('.rows .row[data-id="m2a"]')) m4.before(cloneSingle(m2, 'm2a', '', 'Are we still on for Saturday? The soil is paid for.'));
+          const m6 = $('.rows .row[data-id="m6"]'), m7 = $('.rows .row[data-id="m7"]');
+          if (m6 && m7 && !$('.rows .row[data-id="m6a"]')) m7.before(cloneSingle(m6, 'm6a', 'Lake cabin dates', 'Could you do August? Two weeks are open.'));
+          const pos = $('.pane__position');
+          if (pos) pos.textContent = pos.textContent.replace('of 12', 'of 14');
+        } else if (id === 'label') {
+          const m2 = $('.rows .row[data-id="m2"]'), earlierGroup = [...document.querySelectorAll('.rows .group')].find((g) => g.textContent.trim() === 'Earlier');
+          if (m2 && earlierGroup && !$('.rows .row[data-id="m2a"]')) {
+            const g = document.createElement('li'); g.className = 'group'; g.textContent = 'Yesterday';
+            earlierGroup.before(g, cloneSingle(m2, 'm2a', '', 'Are we still on for Saturday? The soil is paid for.'));
+            const sub = $('.list > .toolbar .toolbar__sub');
+            if (sub && /^\d+$/.test(sub.textContent.trim())) sub.textContent = '3';
+          }
+        }
+      }
+    }
+    const savedDelay = readStored('mock-delay'), delaySelect = $('select[aria-label="Time to undo a send"]');
+    if (savedDelay !== null && delaySelect) delaySelect.value = savedDelay === '0' ? 'Off' : `${savedDelay} seconds`;
+    if (savedDelay && savedDelay !== '0' && $('meta[name="mock:screen"]')?.content === 'mail-toast' && $('meta[name="mock:state"]')?.content === 'with-action') {
+      const toastText = $('.toast-region .toast > span:first-child');
+      if (toastText) toastText.textContent = `Sending in ${savedDelay} seconds…`;
+      const timer = $('.toast-region .toast__timer');
+      if (timer) timer.style.animationDuration = `${savedDelay}s`;
+    }
+    delaySelect?.addEventListener('change', (e) => store('mock-delay', e.target.value === 'Off' ? '0' : String(parseInt(e.target.value, 10))));
+    const savedZone = readStored('mock-zone'), zoneSelect = $('#zone');
+    if (savedZone && zoneSelect && $('meta[name="mock:state"]')?.content !== 'invalid') zoneSelect.value = savedZone;
+    zoneSelect?.addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (!val || val === 'Choose a zone') return;
+      store('mock-zone', val);
+      [...e.target.options].find((o) => o.value === 'Choose a zone')?.remove();
+      e.target.removeAttribute('aria-invalid');
+      e.target.removeAttribute('aria-describedby');
+      const banner = $('a[href="#zone"]')?.closest('.banner');
+      if (banner) banner.hidden = true;
+      const help = $('#zone-help')?.closest('.field--invalid');
+      if (help) help.hidden = true;
     });
+    const initials = (name) => name.trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2);
+    const savedName = readStored('mock-name'), savedSig = readStored('mock-signature');
+    if (savedName) {
+      const topAvatar = $('.topbar .account .avatar');
+      if (topAvatar) topAvatar.textContent = initials(savedName);
+      if ($('meta[name="mock:screen"]')?.content === 'profile' && !['invalid', 'edge'].includes($('meta[name="mock:state"]')?.content)) {
+        if ($('#display-name')) $('#display-name').value = savedName;
+        if ($('.profile b')) $('.profile b').textContent = savedName;
+        if ($('.profile .avatar')) $('.profile .avatar').textContent = initials(savedName);
+      }
+    }
+    if (savedSig !== null) {
+      const sigBox = $('textarea[aria-label="Signature"]');
+      if (sigBox) sigBox.value = savedSig;
+      const bodyBox = $('.composer__body');
+      if (bodyBox && $('meta[name="mock:screen"]')?.content === 'compose' && ['new', 'reply', 'reply-all', 'forward'].includes($('meta[name="mock:state"]')?.content)) {
+        bodyBox.value = bodyBox.value.replace(/\n+Quinntyne(?=\n+----------|$)/, savedSig.trim() ? `\n\n${savedSig.trim()}` : '');
+      }
+    }
+    // A blank or control-character display name cannot be saved, and correcting it clears the invalid state (L2-008).
+    const sayName = (box) => {
+      const ok = !!box.value.trim() && box.value.length <= 100 && !/[\u0000-\u001f\u007f]/.test(box.value);
+      box.form.querySelector('button[type="submit"]').disabled = !ok;
+      if (ok) {
+        box.closest('.field')?.classList.remove('field--invalid');
+        box.removeAttribute('aria-invalid');
+        const help = box.closest('.field')?.querySelector('.field__help');
+        if (help) help.textContent = '';
+        const banner = $('a[href="#display-name"]')?.closest('.banner');
+        if (banner) banner.hidden = true;
+      }
+      return ok;
+    };
+    $('#display-name')?.addEventListener('input', (e) => sayName(e.target));
 
     document.addEventListener('click', function (event) {
       const toggle = event.target.closest('[data-theme-toggle]');
@@ -174,13 +264,22 @@
           to.focus();
           return;
         }
+        if (readStored('mock-delay') === '0') return go('../../notifications/mail-toast/delivered.html');
+      }
+      const displayName = form.querySelector('#display-name');
+      if (displayName) {
+        if (!sayName(displayName)) { displayName.focus(); return; }
+        const sig = form.querySelector('textarea[aria-label="Signature"]');
+        if (sig && sig.value.length > 4000) { sig.focus(); return; }
+        store('mock-name', displayName.value.trim());
+        if (sig) store('mock-signature', sig.value);
       }
       if (form.querySelector('[data-alert-icon]') && refuseLabel(form)) return;
-      // A short new password is refused first, then a missing current one (L2-010, L2-012).
+      // A new password outside 10 to 256 characters is refused first, then a missing or oversized current one (L2-010, L2-012).
       const next = form.querySelector('#new-password'), current = form.querySelector('#current-password');
       if (next && current) {
-        if (next.value.length < 10) return openDialog('change-password', 'invalid');
-        if (!current.value) return openDialog('change-password', 'wrong-password');
+        if (next.value.length < 10 || next.value.length > 256) return openDialog('change-password', 'invalid');
+        if (!current.value || current.value.length > 256) return openDialog('change-password', 'wrong-password');
       }
       go(form.action);
     });
@@ -359,6 +458,7 @@
         if (t.matches('[data-stays-off]')) return;
         t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true');
         if (t.getAttribute('aria-label') === 'Single-key shortcuts') store('mock-shortcuts', t.getAttribute('aria-checked') === 'true' ? 'on' : 'off');
+        if (t.getAttribute('aria-label') === 'Group replies into conversations') store('mock-conversations', t.getAttribute('aria-checked') === 'true' ? 'on' : 'off');
         return;
       }
       if (t.matches('[role="radio"]')) {
@@ -488,6 +588,7 @@
         return;
       }
       if ((e.metaKey || e.ctrlKey) && key.toLowerCase() === 'k' && $('.app')) { e.preventDefault(); openDialog('palette'); return; }
+      if (key === 'Escape' && $('.app--page') && !(e.target.matches('.search__input') && e.target.value)) { e.preventDefault(); openPage('inbox'); return; }
       if (typing || e.metaKey || e.ctrlKey || e.altKey || !$('.app')) return;
       if (keysOff() && key !== 'Escape') return;
       if (pending === 'g') {
@@ -496,14 +597,17 @@
         if (to) openPage(to);
         return;
       }
+      const onSettings = !!$('.app--page'), hasThread = !!$('.pane:not(.pane--idle) .thread__messages');
+      const mailOnly = (fn) => () => { if (!onSettings) fn(); };
+      const onThread = (state) => () => { if (!onSettings && hasThread) openDialog('compose', state); };
       const act = {
-        j: () => move(1), k: () => move(-1), ArrowDown: () => { e.preventDefault(); move(1); }, ArrowUp: () => { e.preventDefault(); move(-1); }, e: acting(() => unlessDraft('archived')), '#': acting((rows) => leave(rows,'moved to the bin')),
-        '!': acting(() => { if (screenId() !== 'spam') unlessDraft('marked as spam'); }), a: () => openDialog('compose','reply-all'),
+        j: mailOnly(() => move(1)), k: mailOnly(() => move(-1)), ArrowDown: mailOnly(() => { e.preventDefault(); move(1); }), ArrowUp: mailOnly(() => { e.preventDefault(); move(-1); }), e: mailOnly(acting(() => unlessDraft('archived'))), '#': mailOnly(acting((rows) => leave(rows,'moved to the bin'))),
+        '!': mailOnly(acting(() => { if (screenId() !== 'spam') unlessDraft('marked as spam'); })), a: onThread('reply-all'),
         Escape: () => $('.pane__back')?.click(),
         z: () => last ? undo() : $('.toast__action')?.click(),
-        s: acting((rows) => rows.forEach((row) => row.querySelector('.row__star')?.click())), x: acting(() => cursor?.querySelector('.row__pick').click()), u: acting((rows) => { if (!isDraft(rows[0])) rows.forEach((row) => toggleRead(row, cursor || checked().length ? undefined : true)); }),
-        c: () => openDialog('compose'), r: () => openDialog('compose','reply'), f: () => openDialog('compose','forward'),
-        l: acting((rows) => { if (!isDraft(rows[0])) openDialog('apply-label'); }), '/': () => { e.preventDefault(); $('.search__input')?.focus(); },
+        s: mailOnly(acting((rows) => rows.forEach((row) => row.querySelector('.row__star')?.click()))), x: mailOnly(acting(() => cursor?.querySelector('.row__pick').click())), u: mailOnly(acting((rows) => { if (!isDraft(rows[0])) rows.forEach((row) => toggleRead(row, cursor || checked().length ? undefined : true)); })),
+        c: () => openDialog('compose'), r: onThread('reply'), f: onThread('forward'),
+        l: mailOnly(acting((rows) => { if (!isDraft(rows[0])) openDialog('apply-label'); })), '/': () => { e.preventDefault(); $('.search__input')?.focus(); },
         '?': () => openDialog('shortcuts'),
         g: () => { pending = 'g'; clearTimeout(forget); forget = setTimeout(() => (pending = ''), 1500); },
       }[key];

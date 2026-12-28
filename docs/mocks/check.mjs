@@ -429,24 +429,80 @@ await step('TM-042: review controls carry theme to siblings and hide on request'
   assert.ok(await page.locator('.mock-bar').isHidden());
 });
 
-await step('L2-010: Change password refuses a short password and stays open', async (page) => {
+await step('L2-010, L2-012: Change password enforces 10–256 characters and current password checks', async (page) => {
   await page.goto(at('change-password'));
+  assert.equal(await page.locator('#current-password').getAttribute('maxlength'), '256');
+  assert.equal(await page.locator('#new-password').getAttribute('maxlength'), '256');
   await page.locator('#current-password').fill('example-current');
   await page.locator('#new-password').fill('123456789');
   await page.getByRole('button', { name: 'Change password', exact: true }).click();
   await page.waitForURL(/change-password\/invalid\.html/);
+  // Oversized (>256) new password injected past maxlength is also refused.
+  await page.locator('#current-password').fill('example-current');
+  await page.locator('#new-password').evaluate((el) => { el.removeAttribute('maxlength'); el.value = 'x'.repeat(257); });
+  await page.getByRole('button', { name: 'Change password', exact: true }).click();
+  await page.waitForURL(/change-password\/invalid\.html/);
+  // Missing current password reports wrong-password without ending sessions.
+  await page.locator('#new-password').fill('1234567890');
+  await page.getByRole('button', { name: 'Change password', exact: true }).click();
+  await page.waitForURL(/change-password\/wrong-password\.html/);
   await page.locator('#current-password').fill('example-current');
   await page.locator('#new-password').fill('1234567890');
   await page.getByRole('button', { name: 'Change password', exact: true }).click();
   await page.waitForURL(/profile\/password-changed\.html/);
 });
-await step('L2-008: a blank display name cannot be saved', async (page) => {
-  await page.goto(at('profile'));
+await step('L2-008, L2-042: Profile invalid clears on input, and saved name and signature persist into Write', async (page) => {
+  await page.goto(at('profile', 'invalid'));
   const save = page.getByRole('button', { name: 'Save changes' });
-  await page.locator('#display-name').fill('   ');
+  const name = page.locator('#display-name');
   assert.ok(await save.isDisabled());
-  await page.locator('#display-name').fill('Quinntyne');
+  await name.fill('Quinntyne Brown');
   assert.ok(await save.isEnabled());
+  assert.equal(await name.getAttribute('aria-invalid'), null);
+  assert.ok(await page.locator('a[href="#display-name"]').isHidden());
+  await name.fill('   ');
+  assert.ok(await save.isDisabled());
+  await name.fill('Quinntyne Brown');
+  await page.getByRole('textbox', { name: 'Signature' }).fill('Sent from the shed');
+  await save.click();
+  await page.waitForURL(/profile\/success\.html/);
+  assert.equal(await page.locator('#display-name').inputValue(), 'Quinntyne Brown');
+  assert.equal(await page.locator('.profile b').textContent(), 'Quinntyne Brown');
+  assert.equal(await page.getByRole('textbox', { name: 'Signature' }).inputValue(), 'Sent from the shed');
+  await page.goto(at('compose', 'new'));
+  assert.match(await page.getByRole('textbox', { name: 'Message' }).inputValue(), /Sent from the shed/);
+});
+await step('L2-008, L2-027, L2-044, L2-047: Mail and Appearance choices recover from invalid, persist and carry to lists and sends', async (page) => {
+  await page.goto(at('mail', 'invalid'));
+  const zone = page.locator('#zone');
+  await zone.selectOption('UTC');
+  assert.equal(await zone.getAttribute('aria-invalid'), null);
+  assert.ok(await page.locator('a[href="#zone"]').isHidden());
+  await page.getByLabel('Time to undo a send').selectOption('30 seconds');
+  await page.reload();
+  assert.equal(await page.getByLabel('Time to undo a send').inputValue(), '30 seconds');
+  await page.goto(at('compose'));
+  await page.locator('.composer__foot button[type="submit"]').click();
+  await page.waitForURL(/mail-toast\/with-action\.html/);
+  await page.getByText('Sending in 30 seconds…').waitFor();
+
+  await page.goto(at('mail'));
+  assert.equal(await zone.inputValue(), 'UTC');
+  await page.getByLabel('Time to undo a send').selectOption('Off');
+  await page.goto(at('compose'));
+  await page.locator('.composer__foot button[type="submit"]').click();
+  await page.waitForURL(/mail-toast\/delivered\.html/);
+
+  await page.goto(at('appearance'));
+  await page.getByRole('switch', { name: 'Group replies into conversations' }).click();
+  await page.reload();
+  assert.equal(await page.getByRole('switch', { name: 'Group replies into conversations' }).getAttribute('aria-checked'), 'false');
+  await page.goto(at('inbox'));
+  assert.equal(await page.locator('.row__count').count(), 0);
+  assert.equal(await count(page), 14);
+  await page.goto(at('label'));
+  assert.equal(await page.locator('.row__count').count(), 0);
+  assert.equal(await count(page), 3);
 });
 await step('L2-047: a theme and density hold after a reload, and System follows the device', async (page) => {
   const start = new URL(at('appearance'));
@@ -466,10 +522,13 @@ await step('L2-047: a theme and density hold after a reload, and System follows 
   await page.emulateMedia({ colorScheme: 'dark' });
   await shade(true);
 }, { colorScheme: 'light' });
-await step('L2-048: single-key shortcuts turned off stay off', async (page) => {
+await step('L2-048: single-key shortcuts turned off stay off, Esc exits Settings to Inbox, and R/A/F need an open thread', async (page) => {
   await page.goto(at('mail'));
+  for (const key of ['r', 'a', 'f']) await page.keyboard.press(key);
+  assert.match(page.url(), /\/mail\/default\.html/);
   await page.getByRole('switch', { name: 'Single-key shortcuts' }).click();
-  await page.goto(at('inbox'));
+  await page.keyboard.press('Escape');
+  await page.waitForURL(/\/inbox\/default\.html/);
   const before = await count(page);
   await page.keyboard.press('j');
   await page.keyboard.press('e');

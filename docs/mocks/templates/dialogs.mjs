@@ -119,7 +119,7 @@ const edits = {
 
 function fields(id, state, error) {
   const invalid = state === 'invalid';
-  const password = field('New password','',{type:'password',help:'At least 10 characters.',error});
+  const password = field('New password','',{type:'password',max:256,help:'At least 10 characters.',error});
   const told = (label) => field(label,'',{type:'password',help:'At least 10 characters. Tell them, and they can change it.',error: label === 'Password' && id === 'reset-password' ? error : ''});
   switch (id) {
     case 'add-person':
@@ -127,7 +127,7 @@ function fields(id, state, error) {
         told('Password');
     case 'rename': return field('Name',invalid ? '' : 'Morgan Lee',{max:100,error});
     case 'change-password': {
-      const both = field('Current password','',{type:'password', error: state === 'wrong-password' ? WRONG_PASSWORD : ''}) + password;
+      const both = field('Current password','',{type:'password', max:256, error: state === 'wrong-password' ? WRONG_PASSWORD : ''}) + password;
       return state === 'busy' ? `<fieldset class="stack" disabled>${both}</fieldset>` : both;
     }
     case 'reset-password': return told('Password');
