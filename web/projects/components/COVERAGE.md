@@ -61,7 +61,7 @@ reached by hovering or tabbing.
 | switch | Label left, Label right, Description | on, off | Space changes the checked state. The accessible name stays constant. | `src/lib/switch/switch.spec.ts` (10) | [stories](gallery/src/stories/switch/switch.stories.html) | done |
 | file-upload | Button, Drop zone, File list | dragging, uploading, failed | Tab reaches the chooser. Enter opens the native picker. Remove acts on one file (open question 47). | `src/lib/file-upload/file-upload.spec.ts` (6) | [stories](gallery/src/stories/file-upload/file-upload.stories.html) | done |
 | form-field | Help, Error, Counter | invalid, required | The label focuses its input. Tab skips the description. | `src/lib/form-field/form-field.spec.ts` (11) | [stories](gallery/src/stories/form-field/form-field.stories.html) | done |
-| form-layout | Single, Two columns, Inline, Actions, Error summary | submitting, invalid | Tab follows the reading order. Enter submits. Focus the error summary on failure. | – | – | open |
+| form-layout | Single, Two columns, Inline, Actions, Error summary | submitting, invalid | Tab follows the reading order. Enter submits. Focus the error summary on failure. | `src/lib/form-layout/form-layout.spec.ts` (7) | [stories](gallery/src/stories/form-layout/form-layout.stories.html) | done |
 | top-bar | Search, Actions, Tabs, Compact | expanded | Tab goes from menu to search to account. Slash focuses search outside text fields. | – | – | open |
 | sidebar | Grouped, Collapsible, Badges, Icons | current, expanded | Tab follows the links. Enter opens the mailbox. Escape closes the phone drawer. | – | – | open |
 | tabs | Underline, Pill, Counts, Scrollable | selected | Arrows move and activate adjacent tabs. Home and End jump to the ends. | – | – | open |
@@ -372,3 +372,9 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     input controls a listbox and announces pending or empty results. Enter searches the typed text
     until an arrow selects an option (L2-039). The host can project `tmChipRemove` below the field
     for removable filters and retain them on empty results. Navigation links stay links.
+50. **Form layout specimens omit the legend and let the grid decide the phone layout.** The guide
+    asks for a visible legend and one column below 768 px. `form[tmFormLayout]` names a native form
+    from its fieldset legend, stacks fields on phones and keeps short pairs together only when the
+    panel has room. The host supplies field errors and handles `attempt`. A failed attempt focuses
+    the summary with one `tmErrorLink` per invalid field. Blur and input validation leave focus alone.
+    During submission a disabled fieldset locks controls without resetting the draft (TM-041, TM-042).

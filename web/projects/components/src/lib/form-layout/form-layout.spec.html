@@ -1,0 +1,6 @@
+<form [tmFormLayout]="layout()" legend="Profile" [errors]="errors()" [submitting]="busy()"
+  [disabled]="disabled()" (attempt)="validate()">
+  <tm-text-field label="Name"><input tmControl id="display-name" [formControl]="name" /></tm-text-field>
+  <tm-text-field label="Username"><input tmControl id="username" /></tm-text-field>
+  <button tmFormAction tmButton="ghost" (click)="cancelled = true">Cancel</button>
+</form>

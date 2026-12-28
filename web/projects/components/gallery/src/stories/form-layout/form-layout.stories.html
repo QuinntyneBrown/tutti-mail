@@ -1,0 +1,24 @@
+<form
+  [tmFormLayout]="pair() ? 'two-columns' : story() === 'inline' ? 'inline' : 'single'"
+  legend="Profile"
+  [errors]="errors()"
+  [disabled]="story() === 'state-disabled'"
+  [submitting]="story() === 'state-submitting'"
+  (input)="saved.set(false)"
+  (attempt)="save()"
+>
+  <tm-text-field label="Name" [error]="nameError()">
+    <input tmControl id="profile-name" autocomplete="name" #displayName [value]="name()"
+      (blur)="leave($event, touched)" (input)="name.set(displayName.value)" />
+  </tm-text-field>
+  @if (pair()) {
+    <tm-text-field label="Username" [error]="usernameError()">
+      <input tmControl id="profile-username" autocomplete="username" #user [value]="username()"
+        (blur)="leave($event, usernameTouched)" (input)="username.set(user.value)" />
+    </tm-text-field>
+  }
+  @if (story() === 'actions') {
+    <button tmFormAction tmButton="ghost" (click)="cancel()">Cancel</button>
+  }
+</form>
+<p role="status">{{ saved() ? 'Saved.' : '' }}</p>

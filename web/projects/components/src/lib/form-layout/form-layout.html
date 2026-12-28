@@ -1,0 +1,24 @@
+<fieldset class="form-layout__group" [disabled]="locked()">
+  <legend class="form-layout__legend" [id]="legendId">{{ legend() }}</legend>
+  @if (errors().length) {
+    <div #summary class="form-layout__summary" tabindex="-1" role="group" aria-label="Check these fields">
+      @for (error of errors(); track error.control) {
+        @if (locked()) {
+          <span>{{ error.message }}</span>
+        } @else {
+          <a [tmErrorLink]="error.control">{{ error.message }}</a>
+        }
+      }
+    </div>
+  }
+  <div [class]="'form-layout__fields form-layout__fields--' + layout()">
+    <ng-content />
+  </div>
+  <div tmContainer variant="cluster" class="form-layout__actions">
+    <ng-content select="[tmFormAction]" />
+    <button tmButton="primary" type="submit" [loading]="submitting()" [loadingLabel]="submittingLabel()">
+      {{ submitLabel() }}
+    </button>
+  </div>
+</fieldset>
+<span class="form-layout__status" role="status">{{ submitting() ? submittingLabel() : '' }}</span>

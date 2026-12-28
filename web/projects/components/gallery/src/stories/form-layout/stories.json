@@ -1,0 +1,4 @@
+{
+  "variants": ["single", "two-columns", "inline", "actions", "error-summary"],
+  "states": ["default", "submitting", "invalid", "disabled"]
+}
