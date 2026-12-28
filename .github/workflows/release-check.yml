@@ -1,0 +1,41 @@
+name: Release check
+
+# Downloads a published release without signing in, verifies it, and installs it on fresh runners.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - { runner: windows-latest, arch: x64 }
+          - { runner: windows-11-arm, arch: arm64 }
+    name: install on ${{ matrix.target.arch }}
+    runs-on: ${{ matrix.target.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download as docs/setup-m5.md says, install, smoke test, uninstall
+        shell: pwsh
+        run: installer/test/smoke.ps1 -Download
+
+  assets:
+    name: checksums and macOS tools
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download as docs/setup-m5.md says, and run the tool
+        run: awk '/^<!-- smoke: mac-download -->$/{m=1;next} m&&/^```sh$/{f=1;next} f&&/^```$/{exit} f' docs/setup-m5.md | bash -e
+      - name: Every asset matches SHA256SUMS.txt
+        run: |
+          cd "$HOME/Downloads/tutti-mail"
+          while read -r _ file; do
+            curl -fsSL -o "$file" "https://github.com/QuinntyneBrown/tutti-mail/releases/download/v1.0.0/$file"
+          done < SHA256SUMS.txt
+          shasum -a 256 -c SHA256SUMS.txt

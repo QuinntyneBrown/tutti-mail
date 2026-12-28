@@ -12,7 +12,7 @@ public sealed class WalkingSkeletonTests
         var health = await server.Client().GetJsonAsync("/api/v1/health");
 
         Assert.Equal("ok", health.Str("status"));
-        Assert.Equal("0.1.0", health.Str("version"));
+        Assert.Equal("1.0.0", health.Str("version"));
     }
 
     [Fact] // TM-001 AC1, TM-045

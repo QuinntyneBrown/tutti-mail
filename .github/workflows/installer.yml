@@ -4,7 +4,7 @@ name: Installer
 on:
   push:
     branches: [main]
-    paths: ['installer/**', 'server/**', 'tools/**', 'web/**', 'Directory.Build.props', '.github/workflows/installer.yml']
+    paths: ['installer/**', 'docs/setup-m5.md', 'server/**', 'tools/**', 'web/**', 'Directory.Build.props', '.github/workflows/installer.yml']
   workflow_dispatch:
 
 permissions:
@@ -46,6 +46,10 @@ jobs:
           installer/test/windows-test.ps1 -Shell ${{ matrix.shell }} `
             -Release dist/release/tutti-mail-0.1.0-win-${{ matrix.target.arch }} `
             -Newer dist/release/tutti-mail-0.1.1-win-${{ matrix.target.arch }}
+      - name: Smoke test of the release, following docs/setup-m5.md
+        if: matrix.shell == 'pwsh'
+        shell: pwsh
+        run: installer/test/smoke.ps1 -Release dist/release/tutti-mail-0.1.1-win-${{ matrix.target.arch }}
       - name: Server errors, if it failed
         if: failure()
         shell: pwsh

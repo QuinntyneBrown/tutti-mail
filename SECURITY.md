@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-tutti-mail has no release yet. Only the latest commit on `main` receives security fixes.
+Only the latest release and the latest commit on `main` receive security fixes.
 
 ## Reporting a vulnerability
 

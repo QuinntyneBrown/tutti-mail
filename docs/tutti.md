@@ -44,13 +44,13 @@ authority, so give programs its certificate: copy `certs/ca.crt` from the server
 
 ## Add the tool server in Tutti
 
-First get the program onto the computer that runs Tutti, self-contained so that it needs no .NET there:
+First get the program onto the computer that runs Tutti: download `tutti-mail-tools-<version>-…` for macOS or
+Windows from the [releases](https://github.com/QuinntyneBrown/tutti-mail/releases) and unpack it. It needs no
+.NET there. Or build it:
 
 ```sh
 dotnet publish tools/src/TuttiMail.Cli -c Release -r osx-arm64 --self-contained -p:PublishSingleFile=true -o <folder>
 ```
-
-Use `win-x64` or `win-arm64` for Windows.
 
 In **Settings → Job access**:
 

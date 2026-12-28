@@ -11,10 +11,16 @@ see [what is not tested](#what-is-not-tested).
 After setup, `https://localhost:8443/` automatically signs a fresh browser into the owner account.
 **This grants owner access to all users and processes on the server computer.** That includes a Tutti job or
 other agent that runs on this PC, whatever its app token allows. On a shared PC, or one that runs agents,
-set the machine environment variable `LocalAutoSignIn` to `false` and restart Windows.
-See [local sign-in](operations.md#local-sign-in) for account switching and development.
+turn it off, in an administrator window:
 
-1. Unpack the release for your processor, `tutti-mail-<version>-win-arm64.zip` or `…-win-x64.zip`.
+```powershell
+New-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\TuttiMail' -Name Environment -PropertyType MultiString -Value 'LocalAutoSignIn=false' -Force
+Restart-Service TuttiMail
+```
+
+The setting survives updates. See [local sign-in](operations.md#local-sign-in) for account switching and development.
+
+1. Download the [release](https://github.com/QuinntyneBrown/tutti-mail/releases) for your processor and unpack it: `tutti-mail-<version>-win-arm64.zip` or `…-win-x64.zip`.
    **Settings > System > About > System type** says which you have.
 2. Open PowerShell in the unpacked folder and run:
 
@@ -60,7 +66,7 @@ be and keeps your mail and settings. It will not change the version; that is `up
 ## Other computers
 
 Each computer that reads or sends mail must trust the server's authority once. The scripts are in the
-release folder and in `C:\Program Files\tutti-mail`. They show the authority's SHA-256 fingerprint,
+release folder, in `C:\Program Files\tutti-mail` and in the `tutti-mail-tools` client downloads. They show the authority's SHA-256 fingerprint,
 **ask before trusting it**, and then test the connection. Compare every character with the fingerprint
 from the server computer (also shown there at `https://localhost:8443/api/v1/setup`). If they differ,
 stop.
@@ -138,7 +144,9 @@ On any computer with PowerShell 7, Node.js 24 and the .NET 10 SDK:
 pwsh installer/build.ps1
 ```
 
-It writes `dist/release/tutti-mail-<version>-win-arm64.zip` and `…-win-x64.zip`, self-contained (the
+`pwsh installer/build-release.ps1` also builds the client tools for macOS and Windows and `SHA256SUMS.txt`.
+
+`build.ps1` writes `dist/release/tutti-mail-<version>-win-arm64.zip` and `…-win-x64.zip`, self-contained (the
 server computer needs no .NET), with the web app and the `tutti-mail` command. The build fails unless
 every program file is for the right processor, and prints each zip's SHA-256. The releases are not
 code-signed.

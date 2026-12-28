@@ -27,6 +27,14 @@ function Invoke-Tool([string]$Name, [scriptblock]$Command) {
     if ($LASTEXITCODE -ne 0) { throw "$Name failed." }
 }
 
+# A release must not tell anyone where it was built: that path can hold the builder's name.
+function Assert-NoBuildPath([string]$Folder) {
+    $leaks = Get-ChildItem -Path $Folder -Recurse -File | Where-Object {
+        [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($_.FullName)).Contains($root)
+    }
+    if ($leaks) { throw "These files hold the build path: $($leaks.Name -join ', ')" }
+}
+
 # Native code and precompiled assemblies must be for the target; only portable (IL only) ones may say x86.
 function Test-Architecture([string]$Folder, [string]$Target) {
     $wanted = @{ arm64 = 'Arm64'; x64 = 'Amd64' }[$Target]
@@ -49,6 +57,7 @@ function Test-Architecture([string]$Folder, [string]$Target) {
     foreach ($needed in 'app/TuttiMail.Server.exe', 'app/e_sqlite3.dll', 'tools/tutti-mail.exe', 'app/wwwroot/index.html') {
         if (-not (Test-Path (Join-Path $Folder $needed))) { throw "The release has no $needed." }
     }
+    Assert-NoBuildPath $Folder
     Write-Host "Architecture checked for ${Target}: $($counts[$wanted]) $wanted files, $($counts.portable) portable assemblies, none other."
 }
 
@@ -65,7 +74,9 @@ foreach ($target in $Architecture) {
     $name = "tutti-mail-$Version-win-$target"
     $folder = Join-Path $Output $name
     if (Test-Path $folder) { Remove-Item -Recurse -Force $folder }
-    $publish = @('--configuration', 'Release', '--runtime', "win-$target", '--self-contained', 'true', '--nologo',
+    # A new build folder, so that nothing compiled with local paths in it is reused, and the source path is hidden.
+    $artifacts = Join-Path ([IO.Path]::GetTempPath()) "tutti-mail-build-$([guid]::NewGuid().ToString('N'))"
+    $publish = @('--artifacts-path', $artifacts, "-p:PathMap=$root$([IO.Path]::DirectorySeparatorChar)=/src/", '--configuration', 'Release', '--runtime', "win-$target", '--self-contained', 'true', '--nologo',
         "-p:Version=$Version", '-p:DebugType=none', '-p:DebugSymbols=false')
     Invoke-Tool 'Publishing the server' { dotnet publish "$root/server/src/TuttiMail.Server" @publish --output "$folder/app" }
     Invoke-Tool 'Publishing the command tool' { dotnet publish "$root/tools/src/TuttiMail.Cli" @publish --output "$folder/tools" }
@@ -75,6 +86,7 @@ foreach ($target in $Architecture) {
         Copy-Item "$PSScriptRoot/$script" $folder
     }
     Copy-Item "$root/docs/install.md", "$root/LICENSE" $folder
+    Remove-Item -Recurse -Force $artifacts
     Test-Architecture $folder $target
 
     $files = Get-ChildItem -Path $folder -Recurse -File | Sort-Object FullName | ForEach-Object {

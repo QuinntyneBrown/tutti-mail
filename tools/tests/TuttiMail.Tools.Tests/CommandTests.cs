@@ -14,7 +14,7 @@ public sealed class CommandTests
         var (exit, output, _) = await mail.RunAsync(null, null, "--version");
 
         Assert.Equal(0, exit);
-        Assert.Equal("tutti-mail 0.1.0", output.Trim());
+        Assert.Equal("tutti-mail 1.0.0", output.Trim());
     }
 
     [Fact]
