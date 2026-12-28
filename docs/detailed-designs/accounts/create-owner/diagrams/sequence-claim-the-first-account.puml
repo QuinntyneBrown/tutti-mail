@@ -36,6 +36,11 @@ p -> f : Choose domain and credentials
 f -> g : Create owner
 g -> a : POST /api/v1/setup
 a -> b : Validate and hash
+alt Invalid domain, name or password
+b --> a : Invalid request
+a --> g : 400 or 422
+g --> f : Show why, keep the form
+else Valid values
 b -> s : Check account count in write transaction [L2-005]
 alt No accounts
 b -> s : Store domain and owner
@@ -48,6 +53,7 @@ else Already initialized
 s --> b : Existing account
 b --> a : Conflict
 a --> g : 409 already_set_up
-g --> f : Offer sign-in
+g --> f : Say the server is set up
+end
 end
 @enduml

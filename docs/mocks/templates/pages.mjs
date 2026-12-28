@@ -27,12 +27,14 @@ export function entry(id, state) {
   const status = {
     invalid: summary('password',problem,true),
     error: notice('danger',setup ? 'M5 could not complete setup. Check the service and try again.' : 'That address and password don’t match. Check both and try again.'),
+    'bad-domain': notice('danger','The domain is not a valid name, such as home.arpa.'),
+    'already-set-up': notice('danger','This server is already set up. Sign in instead.'),
     limited: notice('warning','Too many tries. Wait 60 seconds, then try again.'),
     expired: notice('warning','Your session expired. Sign in again to open your mail.'),
     'signed-out': notice('success','Signed out on this device. You can close this tab.'),
   };
-  const fields = setup ? field('Your name','Quinntyne') + field('Address','quinntyne',{suffix:'@home.arpa',help:'Letters, digits, dot, dash or underscore.'})
-    + field('Domain','home.arpa',{help:'Only used inside your home.'}) : field('Address','quinntyne@home.arpa');
+  const fields = setup ? field('Your name','Quinntyne') + field('Address','quinntyne',{suffix:state === 'bad-domain' ? '@home' : '@home.arpa',help:'Letters, digits, dot, dash or underscore.'})
+    + field('Domain',state === 'bad-domain' ? 'home' : 'home.arpa',{help:'Only used inside your home.'}) : field('Address','quinntyne@home.arpa');
   const action = busy ? busyButton(setup ? 'Creating server…' : 'Signing in…') :
     state === 'limited' ? button('Wait 60 seconds','secondary','clock','disabled') : submit(setup ? 'Create my mail server' : 'Sign in');
   const password = field('Password','',{type:'password',error:invalid ? problem : '',help:setup ? problem : ''});

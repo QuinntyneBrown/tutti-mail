@@ -125,6 +125,10 @@ test('this repository is aligned apart from its recorded gaps', () => {
   assert.deepEqual(checkAlignment(fileURLToPath(new URL('..', import.meta.url))).errors, []);
 });
 
+test('a design that a screen row links lists that screen’s mock', () => {
+  fails(edit(/^(\| \[Browse\].*)\[mock\]\(mocks\/pages\/inbox\/default\.html\)/m, '$1—'), /inbox: .*browse.* does not list its mock/);
+});
+
 test('a notification row may list the states of its mock under the frame argument toast=', () => {
   const manifest = JSON.stringify({ screens: [
     { id: 'inbox', kind: 'page', states: ['default'], requirements: ['L2-001', 'TM-001'] },

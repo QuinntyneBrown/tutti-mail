@@ -14,6 +14,10 @@ Only a browser on the server computer can claim the first account. A remote brow
 
 `AccountEndpoints` records setup and starts the owner session. The app reloads setup details and displays the network URL, SMTP port and authority fingerprint before opening Inbox.
 
+A refused request keeps the form and shows why above it. A domain without a dot or with an empty label returns 400,
+and setup stays available. A second setup request returns 409 `already_set_up`; the page says “This server is already
+set up. Sign in instead.” and offers no link to Sign in.
+
 **Implementation** · [AccountEndpoints.cs](../../../../server/src/TuttiMail.Server/Api/AccountEndpoints.cs) · [setup.ts](../../../../web/src/app/setup/setup.ts)
 
 **Related checks** · [AccountTests.cs](../../../../server/tests/TuttiMail.Server.Tests/AccountTests.cs) · [walking-path.spec.ts](../../../../e2e/tests/walking-path.spec.ts)
@@ -62,7 +66,8 @@ The server checks locality at the route and uniqueness inside the account write.
 
 ### Behaviour — Claim the first account
 
-A second local request encounters the account count inside the same transaction as the insert.
+A bad domain is refused before anything is stored. A second local request encounters the account count inside the
+same transaction as the insert.
 
 ![Behaviour — Claim the first account for create the first owner](diagrams/sequence-claim-the-first-account.png)
 

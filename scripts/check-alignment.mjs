@@ -181,6 +181,16 @@ export function checkAlignment(root) {
     checkRow(found[0], file);
     sameL2(found[0], own, file);
   }
+  // A design that a screen row links lists that screen's mock in its own row.
+  for (const row of table('Screens')) {
+    const id = row.Screen?.match(/`([^`]+)`/)?.[1];
+    const screen = manifest.screens.find((entry) => entry.id === id);
+    if (!screen) continue;
+    for (const [, link] of (row['Detailed design'] ?? '').matchAll(/\((detailed-designs\/[^)]+)\)/g)) {
+      const design = designRows.find((entry) => entry.Design?.includes(`(${link})`));
+      if (design && !design.Mock?.includes(`mocks/${screen.kind}s/${id}/`)) errors.push(`${id}: ${link} does not list its mock`);
+    }
+  }
   const excused = new Map(table('Requirements without a detailed design').map((row) => [row.L2?.match(l2)?.[0], row.Reason]));
   for (const id of [...defined].filter((name) => name.startsWith('L2-'))) {
     if (covered.has(id)) {
