@@ -51,6 +51,6 @@ c --> b : Filtered body and block flag
 end
 b --> a : Frame document
 a --> f : Restrictive content policy
-f -> f : Apply sandbox and no referrer
+f -> f : Apply sandbox, sender title and no referrer
 f --> p : Display body and block notice when applicable
 @enduml

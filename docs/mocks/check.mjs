@@ -126,6 +126,33 @@ await step('L2-040: marking the open conversation unread returns to the list', a
   await page.keyboard.press('u');
   assert.equal(await page.locator('.row--open').count(), 0);
 });
+await step('L2-039: an operator waits for its value, and anything else runs the search', async (page) => {
+  await page.goto(at('search', 'suggest'));
+  const box = page.getByRole('searchbox', { name: 'Search mail' });
+  await page.getByRole('option', { name: 'subject:' }).click();
+  assert.match(page.url(), /\/search\/suggest\.html/);
+  assert.equal(await box.inputValue(), 'subject:');
+  await page.getByRole('button', { name: 'label:', exact: true }).click();
+  assert.equal(await box.inputValue(), 'subject: label:');
+  await page.getByRole('option', { name: 'Sam Okafor' }).click();
+  await page.waitForURL(/\/search\/default\.html/);
+});
+await step('L2-039: a result opens with its query, and returning goes back to the results', async (page) => {
+  await page.goto(at('search'));
+  await page.locator('.rows .row__link').first().click();
+  await page.waitForURL(/\/conversation\//);
+  const box = page.getByRole('searchbox', { name: 'Search mail' });
+  assert.equal(await box.inputValue(), 'from:sam');
+  assert.ok(await page.getByRole('link', { name: 'Clear search' }).isVisible());
+  await page.keyboard.press('Escape');
+  await page.waitForURL(/\/search\/default\.html/);
+  assert.equal(await box.inputValue(), 'from:sam');
+  await page.locator('.rows .row__link').first().click();
+  await page.waitForURL(/\/conversation\//);
+  await page.getByRole('button', { name: 'Mark unread (U)' }).click();
+  await page.waitForURL(/\/search\/default\.html/);
+  assert.equal(await page.locator('.row--open').count(), 0);
+});
 await step('L2-039: searching for nothing returns to the Inbox', async (page) => {
   await page.goto(at('inbox'));
   await page.getByRole('searchbox', { name: 'Search mail' }).press('Enter');

@@ -88,6 +88,13 @@
       if (previous && new URL(previous).pathname === new URL(path).pathname) history.back();
       else go(path + '#return');
     };
+    // A search result opens with its query in the box, and Back returns to the results (L2-039).
+    const searched = params.get('from') === 'search' && $('template[data-searched]');
+    if (searched) {
+      $('.search__input').value = 'from:sam';
+      $('.search__hint').replaceWith(searched.content.cloneNode(true));
+      $('.pane__back').href = destination('../../pages/search/default.html');
+    }
     const current = $('.mock-bar [aria-current]');
     if (!embedded) current?.scrollIntoView({ block: 'nearest', inline: 'center' });
 
@@ -163,6 +170,8 @@
     const isDraft = (row) => !!row?.querySelector('.row__draft');
     // Marking the open conversation unread closes it and returns to the list (L2-040).
     const closeReader = () => {
+      // The list it returns to is the results when the message was opened from a search (L2-039).
+      if (searched) return go('../../pages/search/default.html#closed');
       if ($('meta[name="mock:screen"]').content === 'conversation') return openPage('inbox', 'idle');
       $('.row--open')?.classList.remove('row--open');
       const pane = $('.pane');
@@ -241,6 +250,8 @@
       if (notice) notice.textContent = `Label ${name} deleted. Its mail is kept.`;
     }
 
+    if (location.hash === '#closed') closeReader();
+
     document.addEventListener('click', (e) => {
       const t = e.target.closest('button, a, [role="option"]');
       if (modal && e.target.matches('.scrim')) return close();
@@ -250,8 +261,18 @@
       if (t.dataset.action === 'undo') { e.preventDefault(); undo(); return; }
       if (t.textContent.trim() === 'Delete label') { e.preventDefault(); return go('../../pages/labels/success.html?deleted=1'); }
       if (t.matches('a[href]') && !t.getAttribute('href').startsWith('#')) {
-        t.href = destination(t.href);
+        const url = new URL(destination(t.href));
+        if (screenId() === 'search' && t.matches('.row__link') && !isDraft(t.closest('.row'))) url.searchParams.set('from', 'search');
+        t.href = url.href;
         return;
+      }
+      // An operator waits for its value, in place of the last word; anything else runs the search (L2-039).
+      if (t.matches('.suggest [role="option"], .suggest .chip')) {
+        const text = t.textContent.trim(), box = $('.search__input'), chip = t.matches('.chip');
+        if (!text.endsWith(':') && !chip) return openPage('search');
+        const before = chip ? box.value.trim() + (box.value.trim() ? ' ' : '') : box.value.slice(0, box.value.lastIndexOf(' ') + 1);
+        box.value = before + text;
+        return box.focus();
       }
       if (t.matches('[role="option"]')) return openPage('search');
       if (t.matches('.row__star')) {

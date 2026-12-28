@@ -34,8 +34,9 @@
     <svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg><input class="search__input" type="search" aria-label="Search mail" placeholder="Search mail" maxlength="500" value="s">
     <a class="icon-button icon-button--sm" href="../../pages/inbox/default.html" aria-label="Clear search" title="Clear search"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></a>
 
-  <div class="suggest" role="listbox" aria-label="Suggestions">
-    <div class="suggest__chips"><span class="chip">from:</span><span class="chip">has:attachment</span><span class="chip">is:unread</span><span class="chip">label:</span><span class="chip">after:</span></div>
+  <div class="suggest">
+    <div class="suggest__chips"><button type="button" class="chip">from:</button><button type="button" class="chip">has:attachment</button><button type="button" class="chip">is:unread</button><button type="button" class="chip">label:</button><button type="button" class="chip">after:</button></div>
+    <div role="listbox" aria-label="Suggestions">
     <p class="suggest__heading">Narrow by</p>
     <div tabindex="0" class="suggest__item " role="option"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" /></svg><span>subject:</span></div>
     <p class="suggest__heading">People</p>
@@ -51,6 +52,7 @@
     <div tabindex="0" class="suggest__item " role="option"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></svg><span>Furnace filter and the thermostat schedule</span></div>
     <div tabindex="0" class="suggest__item " role="option"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></svg><span>Parent evening moved to Thursday</span></div>
     <div tabindex="0" class="suggest__item " role="option"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></svg><span>Review needed: the recipe site job paused</span></div>
+    </div>
     <p class="suggest__foot"><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> to move <kbd class="kbd">↵</kbd> to search</p>
   </div>
   </form>

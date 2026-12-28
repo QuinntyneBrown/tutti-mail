@@ -67,8 +67,9 @@ export const topbar = (state, query = '') => `
 // that hold it, at most five of each and twelve in all (L2-036, L2-039).
 const option = (content, extra = '') => `<div tabindex="0" class="suggest__item ${extra}" role="option"${extra ? ' aria-selected="true"' : ''}>${content}</div>`;
 const suggestions = () => `
-  <div class="suggest" role="listbox" aria-label="Suggestions">
-    <div class="suggest__chips">${['from:', 'has:attachment', 'is:unread', 'label:', 'after:'].map((o) => `<span class="chip">${o}</span>`).join('')}</div>
+  <div class="suggest">
+    <div class="suggest__chips">${['from:', 'has:attachment', 'is:unread', 'label:', 'after:'].map((o) => `<button type="button" class="chip">${o}</button>`).join('')}</div>
+    <div role="listbox" aria-label="Suggestions">
     <p class="suggest__heading">Narrow by</p>
     ${option(`${I('filter')}<span>subject:</span>`)}
     <p class="suggest__heading">People</p>
@@ -77,6 +78,7 @@ const suggestions = () => `
     ${Object.values(D.labels).map(([name]) => name).filter((name) => name.toLowerCase().includes('s')).slice(0, 5).map((name) => option(`${I('tag')}<span>${name}</span>`)).join('\n    ')}
     <p class="suggest__heading">Subjects</p>
     ${all.filter((m) => m.subject.toLowerCase().includes('s')).slice(0, 5).map((m) => option(`${I('mail')}<span>${m.subject}</span>`)).join('\n    ')}
+    </div>
     <p class="suggest__foot">${kbd('↑')}${kbd('↓')} to move ${kbd('↵')} to search</p>
   </div>`;
 
@@ -189,7 +191,9 @@ function pane(screen, state, count) {
     subject = `${all[0].subject} ${tag(all[0].labels[0])}`;
     body = message(D.people.tutti, 'Today, 07:12', `<p>${all[0].snippet}</p>`, '', 'tutti-jobs');
   }
-  return `<section class="pane" aria-label="Conversation">
+  // A result opened from a search keeps the query in the box, so it needs a way to clear it (L2-039).
+  const searched = reading ? `<template data-searched><a class="icon-button icon-button--sm" href="${href('inbox')}" aria-label="Clear search">${I('x')}</a></template>` : '';
+  return `<section class="pane" aria-label="Conversation">${searched}
     <div class="pane__bar"><a class="icon-button pane__back" href="${href('inbox')}" aria-label="Back to list">${I('arrow-left')}</a>${btn('archive', 'Archive (E)')}${btn('trash-2', 'Bin (#)')}${btn('mail', 'Mark unread (U)')}${btn('tag', 'Label (L)')}<span class="toolbar__spacer"></span><span class="pane__position">${state === 'program' ? '1' : '3'} of ${state === 'ungrouped' ? 14 : 12}</span>${btn('chevron-left', 'Newer (K)')}${btn('chevron-right', 'Older (J)')}</div>
     <div class="pane__scroll"><div class="thread">
       <${heading} class="thread__subject">${subject}</${heading}>
