@@ -264,6 +264,16 @@ export function checkAlignment(root) {
   for (const key of app.filter((entry) => !mock.includes(entry))) errors.push(`mock shortcut sheet: missing ${key}`);
   for (const key of mock.filter((entry) => !app.includes(entry))) errors.push(`mock shortcut sheet: ${key} is not in the app`);
 
+  // Even an empty search must recover without reopening the palette (L2-049).
+  for (const file of list('docs/mocks/dialogs/palette').filter(name => name.endsWith('.html'))) {
+    const page = read(file);
+    const commands = page.match(/<template data-commands>([\s\S]*?)<\/template>/)?.[1] ?? '';
+    for (const destination of ['shortcuts', 'inbox', 'starred', 'sent', 'drafts', 'archive']) {
+      if (!commands.includes(`/${destination}/default.html"`)) errors.push(`${file}: missing palette destination ${destination}`);
+    }
+    if (!/<input autofocus[^>]*aria-label="Type a command or search"/.test(page)) errors.push(`${file}: focus the palette input`);
+  }
+
   // The first-run, sign-in, profile and change-password forms take no longer entries in the mocks than in the app (L2-005, L2-006, L2-008, L2-010).
   for (const [id, template] of [['setup', 'setup/setup.html'], ['signin', 'sign-in/sign-in.html'], ['profile', 'settings-profile/settings-profile.html']]) {
     const page = read(`docs/mocks/pages/${id}/default.html`);

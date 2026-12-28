@@ -158,11 +158,27 @@ function panel(id,state) {
   if (id === 'shortcuts') return keysTable() + '<p class="help">On Windows, use Ctrl for ⌘. Single-key shortcuts can be turned off in Settings.</p>';
   if (id === 'palette') {
     const none = state === 'no-results';
-    return `<div class="palette__input">${I('command')}<input aria-label="Type a command or search" value="${none ? 'cabin keys' : 'arch'}"></div>
-      ${none ? '<p>No matching commands. Try fewer words or search mail.</p>' + link('search','Search mail','no-results') :
-        `<a class="suggest__item suggest__item--active" href="${href('mail-toast','success')}">${I('archive')}Archive this conversation ${kbd('E')}</a>
-        <a class="suggest__item" href="${href('archive')}">${I('archive')}Go to All mail (archive) ${kbd('G')}${kbd('A')}</a>
-        <a class="suggest__item" href="${href('search')}">${I('search')}Search all mail for “arch”</a>`}`;
+    const commands = [
+      ['compose','pencil','Write','C'], ['mail-toast','archive','Archive this conversation','E','success'],
+      ['apply-label','tag','Label','L'], ['compose','reply','Reply','R','reply'],
+      ['compose','reply-all','Reply all','A','reply-all'], ['compose','forward','Forward','F','forward'],
+      ['inbox','inbox','Go to Inbox','G I'], ['starred','star','Go to Starred','G S'],
+      ['sent','send','Go to Sent','G T'], ['drafts','file-text','Go to Drafts','G D'],
+      ['archive','archive','Go to All mail (archive)','G A'], ['spam','shield-alert','Go to Spam'],
+      ['bin','trash-2','Go to Bin'], ['profile','settings','Settings'], ['shortcuts','keyboard','Keyboard shortcuts','?'],
+    ];
+    const query = none ? 'cabin keys' : 'arch';
+    const option = ([page,icon,title,keys='',to]) => {
+      const needs = ['mail-toast','apply-label'].includes(page) ? 'target' : page === 'compose' && to ? 'reading' : '';
+      return `<a class="suggest__item"${needs ? ` data-needs="${needs}"` : ''} href="${href(page,to)}">${I(icon)}<span>${title}</span>${keys ? keys.split(' ').map(kbd).join('') : ''}</a>`;
+    };
+    const matches = commands.filter(([, , title]) => title.toLowerCase().includes(query));
+    const empty = '<p role="status">No matching commands. Try fewer words or search mail.</p>' + link('search','Search mail','no-results');
+    const search = option(['search','search','Search all mail for “arch”','↵']);
+    return `<div class="palette__input">${I('command')}<input aria-label="Type a command or search" placeholder="Type a command or search" value="${query}"></div>
+      <div data-results>${none ? empty : matches.map(option).join('').replace('suggest__item"', 'suggest__item suggest__item--active"') + search}</div>
+      <template data-commands>${commands.map(option).join('')}</template>
+      <template data-search>${search}</template><template data-empty>${empty}</template>`;
   }
   if (id === 'account-menu') return `<div class="menu__list">${menus[state][1].map((key) => item(...entries[key])).join('')}</div>`;
   if (id === 'more') return `<div class="menu__list">${item('compose','reply','Reply','reply')}${item('compose','reply-all','Reply all','reply-all')}${item('compose','forward','Forward','forward')}${action('star','Star',' data-more="star"')}${item('apply-label','tag','Label')}<a class="suggest__item" data-more="spam" href="${href('inbox','idle')}">${I('shield-alert')}Report spam</a>${action('download','Download original',' data-more="download"')}</div>`;

@@ -422,3 +422,8 @@ test('TM-014: a sequence that checks app scopes traces L2-015 in its design', ()
     'docs/detailed-designs/mailbox/browse/diagrams/sequence-send.puml': 'a --> b : 403 forbidden [L2-015]',
   }, /checks app scopes but omits L2-015/);
 });
+
+test('TM-041 L2-049: both palette states offer the same keyboard destinations after editing', () => {
+  const file = 'docs/mocks/dialogs/palette/no-results.html';
+  fails({ [file]: '<input autofocus><p>No matching commands</p>' }, /palette.*shortcuts/);
+});

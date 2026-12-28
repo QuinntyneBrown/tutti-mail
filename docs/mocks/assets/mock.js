@@ -174,7 +174,14 @@
     }
     const go = (path) => location.assign(destination(path));
     const openPage = (id, state = 'default') => go(`../../pages/${id}/${state}.html`);
-    const openDialog = (id, state = 'default') => go(`../../dialogs/${id}/${state}.html`);
+    const openDialog = (id, state = 'default') => {
+      const path = `../../dialogs/${id}/${state}.html`;
+      if (id !== 'palette') return go(path);
+      const context = new URLSearchParams({start:'blank'});
+      if (!$('.app--page') && !modal && !['drafts','bin','spam'].includes(screenId()) && targets().length) context.set('target','1');
+      if (!modal && $('.row--open') && $('.thread__messages')) context.set('reading','1');
+      go(path + '?' + context);
+    };
     const close = () => {
       if (returnToApps) return returnToApps();
       if (returnToPeople) return returnToPeople();
@@ -300,13 +307,43 @@
       else undoAction.dataset.action = 'undo';
       $('.toast-region').replaceChildren(feedback);
     };
+    const point = row => {
+      cursor?.classList.remove('row--cursor');
+      cursor = row;
+      row.classList.add('row--cursor');
+      row.querySelector('.row__link')?.focus();
+      row.scrollIntoView({block:'nearest'});
+    };
+    // Reuse the reader controls, replacing the previous conversation with this row's sample.
+    const readRow = (row, pane) => {
+      $('.row--open')?.classList.remove('row--open');
+      row.classList.add('row--open');
+      row.classList.remove('row--unread');
+      row.querySelector('.row__node').replaceChildren();
+      const next = pane.cloneNode(true);
+      next.querySelector('.thread__subject').textContent = row.querySelector('.row__subject').textContent;
+      next.querySelector('.pane__position').textContent = `${visible().indexOf(row)+1} of ${visible().length}`;
+      next.querySelectorAll('.thread > .banner').forEach(el => el.remove());
+      const sender = document.createElement('b'), body = document.createElement('p');
+      sender.textContent = row.querySelector('.row__who').firstChild.textContent;
+      body.textContent = row.querySelector('.row__snippet').textContent;
+      next.querySelector('.thread__messages').replaceChildren(sender, body);
+      $('.pane').replaceWith(next);
+      point(row);
+    };
     const move = (step) => {
       const items = visible(); if (!items.length) return;
-      const at = items.indexOf(cursor);
-      cursor?.classList.remove('row--cursor');
-      cursor = items[at < 0 ? 0 : Math.max(0, Math.min(items.length - 1, at + step))];
-      cursor.classList.add('row--cursor'); cursor.querySelector('.row__link')?.focus(); cursor.scrollIntoView({ block: 'nearest' });
+      const at = items.indexOf(cursor || $('.app--reading .row--open'));
+      const next = items[at < 0 ? 0 : Math.max(0, Math.min(items.length - 1, at + step))];
+      if (wasOpen) wasOpen.moved = true;
+      if ($('.app--reading .thread__messages') && !next.matches('.row--open')) readRow(next, $('.pane'));
+      else point(next);
     };
+    // Rows other than the two full example threads open with their own sender and excerpt.
+    if (params.has('row') && $('.app--reading .thread__messages')) {
+      const requested = visible().find(row => row.dataset.id === params.get('row'));
+      if (requested && !requested.matches('.row--open')) readRow(requested, $('.pane'));
+    }
     const isDraft = (row) => !!row?.querySelector('.row__draft');
     // Marking the open conversation unread closes it and returns to the list (L2-040).
     const closeReader = () => {
@@ -675,7 +712,11 @@
         if (pane) { pane.className = 'pane pane--idle'; pane.innerHTML = '<div class="idle"><p>Pick a conversation to read it here</p></div>'; }
       }
       target.style.height = target.offsetHeight + 'px'; void target.offsetHeight; target.classList.remove('row--cursor'); target.classList.add('row--gone');
-      if (cursor === target) { cursor = null; const next = items[at + 1] || items[at - 1]; if (next) { cursor = next; next.classList.add('row--cursor'); next.querySelector('.row__link')?.focus(); } }
+      if (cursor === target) {
+        cursor = null;
+        const next = items[at + 1] || items[at - 1];
+        if (next) point(next);
+      }
     };
     // A discarded draft and a message deleted for good cannot be brought back, so neither offers Undo.
     const leave = (targets, verb) => {
@@ -684,7 +725,15 @@
       const draft = isDraft(targets[0]), many = targets.length > 1;
       const subject = many ? `${targets.length} ${draft ? 'drafts' : 'conversations'}` : draft ? 'Draft' : 'Conversation';
       if (verb === 'archived' && !inInbox()) { last = null; return showToast(`${subject} archived.`, 'Undo'); }
+      wasOpen = null;
       targets.forEach(drop);
+      if (verb === 'archived' && !many && wasOpen?.pane?.querySelector('.thread__messages') && matchMedia('(min-width: 75rem)').matches) {
+        const next = visible().find(row => targets[0].compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING) || visible().at(-1);
+        if (next) {
+          if (wasOpen.reading) $('.app').classList.add('app--reading');
+          readRow(next, wasOpen.pane);
+        }
+      }
       syncSelection();
       if (draft || verb === 'deleted') {
         last = null;
@@ -703,7 +752,9 @@
         row.classList.remove('row--gone', 'row--swiping', 'row--swiping-left', 'row--checked'); row.style.height = '';
         row.querySelector('.row__pick')?.setAttribute('aria-checked', 'false');
       }
-      if (wasOpen && last.includes(wasOpen.row)) {
+      if (wasOpen && !wasOpen.moved && last.includes(wasOpen.row)) {
+        $('.row--open')?.classList.remove('row--open');
+        point(wasOpen.row);
         wasOpen.row.classList.add('row--open');
         if (wasOpen.reading) $('.app')?.classList.add('app--reading');
         if (wasOpen.pane) $('.pane')?.replaceWith(wasOpen.pane);
@@ -746,6 +797,7 @@
       if (t.matches('a[href]') && !t.getAttribute('href').startsWith('#')) {
         if (t.getAttribute('href').endsWith('notifications/success.html')) store('mock-notifications', 'on');
         const url = new URL(destination(t.href));
+        if (['inbox','conversation'].includes(screenId()) && t.matches('.row__link')) url.searchParams.set('row', t.closest('.row').dataset.id);
         if (screenId() === 'search' && t.matches('.row__link') && !isDraft(t.closest('.row'))) url.searchParams.set('from', 'search');
         if (['bin', 'spam'].includes(screenId()) && t.matches('.toolbar a[href$="/empty.html"]')) url.searchParams.set('emptied', '1');
         t.href = url.href;
@@ -873,6 +925,42 @@
       if (name === 'Check for new mail') showToast('Mail is up to date.');
     });
 
+    // The review states have sample text. Opening the palette starts a fresh search.
+    const command = $('.palette__input input');
+    if (command) {
+      const results = $('.palette [data-results]');
+      const filter = () => {
+        const query = command.value.trim();
+        const choices = [...$('[data-commands]').content.children].filter(item => {
+          if (params.has('start') && item.dataset.needs && !params.has(item.dataset.needs)) return false;
+          return item.querySelector('span').textContent.toLowerCase().includes(query.toLowerCase());
+        });
+        results.replaceChildren(...choices.map(item => item.cloneNode(true)));
+        if (!choices.length) results.append($('[data-empty]').content.cloneNode(true));
+        else if (query) {
+          results.append($('[data-search]').content.cloneNode(true));
+          results.lastElementChild.querySelector('span').textContent = `Search all mail for “${query}”`;
+        }
+        results.querySelector('.suggest__item')?.classList.add('suggest__item--active');
+      };
+      command.addEventListener('input', filter);
+      if (params.get('start') === 'blank') { command.value = ''; filter(); }
+      command.addEventListener('keydown', e => {
+        if (!['ArrowUp','ArrowDown','Enter'].includes(e.key)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const choices = [...results.querySelectorAll('a')];
+        const active = results.querySelector('.suggest__item--active') || choices[0];
+        if (e.key === 'Enter') return active?.click();
+        if (choices.length < 2) return;
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        const next = choices[(choices.indexOf(active) + step + choices.length) % choices.length];
+        active.classList.remove('suggest__item--active');
+        next.classList.add('suggest__item--active');
+        next.scrollIntoView({block:'nearest'});
+      });
+    }
+
     document.addEventListener('keydown', (e) => {
       const key = e.key;
       const typing = e.target.matches('input,textarea,select,[contenteditable]');
@@ -892,7 +980,7 @@
         return;
       }
       if (key === 't' && pending !== 'g' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
-      if (key.startsWith('Arrow') && !e.target.matches('textarea')) {
+      if (key.startsWith('Arrow') && e.target !== command && !e.target.matches('textarea')) {
         const group = e.target.closest('[role="radiogroup"],[role="tablist"],.dialog__body,.search--open');
         if (group) {
           const items = focusables(group);
@@ -906,7 +994,6 @@
       }
       if (key === 'Enter' && e.target.matches('[role="option"]')) e.target.click();
       if (modal) {
-        if (key === 'Enter' && e.target.closest('.palette__input')) { e.preventDefault(); $('.dialog .suggest__item, .dialog__body a')?.click(); return; }
         if (key === 'Enter' && (e.ctrlKey || e.metaKey)) modal.querySelector('button[type="submit"]:enabled')?.click();
         // In the composer: attach a file, and the palette still opens (L2-049).
         if ((e.ctrlKey || e.metaKey) && modal.querySelector('.composer__sheet')) {
@@ -925,15 +1012,26 @@
         if (to) openPage(to);
         return;
       }
+      if (key.startsWith('Arrow') && (e.shiftKey || !(e.target === document.body || e.target.closest('.row__link')))) return;
+      if (key === 'Enter' && !e.target.closest('button,a') && !$('.app--page')) {
+        (targets()[0] || visible()[0])?.querySelector('a.row__link')?.click();
+        return;
+      }
       const onSettings = !!$('.app--page'), hasThread = !!$('.pane:not(.pane--idle) .thread__messages');
       const mailOnly = (fn) => () => { if (!onSettings) fn(); };
       const onThread = (state) => () => { if (!onSettings && hasThread) openDialog('compose', state); };
       const act = {
         j: mailOnly(() => move(1)), k: mailOnly(() => move(-1)), ArrowDown: mailOnly(() => { e.preventDefault(); move(1); }), ArrowUp: mailOnly(() => { e.preventDefault(); move(-1); }), e: mailOnly(acting(() => unlessDraft('archived'))), '#': mailOnly(acting((rows) => leave(rows,'moved to the bin'))),
         '!': mailOnly(acting(() => { if (screenId() !== 'spam') unlessDraft('marked as spam'); })), a: onThread('reply-all'),
-        Escape: () => $('.pane__back')?.click(),
+        Escape: () => {
+          if ($('.row--open')) return closeReader();
+          checked().forEach(row => row.querySelector('.row__pick').click());
+          cursor?.classList.remove('row--cursor');
+          cursor = null;
+          e.target.blur();
+        },
         z: () => last ? undo() : $('.toast__action[data-undo]')?.click(),
-        s: mailOnly(acting((rows) => rows.forEach((row) => row.querySelector('.row__star')?.click()))), x: mailOnly(acting(() => cursor?.querySelector('.row__pick').click())), u: mailOnly(acting((rows) => { if (!isDraft(rows[0])) rows.forEach((row) => toggleRead(row, cursor || checked().length ? undefined : true)); })),
+        s: mailOnly(acting((rows) => rows.forEach((row) => row.querySelector('.row__star')?.click()))), x: mailOnly(acting(() => (cursor || $('.row--open'))?.querySelector('.row__pick')?.click())), u: mailOnly(acting((rows) => { if (!isDraft(rows[0])) rows.forEach((row) => toggleRead(row, cursor || checked().length ? undefined : true)); })),
         c: () => openDialog('compose'), r: onThread('reply'), f: onThread('forward'),
         l: mailOnly(acting((rows) => { if (!isDraft(rows[0])) openDialog('apply-label'); })), '/': () => { e.preventDefault(); $('.search__input')?.focus(); },
         '?': () => openDialog('shortcuts'),

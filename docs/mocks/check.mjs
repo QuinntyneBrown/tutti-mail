@@ -169,6 +169,43 @@ await step('TM-011, TM-012: refuse invalid and duplicate accounts, then recover 
   assert.doesNotMatch(await page.locator('.table--log').innerText(), /xxxxxxxxxx/);
 });
 
+await step('TM-041 L2-048: Enter opens the first row, rapid archive and Undo keep reader and focus together', async page => {
+  await page.goto(at('inbox', 'idle'));
+  await page.keyboard.press('Enter');
+  await page.waitForURL(/conversation\/program/);
+  for (const [key, id] of [['e','m2'], ['e','m3'], ['z','m2']]) {
+    await page.keyboard.press(key);
+    const row = page.locator('.row--open:has(.row__link:focus)');
+    assert.equal(await row.count(), 1);
+    assert.equal(await row.getAttribute('data-id'), id);
+    assert.ok((await page.locator('.thread__subject').innerText()).includes(await row.locator('.row__subject').innerText()));
+  }
+  for (const key of ['e','j','z']) await page.keyboard.press(key);
+  assert.equal(await page.locator('.row--cursor').getAttribute('data-id'), 'm4');
+});
+await step('TM-041 L2-049: filter, recover from no matches and run a command with single keys off', async page => {
+  await page.goto(at('mail'));
+  await page.getByRole('switch', { name: 'Single-key shortcuts' }).click();
+  await page.keyboard.press('Control+k');
+  const input = page.getByLabel('Type a command or search');
+  await input.fill('missing command');
+  assert.equal(await page.locator('.palette .suggest__item:visible').count(), 0);
+  await input.fill('GO TO');
+  await input.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.waitForURL(/pages\/starred\//);
+  await page.goto(at('palette', 'no-results'));
+  await input.fill('shortcuts');
+  await input.press('Enter');
+  await page.getByRole('dialog', {name:'Keyboard shortcuts'}).waitFor();
+  for (const key of ['Tab','Tab','Shift+Tab']) {
+    await page.keyboard.press(key);
+    assert.equal(await page.locator('[role=dialog] :focus').count(), 1);
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForURL(/pages\/inbox\//);
+});
+
 await step('J, E and Z: move, archive, undo', async (page) => {
   await page.goto(at('inbox'));
   const before = await count(page);
