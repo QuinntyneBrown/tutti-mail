@@ -17,7 +17,8 @@ export function shortcut(leader: string, key: string, ui: Ui, toasts: Toasts, pa
     j: () => ui.move(1),
     k: () => ui.move(-1),
     Enter: () => {
-      const row = ui.targets()[0];
+      // With nothing pointed at, Enter reads what is new.
+      const row = ui.targets()[0] ?? ui.newest();
       if (row) ui.open(row);
     },
     e: () => void ui.act('archive'),

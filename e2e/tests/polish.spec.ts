@@ -202,3 +202,17 @@ test('a phone shows no key caps, and nothing found leaves no empty pane beside i
   await expect(desk.page.getByRole('region', { name: 'Conversation' })).toBeHidden();
   await desk.context.close();
 });
+
+test('the empty pane says what is waiting, and Enter reads it', async ({ browser }) => {
+  const person = await member(browser, 'Arrive');
+  const sender = await Client.signIn(browser, owner());
+  await sender.send([person.address], 'Older news', 'x');
+  await sender.send([person.address], 'Newest news', 'y');
+  const { context, page } = await signedIn(browser, person, { viewport: { width: 1280, height: 800 } });
+  const mail = new MailPage(page);
+  await mail.open();
+  await expect(mail.thread()).toContainText(`2 unread. The newest is from ${owner().name}.`);
+  await page.keyboard.press('Enter');
+  await expect(mail.thread().getByRole('heading', { name: 'Newest news' })).toBeVisible();
+  await context.close();
+});

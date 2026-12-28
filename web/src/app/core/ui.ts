@@ -114,6 +114,11 @@ export class Ui {
     this.selection.set(this.selection().size ? new Set() : new Set(this.mail.rows().map((row) => row.id)));
   }
 
+  newest(): Row | undefined {
+    const rows = this.mail.rows();
+    return rows.find((row) => row.unread) ?? rows[0];
+  }
+
   /** Moves to the next or previous conversation; an open one follows. */
   move(step: 1 | -1): void {
     const rows = this.mail.rows();

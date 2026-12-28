@@ -3,6 +3,7 @@ import { Brand } from '../brand/brand';
 import { LabelStore } from '../core/labels';
 import { MailStore } from '../core/mail';
 import { Threads } from '../core/threads';
+import { nameOf } from '../core/format';
 import { Ui } from '../core/ui';
 import { Icon } from '../icon/icon';
 import { MessageView } from '../message/message';
@@ -29,6 +30,14 @@ export class Thread {
   readonly skeleton = signal(false);
 
   readonly view = computed(() => this.mail.view().name);
+  /** What the empty pane says about the inbox, and nothing where there is nothing to say. */
+  readonly waiting = computed(() => {
+    if (this.view() !== 'inbox') return '';
+    const newest = this.mail.rows().find((row) => row.unread);
+    if (!newest) return '';
+    const count = this.labels.byId().get('inbox')?.unreadCount ?? 0;
+    return `${count ? `${count} unread. ` : ''}The newest is from ${nameOf(newest.face)}.`;
+  });
   /** Spam and bin keep their own messages; elsewhere they are left out of the conversation. */
   readonly messages = computed(() => {
     const all = this.threads.current()?.messages ?? [];

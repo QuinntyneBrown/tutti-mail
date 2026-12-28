@@ -2,7 +2,10 @@
   <div class="idle">
     <span appBrand="mark"></span>
     <p>{{ ui.selected().length ? ui.selected().length + ' selected' : 'Pick a conversation to read it here' }}</p>
-    <p class="idle__keys"><kbd class="kbd">J</kbd><kbd class="kbd">K</kbd> move <kbd class="kbd">↵</kbd> open <kbd class="kbd">?</kbd> all shortcuts</p>
+    @if (waiting() && !ui.selected().length) {
+      <p class="idle__waiting">{{ waiting() }}</p>
+    }
+    <p class="idle__keys"><kbd class="kbd">J</kbd><kbd class="kbd">K</kbd> move <kbd class="kbd">↵</kbd> {{ waiting() ? 'read it' : 'open' }} <kbd class="kbd">?</kbd> all shortcuts</p>
   </div>
 } @else {
   <div class="pane__bar">

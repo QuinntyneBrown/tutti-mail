@@ -49,6 +49,10 @@
 .idle .lockup__node {
   stroke: var(--color-bg-read);
 }
+.idle__waiting {
+  color: var(--color-fg-default);
+  font-weight: var(--font-weight-semibold);
+}
 .idle__keys {
   font-size: var(--font-size-xs);
   color: var(--color-fg-subtle);
