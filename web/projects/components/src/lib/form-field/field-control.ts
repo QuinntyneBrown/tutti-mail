@@ -39,6 +39,7 @@ let controls = 0;
     '[attr.aria-invalid]': "field?.invalid() ? 'true' : null",
     '[attr.aria-describedby]': 'describedBy()',
     '(input)': 'measure()',
+    '(change)': 'measure()',
   },
 })
 export class FieldControl {

@@ -1,0 +1,4 @@
+{
+  "variants": ["native", "placeholder", "all"],
+  "states": ["default", "invalid", "disabled", "sizes"]
+}

@@ -22,6 +22,18 @@
   padding-inline: var(--space-6);
   font-size: var(--font-size-lg);
 }
+// Safari keeps a native select about 21 px tall whatever its min-height or padding, so one that shows a single line
+// is given its height.
+:host(select:not([multiple], [size])) {
+  height: var(--control-height-md);
+  padding-block: 0;
+}
+:host(select.control--sm:not([multiple], [size])) {
+  height: var(--control-height-sm);
+}
+:host(select.control--lg:not([multiple], [size])) {
+  height: var(--control-height-lg);
+}
 // The browser's own placeholder grey is too faint in one theme or the other.
 :host::placeholder {
   color: var(--color-fg-muted);

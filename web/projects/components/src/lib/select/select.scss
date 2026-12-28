@@ -1,0 +1,12 @@
+// On top of .control: what only a select needs. The indicator is the browser's own.
+
+// No choice yet must not look like a saved one; the list it opens keeps the normal ink.
+:host(.select--placeholder) {
+  color: var(--color-fg-muted);
+}
+.select__placeholder {
+  color: var(--color-fg-muted);
+}
+:host ::ng-deep option:not(.select__placeholder) {
+  color: var(--color-fg-default);
+}

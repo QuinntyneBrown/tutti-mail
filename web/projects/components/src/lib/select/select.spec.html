@@ -1,0 +1,34 @@
+<form (submit)="$event.preventDefault()">
+  <tm-form-field label="Time zone" [error]="error()">
+    <select tmSelect required [placeholder]="prompt()" [formControl]="zone">
+      @for (name of zones(); track name) {
+        <option [value]="name">{{ name }}</option>
+      }
+    </select>
+  </tm-form-field>
+  <tm-form-field label="Saved time zone">
+    <select tmSelect placeholder="Choose a zone" [formControl]="saved">
+      <option>Toronto</option>
+      <option>London</option>
+    </select>
+  </tm-form-field>
+  <tm-form-field label="Time to undo a send">
+    <select tmSelect [formControl]="delay">
+      <option [ngValue]="5">5 seconds</option>
+      <option [ngValue]="10">10 seconds</option>
+      <option [ngValue]="30">30 seconds</option>
+    </select>
+  </tm-form-field>
+  <select tmSelect controlSize="sm" aria-label="Zone">
+    <option>Toronto</option>
+    <option>London</option>
+  </select>
+  <select tmSelect placeholder="Choose a zone" aria-label="Zone chosen">
+    <option>Toronto</option>
+    <option selected>London</option>
+  </select>
+  <select tmSelect placeholder="Choose a zone" controlSize="lg" aria-label="Zone to choose">
+    <option>Toronto</option>
+    <option>London</option>
+  </select>
+</form>

@@ -54,7 +54,7 @@ reached by hovering or tabbing.
 | menu | Icons, Shortcuts, Sections, Danger, Checkable | open, checked | Enter opens. Arrows and type-ahead move through items. Escape returns to More. | – | – | open |
 | text-field | Text, Email, Password, Number, Search, Prefix, Icon, Counter | required, invalid, readonly | Tab enters. Home and End move within text. Preserve paste and password managers. | `src/lib/text-field/text-field.spec.ts` (10) | [stories](gallery/src/stories/text-field/text-field.stories.html) | done |
 | textarea | Grow, Counter | invalid, readonly | Enter inserts a line. Tab leaves the editor. Ctrl or Command and Enter sends in the composer. With `sendKey` on, as `send` (open question 40). | `src/lib/textarea/textarea.spec.ts` (11) | [stories](gallery/src/stories/textarea/textarea.stories.html) | done |
-| select | Native, Placeholder | invalid | Type to match an option. Use arrows to change the native selection. | – | – | open |
+| select | Native, Placeholder | invalid | Type to match an option. Use arrows to change the native selection. | `src/lib/select/select.spec.ts` (11) | [stories](gallery/src/stories/select/select.stories.html) | done |
 | combobox | Single, Multiple, Async | open, loading, no results | Arrows move the active option. Enter accepts. Escape closes suggestions without clearing the query. | – | – | open |
 | checkbox | Single, Group, Description | checked, indeterminate, invalid | Space changes one permission. Tab reaches the next one. | – | – | open |
 | radio-group | Vertical, Horizontal, Cards | checked, invalid | Tab enters the checked option. Arrows move and select within the group. | – | – | open |
@@ -125,10 +125,9 @@ reached by hovering or tabbing.
   other surfaces; the round that builds each decides whether the cap needs an inherited-colour form.
 - The shortcut sheet is a dialog listing `tm-shortcut` rows (`.keys` in `components.css`). Story it, and test
   that Escape closes it, when the dialog is built.
-- The select is to use `tm-form-field` and `tmControl` as `tm-text-field` does; its round adds the sizes and
-  placeholder. `tm-text-field` repeats the form field's label, message and counter markup around its own row, so
-  change the two together. The form layout's error summary takes its links from `a[tmErrorLink]`. The inline
-  message stories still style a native input of their own.
+- `tm-text-field` repeats the form field's label, message and counter markup around its own row, so change the
+  two together. The form layout's error summary takes its links from `a[tmErrorLink]`. The inline message stories
+  still style a native input of their own.
 - The composer's message is borderless and fills the sheet (`.composer__body`), which the catalog's textarea does
   not draw. The composer round uses `textarea[tmTextarea]` with `sendKey` and decides that look; if the whole
   composer also listens for Ctrl or Command and Enter, it must leave a handled key alone.
@@ -293,3 +292,10 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     `grow` the textarea follows its text, without a resize handle, up to `--textarea-max-height` (40% of the
     window's height unless the page says otherwise) and then scrolls, so that Send is not pushed off screen.
     Without `grow` the reader can drag it taller. It is never fewer than two lines.
+42. **The select guide draws its placeholder like a saved choice, and sizes fail in WebKit.** Its `<option value="">`
+    uses `--color-fg-default`, against its own "Don't: Make an empty option look like a saved time zone", its
+    Invalid specimen leaves `"Choose a time zone."` unstyled and unlinked, `.control` pads `Sm` up to `Md`'s 36 px
+    in Chromium, and WebKit ignores `min-height` on a native `select` (drawing 21 px). Reading: `select[tmSelect]`
+    adds `placeholder` as a leading empty option and draws the closed control in `--color-fg-muted` while it is
+    chosen, `tm-form-field` links and colours the error (question 37), and a single-line `select` uses `height`
+    (`--control-height-sm`, `-md`, `-lg`) with zero block padding so all three sizes match across browsers.

@@ -1,0 +1,49 @@
+<form class="column" (submit)="$event.preventDefault()">
+  @if (shows('native') || story() === 'state-default') {
+    <tm-form-field label="Time zone">
+      <select tmSelect>
+        <option>Toronto</option>
+        <option>London</option>
+      </select>
+    </tm-form-field>
+  }
+  @if (shows('placeholder')) {
+    <tm-form-field label="Time zone">
+      <select tmSelect placeholder="Choose a zone">
+        <option>Toronto</option>
+        <option>London</option>
+      </select>
+    </tm-form-field>
+  }
+  @if (shows('state-invalid')) {
+    <tm-form-field label="Time zone" [error]="correction()">
+      <select tmSelect required placeholder="Choose a zone" [formControl]="zone">
+        <option>Toronto</option>
+        <option>London</option>
+      </select>
+    </tm-form-field>
+  }
+  @if (shows('state-disabled')) {
+    <tm-form-field label="Time zone">
+      <select tmSelect [formControl]="off">
+        <option>Toronto</option>
+        <option>London</option>
+      </select>
+    </tm-form-field>
+    <tm-form-field label="Another time zone">
+      <select tmSelect placeholder="Choose a zone" disabled>
+        <option>Toronto</option>
+      </select>
+    </tm-form-field>
+  }
+  @if (shows('state-sizes')) {
+    @for (size of sizes; track size) {
+      <tm-form-field [label]="'Time zone, ' + size">
+        <select tmSelect [controlSize]="size">
+          <option>America/Argentina/ComodRivadavia, a long name that must not push the indicator off a phone</option>
+          <option>London</option>
+        </select>
+      </tm-form-field>
+    }
+  }
+</form>
