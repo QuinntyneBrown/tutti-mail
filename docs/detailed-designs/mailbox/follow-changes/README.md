@@ -10,6 +10,10 @@ A server-sent event is a small update on an open web connection. Each event has 
 
 A new stream starts at the latest sequence. A retained `Last-Event-ID` resumes after that number. A malformed, future or expired position triggers `resync` so the client can reload. `LiveEvents` collects changes for 60 ms and refreshes affected rows, counts and open threads. The loopback check expects a new message event within two seconds.
 
+The inbox can load before the first stream opens. A delivery in that interval falls before the stream's
+starting sequence. Once the stream opens, the tab reads the current mailbox and counts again. The latest
+request takes precedence if responses arrive out of order. This catch-up does not generate a desktop alert.
+
 `Notifications.ask` requests permission only when the person opts in. Denial leaves alerts off. `arrived` skips a visible focused tab. It fetches the message and suppresses missing, read and self-sent mail. The notification uses the sender, subject and a message ID tag shared by tabs. Clicking it focuses the app and opens the conversation.
 
 Notification settings keep the switch off until the browser grants permission. A denied permission shows how to

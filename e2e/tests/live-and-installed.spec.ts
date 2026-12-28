@@ -1,7 +1,65 @@
-// Two tabs stay in step, notifications wait to be asked for, and the app installs (TM-042 to TM-044).
+// Traces to: L2-037, L2-050, L2-052
+// Two tabs stay in step, notifications wait to be asked for, and the app installs (TM-031, TM-043).
+import type { Route } from '@playwright/test';
 import { MailPage } from '../pages/mail.page';
 import { expect, test } from '../support/guard';
 import { Client, member, owner, signedIn } from '../support/mail';
+
+// TM-031: delay the real subscription until after delivery, so the stream cannot replay it.
+test('an inbox catches mail delivered before the event stream opens', async ({ browser }) => {
+  const person = await member(browser, 'Opening');
+  const { context, page } = await signedIn(browser, person);
+  const sender = await Client.signIn(browser, owner());
+  const stream = Promise.withResolvers<Route>();
+  await page.route('**/api/v1/events', (route) => stream.resolve(route), { times: 1 });
+  try {
+    const mail = new MailPage(page);
+    await mail.open();
+    await expect(page.getByRole('heading', { name: 'No mail yet' })).toBeVisible();
+    await sender.send([person.address], 'While connecting', 'Hello');
+    await expect.poll(async () => {
+      const inbox = await page.request.get('/api/v1/conversations?label=inbox');
+      return (await inbox.json()).items.length;
+    }).toBe(1);
+    await (await stream.promise).continue();
+    await Promise.all([
+      expect(mail.row('While connecting')).toBeVisible({ timeout: 2000 }),
+      expect(page.getByRole('link', { name: 'Inbox 1', exact: true })).toBeVisible({ timeout: 2000 }),
+    ]);
+  } finally {
+    await sender.close();
+    await context.close();
+  }
+});
+
+// TM-031: a slow first page must not replace a newer one after a live delivery.
+test('a late inbox response cannot erase a new arrival', async ({ browser }) => {
+  const person = await member(browser, 'Slow read');
+  const { context, page } = await signedIn(browser, person);
+  const sender = await Client.signIn(browser, owner());
+  const firstPage = Promise.withResolvers<() => Promise<void>>();
+  await page.route('**/api/v1/conversations?*', async (route) => {
+    const response = await route.fetch();
+    firstPage.resolve(() => route.fulfill({ response }));
+  }, { times: 1 });
+  try {
+    const connected = page.waitForResponse('**/api/v1/events');
+    const mail = new MailPage(page);
+    await mail.open();
+    const deliverOldPage = await firstPage.promise;
+    await connected;
+    await sender.send([person.address], 'Newer than the page', 'Hello');
+    await expect(mail.row('Newer than the page')).toBeVisible({ timeout: 2000 });
+    const received = page.waitForEvent('requestfinished', (request) => request.url().includes('/conversations?'));
+    await deliverOldPage();
+    await received;
+    await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+    await expect(mail.row('Newer than the page')).toBeVisible();
+  } finally {
+    await sender.close();
+    await context.close();
+  }
+});
 
 test('mail and actions show in every open tab without reloading', async ({ browser }) => {
   const person = await member(browser, 'Tabs');

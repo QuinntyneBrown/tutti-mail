@@ -7,16 +7,22 @@ import type { Label, LabelColour } from './types';
 @Injectable({ providedIn: 'root' })
 export class LabelStore {
   private readonly api = inject(Api);
+  private latestLoad = 0;
   readonly all = signal<Label[]>([]);
   readonly own = computed(() => this.all().filter((label) => !label.system));
   readonly byId = computed(() => new Map(this.all().map((label) => [label.id, label])));
 
   constructor() {
-    inject(SessionStore).onEnd(() => this.all.set([]));
+    inject(SessionStore).onEnd(() => {
+      this.latestLoad++;
+      this.all.set([]);
+    });
   }
 
   async load(): Promise<void> {
-    this.all.set((await this.api.get<{ items: Label[] }>('/labels')).items);
+    const load = ++this.latestLoad;
+    const { items } = await this.api.get<{ items: Label[] }>('/labels');
+    if (load === this.latestLoad) this.all.set(items);
   }
 
   async save(id: string | null, name: string, colour: LabelColour): Promise<void> {

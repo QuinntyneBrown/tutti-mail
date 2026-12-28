@@ -47,14 +47,23 @@ export class LiveEvents {
 
   start(): void {
     if (this.source) return;
-    this.source = new EventSource('/api/v1/events');
+    const source = new EventSource('/api/v1/events');
+    this.source = source;
+    // A stream without a cursor starts at the newest event. Catch deliveries made since
+    // the tab began reading its inbox, without treating existing mail as a notification.
+    source.onopen = () => {
+      if (this.mail.loaded() || this.mail.loading()) void this.mail.refresh();
+      void this.labels.load().catch(() => {});
+    };
     for (const type of TYPES)
-      this.source.addEventListener(type, (event) => {
-        this.queue.push(JSON.parse((event as MessageEvent<string>).data) as Change);
+      source.addEventListener(type, (event) => {
+        const message = event as MessageEvent<string>;
+        if (message.lastEventId) source.onopen = null; // Subsequent connections can replay from this ID.
+        this.queue.push(JSON.parse(message.data) as Change);
         this.schedule();
       });
     // The server closes the stream when the session ends, so ask: a refusal signs this tab out too.
-    this.source.onerror = () =>
+    source.onerror = () =>
       void this.connection.check().then(() => {
         if (this.connection.online() && this.session.account()) void this.session.reload().catch(() => {});
       });

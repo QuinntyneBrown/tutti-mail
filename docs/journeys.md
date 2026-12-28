@@ -8,3 +8,11 @@
 2. Open the local app in a fresh browser. Go straight to the inbox or the bookmarked mail view.
 3. Reload to resume the same account. Choose **Sign out** to use another account.
 4. On another computer, or with automatic sign-in disabled, use the password form.
+
+## J02 Receive mail while opening the inbox
+
+[Issue 002](issues/002-inbox-catch-up.md) · 2 hours · 100% complete
+
+1. Open the inbox while its live connection is slow to start.
+2. Receive a message from another account before the connection opens.
+3. See the message and unread count appear together without refreshing the tab.

@@ -32,11 +32,15 @@ box "Backend — Mail database" #FFF4E5
   database "events" as s
 end box
 
-p -> f : Return to mailbox
-f -> a : GET events with Last-Event-ID
+p -> f : Open or return to mailbox
+f -> a : GET events with optional Last-Event-ID
 a -> s : Read sequence bounds [L2-037]
 s --> a : Oldest and newest
-alt Invalid or outside retention
+alt New stream without a position
+a --> f : Open stream at newest sequence
+f -> h : Refresh mailbox and counts
+h --> f : Include deliveries during connection
+else Invalid or outside retention
 a --> f : resync with current position
 f -> h : Reload current mailbox
 h --> f : Current data

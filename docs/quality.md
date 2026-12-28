@@ -16,8 +16,10 @@ Built from `7bfd1ad` and published on 27 December 2026.
 | `npm run test:system -- load` there: 50,000 messages in 816 s, first inbox page 34 ms, restore 204 s | pass |
 | Release check: the published download verified, installed and smoke tested on x64 and arm64; every asset's checksum and the macOS tool on a macOS runner | pass |
 
-The browser tests failed twice on macOS CI runners on neighbouring commits (a chip on a phone 30 px from its
-label; an element not found) and passed on the commits after them. They are not yet explained.
+On neighbouring commits, macOS CI reported a missing row in a second tab and a recipient chip 30 px from
+its label on a phone. [Issue 002](issues/002-inbox-catch-up.md) reproduces two ways an inbox could miss a
+delivery and fixes them after 1.0.0. The original run did not record which happened. The phone failure
+remains unexplained.
 
 ## Earlier result
 

@@ -139,10 +139,14 @@ export class MailStore {
   /** Rows an action has taken away, until the server has done it, so that a refresh does not bring them back. */
   private readonly hidden = new Set<string>();
   private generation = 0;
+  private latestRefresh = 0;
   private more?: Promise<void>;
 
   constructor() {
     this.session.onEnd(() => {
+      this.generation++;
+      this.latestRefresh++;
+      this.loading.set(false);
       this.cache.clear();
       this.key = '';
       this.rows.set([]);
@@ -213,10 +217,12 @@ export class MailStore {
    */
   async refresh(changed: ReadonlySet<string> = new Set()): Promise<void> {
     const generation = this.generation;
+    // Two first-page reads of the same view can finish in reverse order (TM-031).
+    const refresh = ++this.latestRefresh;
     this.loading.set(true);
     try {
       const fresh = await this.page(null);
-      if (generation !== this.generation) return;
+      if (refresh !== this.latestRefresh) return;
       const old = this.rows();
       const first = fresh.rows.filter((row) => !this.hidden.has(row.id));
       const ids = new Set(fresh.rows.map((row) => row.id));
@@ -238,11 +244,11 @@ export class MailStore {
       this.keep();
       await this.update(rest.filter((row) => row.conversationId && changed.has(row.conversationId)), generation);
     } catch (error) {
-      if (generation !== this.generation) return;
+      if (refresh !== this.latestRefresh) return;
       // Offline keeps the mail on screen; only an answer that is an error replaces an empty list.
       if (!(error instanceof ApiError && error.status === 0) && !this.rows().length) this.failed.set(messageOf(error));
     } finally {
-      if (generation === this.generation) this.loading.set(false);
+      if (refresh === this.latestRefresh) this.loading.set(false);
     }
   }
 
