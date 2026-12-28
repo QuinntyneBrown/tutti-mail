@@ -64,6 +64,14 @@ test('TM-025: each folder offers its own actions, and Bin and Spam confirm befor
   }
 });
 
+// Traces to: L2-038
+test('TM-025: Sent, Drafts and an ungrouped Inbox list single messages, never counted conversations', () => {
+  for (const page of ['sent/default', 'sent/edge', 'drafts/default', 'drafts/edge', 'inbox/ungrouped']) {
+    assert.doesNotMatch(read(`pages/${page}.html`), /class="row__count"/, page);
+  }
+  assert.match(read('pages/inbox/default.html'), /class="row__count"/, 'a grouped Inbox counts replies');
+});
+
 // Traces to: L2-035, L2-036
 test('TM-029: the search box keeps its limit and suggests operators, people, labels and subjects', () => {
   const html = read('pages/search/suggest.html');

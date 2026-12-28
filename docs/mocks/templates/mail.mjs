@@ -27,6 +27,16 @@ export const VIEWS = {
   search: ['Results', [all[2], all[7]]],
 };
 
+// With grouping off, each received message has its own row and no row counts a conversation.
+const ungrouped = (items) => {
+  const single = items.map(({ count, ...m }) => m);
+  const find = (id) => single.find((m) => m.id === id);
+  // Each earlier message sits where its own time puts it.
+  single.splice(single.indexOf(find('m4')), 0, { ...find('m2'), id: 'm2a', unread: 0, star: 0, time: 'Yesterday', group: 'Yesterday', snippet: 'Are we still on for Saturday? The soil is paid for.' });
+  single.splice(single.indexOf(find('m7')), 0, { ...find('m6'), id: 'm6a', star: 0, subject: 'Lake cabin dates', snippet: 'Could you do August? Two weeks are open.' });
+  return single;
+};
+
 const NAV = [['inbox', 'Inbox', 'inbox', '3'], ['starred', 'Starred', 'star', ''], ['sent', 'Sent', 'send', ''], ['drafts', 'Drafts', 'file-text', '2'], ['archive', 'All mail', 'archive', ''], ['spam', 'Spam', 'shield-alert', ''], ['bin', 'Bin', 'trash-2', '']];
 export const sidebar = (screen, state, open = false) => `
 <nav class="sidebar ${open ? 'sidebar--open' : ''}" aria-label="${open ? 'Mailboxes' : 'Primary'}">
@@ -90,7 +100,7 @@ const selectionActions = (screen) => {
 };
 const row = (m, i, screen, state) => {
   const selected = state === 'selected' && i < 4 && (screen !== 'inbox' || i !== 1);
-  const open = state !== 'selected' && m.id === (state === 'program' ? 'm1' : 'm3') && ['inbox', 'conversation', 'search'].includes(screen);
+  const open = !['selected', 'idle'].includes(state) && m.id === (state === 'program' ? 'm1' : 'm3') && ['inbox', 'conversation', 'search'].includes(screen);
   const who = m.draft ? `<span class="row__draft">Draft</span> ${m.to}` : m.to ? `To ${m.to}` : m.from.name;
   return `
   <li class="row ${m.unread ? 'row--unread' : ''} ${selected ? 'row--checked' : ''} ${open ? 'row--open' : ''} ${state === 'arrive' && i === 0 ? 'row--arriving' : ''} ${state === 'swipe' && i === 1 ? 'row--swiping' : ''} ${state === 'swipe' && i === 3 ? 'row--swiping-left' : ''}" data-id="${m.id}">
@@ -135,7 +145,6 @@ const inboxZero = () => `
     </svg>
     <h2 class="zero__title">All quiet at home</h2>
     <p class="zero__text">Nothing waiting. New mail slides in here by itself.</p>
-    ${link('inbox', 'Undo last archive')}
   </div>`;
 const skeleton = () => `<ul class="rows" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<li class="row row--skeleton"><div class="row__body"><span></span><span class="bone bone--avatar"></span><span class="row__link"><span class="bone"></span><span class="bone"></span><span class="bone bone--faint"></span></span></div></li>`).join('')}</ul><p class="sr-only" role="status">Loading mail</p>`;
 
@@ -154,7 +163,7 @@ function pane(screen, state, count) {
       ? emptyState('trash-2', 'This thread was removed', 'It may still be in the bin for up to 30 days.', link('bin', 'Open bin'))
       : emptyState('triangle-alert', 'Conversation didn’t load', 'Check that M5 is running and try again.', link('conversation', 'Try again'))}
     ${link('inbox', 'Back to inbox', 'default', 'ghost')}</section>`;
-  if (!['conversation','inbox','search'].includes(screen) || ['empty','zero','selected','no-results','error'].includes(state)) {
+  if (!['conversation','inbox','search'].includes(screen) || ['idle','empty','zero','selected','no-results','error'].includes(state)) {
     return `<section class="pane pane--idle"><div class="idle">${BRAND.mark}
       <p>${state === 'selected' ? count + ' selected' : 'Pick a conversation to read it here'}</p>
       <p class="idle__keys">${kbd('J')}${kbd('K')} move ${kbd('↵')} open ${kbd('?')} all shortcuts</p></div></section>`;
@@ -177,7 +186,7 @@ function pane(screen, state, count) {
     body = message(D.people.tutti, 'Today, 07:12', `<p>${all[0].snippet}</p>`, '', 'tutti-jobs');
   }
   return `<section class="pane" aria-label="Conversation">
-    <div class="pane__bar"><a class="icon-button pane__back" href="${href('inbox')}" aria-label="Back to list">${I('arrow-left')}</a>${btn('archive', 'Archive (E)')}${btn('trash-2', 'Bin (#)')}${btn('mail', 'Mark unread (U)')}${btn('tag', 'Label (L)')}<span class="toolbar__spacer"></span><span class="pane__position">${state === 'program' ? '1' : '3'} of 12</span>${btn('chevron-left', 'Newer (K)')}${btn('chevron-right', 'Older (J)')}</div>
+    <div class="pane__bar"><a class="icon-button pane__back" href="${href('inbox')}" aria-label="Back to list">${I('arrow-left')}</a>${btn('archive', 'Archive (E)')}${btn('trash-2', 'Bin (#)')}${btn('mail', 'Mark unread (U)')}${btn('tag', 'Label (L)')}<span class="toolbar__spacer"></span><span class="pane__position">${state === 'program' ? '1' : '3'} of ${state === 'ungrouped' ? 14 : 12}</span>${btn('chevron-left', 'Newer (K)')}${btn('chevron-right', 'Older (J)')}</div>
     <div class="pane__scroll"><div class="thread">
       <${heading} class="thread__subject">${subject}</${heading}>
       ${status}
@@ -209,12 +218,18 @@ export function mailbox(id, state, banner = '') {
   const [title, original] = VIEWS[id];
   const items = [...original];
   const listState = id === 'conversation' && state !== 'program' ? 'default' : state;
-  if (listState === 'edge') items[0] = { ...items[0], count: '1,024', from: {name:'ليلى عبد الرحمن',tone:'teal'},
-    subject:'Thermostat and ventilation schedule for alternating weekends and winter holidays', labels:['house','garden','receipts'] };
+  if (listState === 'ungrouped') items.splice(0, items.length, ...ungrouped(items));
+  if (listState === 'edge') {
+    // Sent and Drafts list single messages, so their long name is the recipient and there is no count.
+    const who = 'ليلى عبد الرحمن';
+    const single = id === 'sent' || id === 'drafts';
+    items[0] = { ...items[0], ...(single ? { to: who, from: {name:who,tone:'teal'} } : { count: '1,024', from: {name:who,tone:'teal'} }),
+      subject:'Thermostat and ventilation schedule for alternating weekends and winter holidays', labels:['house','garden','receipts'] };
+  }
   const count = listState === 'selected' ? Math.min(items.length, id === 'inbox' ? 3 : 4) : items.length;
   let body = `<ul class="rows">${rows(items, id, listState)}</ul>`;
   if (listState === 'loading') body = skeleton();
-  if (listState === 'error') body = emptyState('triangle-alert', 'Mail didn’t load', 'Check the service on M5. Your mail is safe there.', link(id, 'Try again', 'default', 'primary'));
+  if (listState === 'error') body = emptyState('triangle-alert', 'Mail didn’t load', 'M5 answered with an error. Your mail is safe there. Try again.', link(id, 'Try again', 'default', 'primary'));
   if (listState === 'zero') body = inboxZero();
   if (listState === 'empty' || listState === 'no-results') {
     const [icon, heading, copy, action] = id === 'search' && state === 'empty'

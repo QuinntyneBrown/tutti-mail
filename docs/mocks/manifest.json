@@ -29,15 +29,15 @@
       "kind": "page",
       "title": "Inbox",
       "route": "/inbox",
-      "requirements": ["L2-038", "L2-036", "L2-037", "L2-046", "L2-069", "L2-031", "L2-050", "TM-040", "TM-042", "TM-023", "TM-031", "TM-046", "TM-047", "TM-025", "TM-030"],
-      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected", "compact", "zero", "swipe", "arrive", "suggest", "partial", "unreachable"]
+      "requirements": ["L2-038", "L2-036", "L2-037", "L2-046", "L2-069", "L2-031", "L2-050", "L2-034", "L2-032", "TM-040", "TM-042", "TM-023", "TM-031", "TM-046", "TM-047", "TM-025", "TM-030"],
+      "states": ["default", "idle", "ungrouped", "loading", "empty", "error", "offline", "long", "edge", "selected", "compact", "zero", "swipe", "arrive", "suggest", "partial", "unreachable"]
     },
     {
       "id": "starred",
       "kind": "page",
       "title": "Starred",
       "route": "/starred",
-      "requirements": ["L2-032", "L2-038", "TM-040", "TM-025", "TM-030"],
+      "requirements": ["L2-032", "L2-038", "L2-031", "L2-034", "L2-046", "TM-040", "TM-025", "TM-030"],
       "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
     },
     {
@@ -45,7 +45,7 @@
       "kind": "page",
       "title": "Sent",
       "route": "/sent",
-      "requirements": ["L2-022", "L2-038", "TM-023", "TM-025", "TM-030"],
+      "requirements": ["L2-022", "L2-038", "L2-031", "L2-034", "L2-046", "TM-023", "TM-025", "TM-030"],
       "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
     },
     {
@@ -53,7 +53,7 @@
       "kind": "page",
       "title": "Drafts",
       "route": "/drafts",
-      "requirements": ["L2-024", "L2-038", "TM-026", "TM-025", "TM-030"],
+      "requirements": ["L2-024", "L2-038", "L2-031", "L2-034", "L2-046", "TM-026", "TM-025", "TM-030"],
       "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
     },
     {
@@ -61,7 +61,7 @@
       "kind": "page",
       "title": "All mail",
       "route": "/all",
-      "requirements": ["L2-032", "L2-038", "TM-040", "TM-025", "TM-030"],
+      "requirements": ["L2-032", "L2-038", "L2-031", "L2-034", "L2-046", "TM-040", "TM-025", "TM-030"],
       "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
     },
     {
@@ -69,7 +69,7 @@
       "kind": "page",
       "title": "Spam",
       "route": "/spam",
-      "requirements": ["L2-032", "L2-038", "L2-034", "TM-040", "TM-025", "TM-030"],
+      "requirements": ["L2-032", "L2-038", "L2-034", "L2-031", "L2-046", "TM-040", "TM-025", "TM-030"],
       "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected", "confirm", "failed"]
     },
     {
@@ -77,7 +77,7 @@
       "kind": "page",
       "title": "Bin",
       "route": "/bin",
-      "requirements": ["L2-032", "L2-038", "L2-034", "TM-040", "TM-025", "TM-030"],
+      "requirements": ["L2-032", "L2-038", "L2-034", "L2-031", "L2-046", "TM-040", "TM-025", "TM-030"],
       "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected", "confirm", "failed"]
     },
     {
@@ -85,7 +85,7 @@
       "kind": "page",
       "title": "Mail by label",
       "route": "/label/:labelId",
-      "requirements": ["L2-033", "L2-038", "TM-040", "TM-025", "TM-030"],
+      "requirements": ["L2-033", "L2-038", "L2-031", "L2-034", "L2-046", "TM-040", "TM-025", "TM-030"],
       "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected"]
     },
     {

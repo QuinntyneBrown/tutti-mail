@@ -67,7 +67,7 @@ export function example(id, v, s='default', size='md') {
     case 'breadcrumb':return `<nav class="cluster" aria-label="Breadcrumb">${a('Home')} / ${v==='Collapsed'?btn('…','ghost','aria-label="More levels"'):a('Settings','profile')} / <span aria-current="page">Mail</span></nav>`;
     case 'pagination':return `<nav class="cluster" aria-label="Pagination">${btn('Previous','ghost')}${v==='Numbers'?`<span aria-current="page">${active?2:1}</span>`:v==='Page size'?'<select aria-label="Page size"><option>25 rows</option><option>50 rows</option></select>':'1–25'}${btn('Next','ghost')}</nav>`;
     case 'stepper':return `<ol class="steps ${v==='Horizontal'?'cluster':''}"><li>Connect</li><li aria-current="step">${invalid?'Retry':is('complete')?'Done':'Verify'}${v==='Description'?'<small> Compare fingerprints.</small>':''}</li></ol>`;
-    case 'skip-link':return `<a class="skip-link" data-state="${s}" href="#main">Skip to content</a>`;
+    case 'skip-link':return `<a class="skip-link" data-state="${s}" href="#main">Skip to mail</a>`;
     case 'card':return panel(v==='Media'?portrait:'Your account',v==='Interactive'?a('Open profile','profile'):'Sam Okafor',v==='Header and footer'?btn('Edit'):v==='Selected'||active?mark:'');
     case 'accordion':return stack(detail((v==='Icon'?icon('paperclip'):'')+message,'Weekends are perfect.'),v==='Multiple'?detail('Earlier message','Could we try 19°?'):'');
     case 'dialog':case 'drawer':case 'popover': {

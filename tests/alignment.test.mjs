@@ -76,6 +76,15 @@ test('an L2 requirement is covered by a detailed design or listed with a reason'
   fails(edit('| Not written yet. |', '| Not written yet. |\n| L2-001 | Stale. |'), /L2-001.*is covered/);
 });
 
+test('a mailbox list traces paging, bulk actions and layout', () => {
+  const screens = [
+    { id: 'inbox', kind: 'page', requirements: ['L2-001', 'L2-038'] },
+    { id: 'about', kind: 'page', requirements: ['L2-002'] },
+  ];
+  const { errors } = run({ 'docs/mocks/manifest.json': JSON.stringify({ screens }) });
+  for (const id of ['L2-031', 'L2-034', 'L2-046']) assert.match(errors.join('\n'), new RegExp(`inbox: a mailbox list must trace ${id}`));
+});
+
 test('a mock page that the manifest does not list is an orphan', () => {
   fails({ 'docs/mocks/pages/gone/default.html': '<h1>Gone</h1>' }, /pages\/gone\/default\.html.*not in the mock manifest/);
   fails({ 'docs/mocks/dialogs/inbox/default.html': '<h1>Inbox</h1>' }, /dialogs\/inbox.*not in the mock manifest/);

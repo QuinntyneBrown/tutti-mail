@@ -49,7 +49,8 @@ function content(example) {
   const page = example.opens_from ? screens.find((s) => s.id === example.opens_from) : example;
   const id = page.id;
   const state = example.id === 'permission' && example.state === 'success' ? 'success' : example.opens_from ? 'default' : example.state;
-  const skip = '<a class="skip-link" href="#main">Skip to content</a>';
+  // The mail shell names its skip link as L2-047 does; the pages before it have no mail to skip to.
+  const skip = `<a class="skip-link" href="#main">Skip to ${id === 'setup' || id === 'signin' || state === 'unreachable' ? 'content' : 'mail'}</a>`;
   if (id === 'setup' || id === 'signin') {
     const html = entry(id,state);
     return skip + (state === 'default' ? html.replace('<input ', '<input autofocus ') : html);

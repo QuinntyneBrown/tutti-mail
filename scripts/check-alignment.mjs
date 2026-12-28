@@ -150,6 +150,13 @@ export function checkAlignment(root) {
   }
   for (const id of rows.keys()) errors.push(`${id}: has a row but is not in the mock manifest`);
 
+  // Every mailbox list pages (L2-031), takes bulk actions (L2-034) and adapts to the screen (L2-046).
+  for (const screen of manifest.screens.filter((entry) => entry.requirements.includes('L2-038'))) {
+    for (const id of ['L2-031', 'L2-034', 'L2-046']) {
+      if (!screen.requirements.includes(id)) errors.push(`${screen.id}: a mailbox list must trace ${id}`);
+    }
+  }
+
   // No mock page is left behind after its screen or state leaves the manifest.
   for (const file of list('docs/mocks').sort()) {
     const [, kind, id, state] = file.match(/^docs\/mocks\/(page|dialog|notification)s\/([^/]+)\/([^/]+)\.html$/) ?? [];
