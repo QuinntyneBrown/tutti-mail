@@ -55,7 +55,7 @@ reached by hovering or tabbing.
 | text-field | Text, Email, Password, Number, Search, Prefix, Icon, Counter | required, invalid, readonly | Tab enters. Home and End move within text. Preserve paste and password managers. | `src/lib/text-field/text-field.spec.ts` (10) | [stories](gallery/src/stories/text-field/text-field.stories.html) | done |
 | textarea | Grow, Counter | invalid, readonly | Enter inserts a line. Tab leaves the editor. Ctrl or Command and Enter sends in the composer. With `sendKey` on, as `send` (open question 40). | `src/lib/textarea/textarea.spec.ts` (11) | [stories](gallery/src/stories/textarea/textarea.stories.html) | done |
 | select | Native, Placeholder | invalid | Type to match an option. Use arrows to change the native selection. | `src/lib/select/select.spec.ts` (11) | [stories](gallery/src/stories/select/select.stories.html) | done |
-| combobox | Single, Multiple, Async | open, loading, no results | Arrows move the active option. Enter accepts. Escape closes suggestions without clearing the query. | – | – | open |
+| combobox | Single, Multiple, Async | open, loading, no results | Arrows move the active option. Enter accepts. Escape closes suggestions without clearing the query. | `src/lib/combobox/combobox.spec.ts` (7) | [stories](gallery/src/stories/combobox/combobox.stories.html) | done |
 | checkbox | Single, Group, Description | checked, indeterminate, invalid | Space changes one permission. Tab reaches the next one. | `src/lib/checkbox/checkbox.spec.ts` (12) | [stories](gallery/src/stories/checkbox/checkbox.stories.html) | done |
 | radio-group | Vertical, Horizontal, Cards | checked, invalid | Tab enters the checked option. Arrows move and select within the group. | `src/lib/radio-group/radio-group.spec.ts` (10) | [stories](gallery/src/stories/radio-group/radio-group.stories.html) | done |
 | switch | Label left, Label right, Description | on, off | Space changes the checked state. The accessible name stays constant. | `src/lib/switch/switch.spec.ts` (10) | [stories](gallery/src/stories/switch/switch.stories.html) | done |
@@ -358,3 +358,10 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     `tm-file-upload` uses the visible label and a multiple picker, wraps names, shows a named `tm-progress-bar`,
     limits Open to attached files, retains failures for Retry and keeps Remove available per file (L2-043).
     Pending and failed transfers invalidate the Angular control. The host supplies transfer states and guards Send.
+48. **Combobox examples lose the active option and typing focus.** The guide calls for
+    `aria-activedescendant`, but the specimen gives options no IDs or visible highlight. It disables
+    the query during lookup and hides the controlled list while reporting it expanded. `tm-combobox`
+    keeps the field editable and the list available, marks the current option with a leading edge and
+    selected background, and announces lookup and empty results through the form field. Multiple uses
+    removable chips in place of the static example so both pointer and keyboard users can remove an
+    entry (L2-042). The host supplies distinct names and owns async lookup and stale reply handling.

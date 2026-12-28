@@ -1,0 +1,53 @@
+@use '../../styles/mixins';
+
+:host {
+  display: grid;
+  color: var(--color-fg-default);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.combobox__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.combobox__results:empty {
+  @include mixins.visually-hidden;
+}
+.combobox__results {
+  max-height: min(var(--size-288), 40dvh);
+  overflow-y: auto;
+}
+.combobox__option {
+  cursor: pointer;
+  min-height: var(--target-min);
+  padding-inline: var(--space-2);
+  border-inline-start: var(--focus-ring-width) solid transparent;
+}
+.combobox__option:hover {
+  background: var(--color-bg-hover);
+}
+.combobox__option[aria-selected='true'] {
+  background: var(--color-bg-selected);
+  border-inline-start-color: var(--color-accent);
+}
+.combobox__option:active {
+  outline: var(--line) solid var(--color-accent);
+  outline-offset: calc(-1 * var(--line));
+}
+
+@media (pointer: coarse) {
+  .combobox__option {
+    min-height: var(--target-comfortable);
+    align-content: center;
+  }
+}
+
+@media (forced-colors: active) {
+  .combobox__option[aria-selected='true'] {
+    outline: var(--focus-ring-width) solid Highlight;
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+}

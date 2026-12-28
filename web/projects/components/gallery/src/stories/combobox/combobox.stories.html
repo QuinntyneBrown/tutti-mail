@@ -1,0 +1,3 @@
+<tm-combobox label="To" [variant]="variant()" [formControl]="control()" [open]="story() !== 'state-disabled'"
+  [loading]="story() === 'state-loading' || (story() === 'async' && !reply())"
+  [options]="options()" (queryChange)="story() === 'async' && query.next($event)" />

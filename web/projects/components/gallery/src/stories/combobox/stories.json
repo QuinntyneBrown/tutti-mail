@@ -1,0 +1,4 @@
+{
+  "variants": ["single", "multiple", "async"],
+  "states": ["default", "open", "loading", "no-results", "disabled", "long"]
+}

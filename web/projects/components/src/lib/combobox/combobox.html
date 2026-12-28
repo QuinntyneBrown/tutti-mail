@@ -1,0 +1,21 @@
+@if (variant() === 'multiple' && chips().length) {
+  <div class="combobox__chips">
+    @for (chip of chips(); track chip) {
+      <button [tmChipRemove]="chip" [focusTo]="box().nativeElement" [disabled]="inactive()" (removed)="remove(chip)"></button>
+    }
+  </div>
+}
+<tm-form-field [label]="label()" [help]="status()">
+  <input tmControl type="text" role="combobox" autocomplete="off" aria-autocomplete="list"
+    [value]="query()" [disabled]="inactive()" [attr.aria-expanded]="expanded()" [attr.aria-controls]="listId"
+    [attr.aria-activedescendant]="active() >= 0 ? listId + '-' + active() : null"
+    (focus)="open.set(true)" (click)="open.set(true)" (blur)="open.set(false); touch()"
+    (input)="edit(box().nativeElement.value)" (keydown)="key($event)" />
+</tm-form-field>
+<ul #list class="combobox__results" role="listbox" aria-label="Suggestions" [id]="listId"
+  [hidden]="!expanded()" [attr.aria-busy]="loading()">
+  @for (option of results(); track option) {
+    <li class="combobox__option" role="option" [id]="listId + '-' + $index" [attr.aria-selected]="active() === $index"
+      (mousedown)="$event.preventDefault()" (click)="accept(option)">{{ option }}</li>
+  }
+</ul>
