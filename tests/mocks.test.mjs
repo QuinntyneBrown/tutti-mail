@@ -109,10 +109,15 @@ test('TM-026: the composer starts, addresses and refuses files as the criteria s
   assert.doesNotMatch(big.match(/<ul class="files">[\s\S]*?<\/ul>/)[0], /family-videos/);
 });
 
-// Traces to: L2-027, L2-028, L2-044
-test('TM-028: a send reports its countdown, undo, delivery and failure', () => {
+// Traces to: L2-027, L2-028, L2-044, L2-048
+test('TM-028: a send reports its countdown, undo, delivery and failure, and only Undo actions answer to Z', () => {
   const toast = (state) => read(`notifications/mail-toast/${state}.html`).match(/<div class="toast-region"[^>]*>([\s\S]*?)<\/div>\s*<template/)[1];
-  assert.match(toast('with-action'), /Sending in 8 seconds…[\s\S]*>Undo</);
+  assert.match(toast('with-action'), /Sending in 8 seconds…[\s\S]*data-undo>Undo</);
+  assert.match(toast('success'), /data-undo>Undo</);
+  assert.match(toast('stacked'), /data-undo>Undo</);
+  for (const state of ['info', 'warning', 'danger', 'delivered', 'undone', 'already-sent', 'send-failed', 'refused']) {
+    assert.doesNotMatch(toast(state), /data-undo/, state);
+  }
   assert.match(toast('delivered'), /Message delivered to Sam\./);
   assert.match(toast('undone'), /Not sent\. It is a draft again\./);
   assert.match(toast('already-sent'), /It has already been sent\./);
@@ -216,8 +221,8 @@ test('TM-025: a refused archive is reported, with nothing to undo', () => {
 });
 
 // Traces to: L2-052
-test('TM-043: while the browser blocks notifications, pressing the switch leaves it off', () => {
-  for (const page of ['pages/notifications/blocked.html', 'notifications/permission/warning.html'])
+test('TM-043: while the browser blocks or fails to enable notifications, pressing the switch leaves it off', () => {
+  for (const page of ['pages/notifications/blocked.html', 'notifications/permission/warning.html', 'notifications/permission/danger.html'])
     assert.match(read(page), /role="switch" aria-checked="false" data-stays-off/, page);
   assert.doesNotMatch(read('pages/notifications/default.html'), /data-stays-off/);
 });

@@ -378,13 +378,39 @@ await step('swipe right archives, a short swipe does nothing', async (page, cont
   await swipe(240);
   await page.waitForFunction((n) => document.querySelectorAll('.rows .row:not(.row--gone)').length === n, before - 1);
 }, { viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
-await step('TM-043: a blocked browser keeps the notification switch off', async (page) => {
-  for (const [screen, state] of [['notifications', 'blocked'], ['permission', 'warning']]) {
+await step('TM-043, L2-008, L2-052: blocked or failed devices keep the notification switch off, and enabled notifications persist', async (page) => {
+  for (const [screen, state] of [['notifications', 'blocked'], ['permission', 'warning'], ['permission', 'danger']]) {
     await page.goto(at(screen, state));
     const toggle = page.getByRole('switch', { name: 'Tell me about new mail' });
     await toggle.click();
     assert.equal(await toggle.getAttribute('aria-checked'), 'false', `${screen} ${state}`);
   }
+  await page.goto(at('notifications'));
+  const toggle = page.getByRole('switch', { name: 'Tell me about new mail' });
+  assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-checked'), 'true');
+  await page.reload();
+  assert.equal(await toggle.getAttribute('aria-checked'), 'true');
+  await page.goto(at('permission', 'success'));
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+  assert.equal(await page.locator('.page__body > .banner--success').count(), 0);
+  await page.goto(at('notifications'));
+  assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+});
+await step('L2-028, L2-034, L2-048: Z invokes only Undo toast actions and ignores non-undo notices', async (page) => {
+  for (const state of ['info', 'warning', 'danger', 'delivered', 'undone', 'already-sent', 'send-failed']) {
+    await page.goto(at('mail-toast', state));
+    await page.keyboard.press('z');
+    assert.match(page.url(), new RegExp(`/mail-toast/${state}\\.html`), state);
+  }
+  await page.goto(at('mail-toast', 'with-action'));
+  await page.keyboard.press('z');
+  await page.waitForURL(/\/compose\/default\.html/);
+  await page.goto(at('mail-toast', 'stacked'));
+  await page.keyboard.press('z');
+  await page.waitForURL(/\/inbox\/default\.html/);
 });
 await step('reduced motion leaves no long animation', async (page) => {
   await page.goto(at('inbox', 'arrive'));

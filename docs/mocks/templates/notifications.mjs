@@ -21,7 +21,7 @@ export function notifications(id, state) {
 
 export function toast(text, action, target, kind = 'info', timer = false) {
   return `<div class="toast toast--${kind}"${kind === 'danger' ? ' role="alert"' : ''}>
-    <span>${text}</span>${action ? `<a class="toast__action" href="${target}">${action}${action === 'Undo' ? kbd('Z') : ''}</a>` : ''}
+    <span>${text}</span>${action ? `<a class="toast__action" href="${target}"${action === 'Undo' ? ' data-undo' : ''}>${action}${action === 'Undo' ? kbd('Z') : ''}</a>` : ''}
     ${btn('x','Dismiss','data-dismiss')}${timer ? '<span class="toast__timer" aria-hidden="true"></span>' : ''}</div>`;
 }
 export function updates(state) {

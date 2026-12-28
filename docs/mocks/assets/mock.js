@@ -54,6 +54,9 @@
     }
     const keysOff = () => readStored('mock-shortcuts') === 'off';
     if (keysOff()) $('[role="switch"][aria-label="Single-key shortcuts"]')?.setAttribute('aria-checked', 'false');
+    if (readStored('mock-notifications') === 'on' && $('meta[name="mock:screen"]')?.content === 'notifications' && $('meta[name="mock:state"]')?.content === 'default') {
+      $('[role="switch"][aria-label="Tell me about new mail"]')?.setAttribute('aria-checked', 'true');
+    }
     // Conversation grouping, undo delay, time zone, display name and signature hold across views (L2-008, L2-027, L2-042, L2-044).
     if (readStored('mock-conversations') === 'off') {
       $('[role="switch"][aria-label="Group replies into conversations"]')?.setAttribute('aria-checked', 'false');
@@ -427,6 +430,7 @@
       }
       if (t.textContent.trim() === 'Delete label') { e.preventDefault(); return go('../../pages/labels/success.html?deleted=1'); }
       if (t.matches('a[href]') && !t.getAttribute('href').startsWith('#')) {
+        if (t.getAttribute('href').endsWith('notifications/success.html')) store('mock-notifications', 'on');
         const url = new URL(destination(t.href));
         if (screenId() === 'search' && t.matches('.row__link') && !isDraft(t.closest('.row'))) url.searchParams.set('from', 'search');
         if (['bin', 'spam'].includes(screenId()) && t.matches('.toolbar a[href$="/empty.html"]')) url.searchParams.set('emptied', '1');
@@ -456,9 +460,20 @@
       }
       if (t.matches('[role="switch"]')) {
         if (t.matches('[data-stays-off]')) return;
-        t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true');
-        if (t.getAttribute('aria-label') === 'Single-key shortcuts') store('mock-shortcuts', t.getAttribute('aria-checked') === 'true' ? 'on' : 'off');
-        if (t.getAttribute('aria-label') === 'Group replies into conversations') store('mock-conversations', t.getAttribute('aria-checked') === 'true' ? 'on' : 'off');
+        const on = t.getAttribute('aria-checked') !== 'true';
+        t.setAttribute('aria-checked', on);
+        if (t.getAttribute('aria-label') === 'Single-key shortcuts') store('mock-shortcuts', on ? 'on' : 'off');
+        if (t.getAttribute('aria-label') === 'Group replies into conversations') store('mock-conversations', on ? 'on' : 'off');
+        if (t.getAttribute('aria-label') === 'Tell me about new mail') {
+          store('mock-notifications', on ? 'on' : 'off');
+          const screen = $('meta[name="mock:screen"]')?.content, st = $('meta[name="mock:state"]')?.content;
+          if (screen === 'permission' && ((st === 'info' && on) || (st === 'success' && !on) || (st === 'with-action' && on))) {
+            $('.page__body > .banner')?.remove();
+          }
+          if (!on && st === 'success') {
+            document.querySelectorAll('.page__body > .banner--success').forEach((b) => b.remove());
+          }
+        }
         return;
       }
       if (t.matches('[role="radio"]')) {
@@ -604,7 +619,7 @@
         j: mailOnly(() => move(1)), k: mailOnly(() => move(-1)), ArrowDown: mailOnly(() => { e.preventDefault(); move(1); }), ArrowUp: mailOnly(() => { e.preventDefault(); move(-1); }), e: mailOnly(acting(() => unlessDraft('archived'))), '#': mailOnly(acting((rows) => leave(rows,'moved to the bin'))),
         '!': mailOnly(acting(() => { if (screenId() !== 'spam') unlessDraft('marked as spam'); })), a: onThread('reply-all'),
         Escape: () => $('.pane__back')?.click(),
-        z: () => last ? undo() : $('.toast__action')?.click(),
+        z: () => last ? undo() : $('.toast__action[data-undo]')?.click(),
         s: mailOnly(acting((rows) => rows.forEach((row) => row.querySelector('.row__star')?.click()))), x: mailOnly(acting(() => cursor?.querySelector('.row__pick').click())), u: mailOnly(acting((rows) => { if (!isDraft(rows[0])) rows.forEach((row) => toggleRead(row, cursor || checked().length ? undefined : true)); })),
         c: () => openDialog('compose'), r: onThread('reply'), f: onThread('forward'),
         l: mailOnly(acting((rows) => { if (!isDraft(rows[0])) openDialog('apply-label'); })), '/': () => { e.preventDefault(); $('.search__input')?.focus(); },

@@ -70,8 +70,8 @@ function content(example) {
   if (state === 'compact') classes.push('app--compact');
   const banner = notifications(example.id,example.state);
   let body = mail ? mailbox(id,state,banner) : settings(page,state,banner);
-  // The blocked permission message sits on the ordinary settings page, whose switch must not turn on.
-  if (example.id === 'permission' && example.state === 'warning') body = body.replace('aria-checked="false"', 'aria-checked="false" data-stays-off');
+  // A blocked or failed permission message sits on the ordinary settings page, whose switch must not turn on (L2-052).
+  if (example.id === 'permission' && ['warning', 'danger'].includes(example.state)) body = body.replace('aria-checked="false"', 'aria-checked="false" data-stays-off');
   // A banner that says the server is offline has the sidebar say so too, as the app does.
   const connection = example.id === 'mail-banner' && example.state === 'persistent' ? 'offline' : state;
   const showWrite = mail && id !== 'conversation' && state !== 'selected' && example.id !== 'compose';
