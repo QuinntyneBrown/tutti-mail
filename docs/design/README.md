@@ -51,6 +51,7 @@ WCAG 2.2 AA and without another mail product's name, colours or artwork; the spe
 | [Connection help](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=mG66PJfBrWM6F5i18fDAhy) | screen | `mG66PJfBrWM6F5i18fDAhy` |
 | [First-run setup](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=e4M8bZ4tjeSmyomNmgoW4v) | screen | `e4M8bZ4tjeSmyomNmgoW4v` |
 | [Sign in](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=hri49MxqDTtXrYDYDLxGu8) | screen | `hri49MxqDTtXrYDYDLxGu8` |
+| [Notification centre](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=bvpueDRt76D889rUNEFrCJ) | screen | `bvpueDRt76D889rUNEFrCJ` |
 | [Brand](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=sPqpPBKP5wZjhCpBdZtWkR) | canvas | `sPqpPBKP5wZjhCpBdZtWkR` |
 | [Logo and Wordmark](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=nVFaeoNvvkdterZSkwrvfi) | design | `nVFaeoNvvkdterZSkwrvfi` |
 | [Logo Sheet](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=rxuAaHbnna6w7jWCpPu5Ka) | screen | `rxuAaHbnna6w7jWCpPu5Ka` |

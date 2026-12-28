@@ -29,8 +29,8 @@
       "kind": "page",
       "title": "Inbox",
       "route": "/inbox",
-      "requirements": ["L2-038", "L2-036", "L2-037", "L2-046", "L2-069", "L2-031", "TM-040", "TM-042", "TM-023", "TM-031", "TM-046", "TM-047", "TM-025", "TM-030"],
-      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected", "compact", "zero", "swipe", "arrive", "suggest", "partial"]
+      "requirements": ["L2-038", "L2-036", "L2-037", "L2-046", "L2-069", "L2-031", "L2-050", "TM-040", "TM-042", "TM-023", "TM-031", "TM-046", "TM-047", "TM-025", "TM-030"],
+      "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected", "compact", "zero", "swipe", "arrive", "suggest", "partial", "unreachable"]
     },
     {
       "id": "starred",
@@ -387,7 +387,7 @@
       "title": "Mail updates",
       "opens_from": "inbox",
       "requirements": ["L2-027", "L2-028", "L2-034", "L2-037", "L2-044", "TM-025", "TM-028", "TM-030", "TM-031", "TM-040"],
-      "states": ["info", "success", "warning", "danger", "with-action", "stacked", "delivered", "undone", "already-sent", "send-failed"]
+      "states": ["info", "success", "warning", "danger", "with-action", "stacked", "delivered", "undone", "already-sent", "send-failed", "refused"]
     },
     {
       "id": "mail-banner",

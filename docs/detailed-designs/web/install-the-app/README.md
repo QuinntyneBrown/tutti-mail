@@ -10,11 +10,12 @@ The Angular production build bundles Tutti Mail assets locally. `angular.json` w
 
 `ServerApp` serves the built files under the app's own origin. The content policy limits default resources to that origin and blocks objects and embedding. The manifest selects standalone display, `/inbox` and icons at 192 and 512 pixels.
 
-`ngsw-config.json` prefetches the interface and loads media on demand. Navigation fallback excludes API paths and `/mcp`. The worker caches no mail API responses. An offline reload can show an unavailable server. An open list keeps its loaded rows.
+`ngsw-config.json` prefetches the interface and loads media on demand. Navigation fallback excludes API paths and `/mcp`. The worker caches no mail API responses. When the app cannot load the session, as on a reload with no server, `App` replaces the whole window with
+“Can’t reach your mail server” and a Try again button that reloads. An open list keeps its loaded rows.
 
 `Connection.lost` schedules a check after three seconds. `check` requests health without a cache. `reached` clears the retry and calls the registered recovery handlers to reload account, counts, list and open conversation.
 
-**Implementation** · [ServerApp.cs](../../../../server/src/TuttiMail.Server/ServerApp.cs) · [manifest.webmanifest](../../../../web/public/manifest.webmanifest) · [ngsw-config.json](../../../../web/ngsw-config.json) · [connection.ts](../../../../web/src/app/core/connection.ts) · [angular.json](../../../../web/angular.json)
+**Implementation** · [app.html](../../../../web/src/app/app.html) · [ServerApp.cs](../../../../server/src/TuttiMail.Server/ServerApp.cs) · [manifest.webmanifest](../../../../web/public/manifest.webmanifest) · [ngsw-config.json](../../../../web/ngsw-config.json) · [connection.ts](../../../../web/src/app/core/connection.ts) · [angular.json](../../../../web/angular.json)
 
 **Related checks** · [repository.test.mjs](../../../../tests/repository.test.mjs) · [live-and-installed.spec.ts](../../../../e2e/tests/live-and-installed.spec.ts)
 

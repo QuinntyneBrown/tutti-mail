@@ -164,3 +164,28 @@ test('TM-011: settings keep the name and signature limits, and mail preferences 
   assert.doesNotMatch(read('pages/mail/default.html'), /Save preferences/);
   assert.match(read('pages/mail/submitting.html'), /Saving…/);
 });
+
+// Traces to: L2-052
+test('TM-043: notification settings explain a blocked or unsupported browser, and lock the switch without support', () => {
+  const main = (state) => read(`pages/notifications/${state}.html`).match(/<main\b[\s\S]*?<\/main>/)[0];
+  assert.match(main('blocked'), /This browser blocks notifications from here\./);
+  assert.match(main('blocked'), /role="switch" aria-checked="false"/);
+  assert.match(main('unsupported'), /This browser cannot show notifications\./);
+  assert.match(main('unsupported'), /role="switch"[^>]*disabled/);
+});
+
+// Traces to: L2-050
+test('TM-031: a reload with no server says it cannot be reached and offers to try again', () => {
+  const main = read('pages/inbox/unreachable.html').match(/<main\b[\s\S]*?<\/main>/)[0];
+  assert.match(main, /Can’t reach your mail server/);
+  assert.match(main, /href="[^"]*inbox\/default\.html"[^>]*>Try again</);
+  assert.doesNotMatch(main, /class="row\b/);
+});
+
+// Traces to: L2-034
+test('TM-025: a refused archive is reported, with nothing to undo', () => {
+  const toasts = read('notifications/mail-toast/refused.html').match(/<div class="toast-region"[\s\S]*?<template/)[0];
+  assert.match(toasts, /toast--danger" role="alert"/);
+  assert.match(toasts, /Conversation could not be archived\./);
+  assert.doesNotMatch(toasts, /toast__action/);
+});

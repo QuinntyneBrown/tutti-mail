@@ -57,3 +57,7 @@
   .fab { bottom: calc(var(--space-4) + var(--review-space) + env(safe-area-inset-bottom)); }
   .toast-region { bottom: calc(var(--size-84) + var(--review-space)); }
 }
+
+/* The whole window when the server cannot be reached before the app has loaded any mail. */
+.unreachable { display: grid; justify-items: center; align-content: center; gap: var(--space-4); min-height: 100dvh; padding: var(--space-6); text-align: center; }
+.unreachable h1 { font-size: var(--font-size-2xl); line-height: var(--line-height-tight); }

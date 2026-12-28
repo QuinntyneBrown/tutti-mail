@@ -12,6 +12,13 @@ A new stream starts at the latest sequence. A retained `Last-Event-ID` resumes a
 
 `Notifications.ask` requests permission only when the person opts in. Denial leaves alerts off. `arrived` skips a visible focused tab. It fetches the message and suppresses missing, read and self-sent mail. The notification uses the sender, subject and a message ID tag shared by tabs. Clicking it focuses the app and opens the conversation.
 
+Notification settings keep the switch off until the browser grants permission. A denied permission shows how to
+allow it in the site settings. A browser without notifications disables the switch and says so.
+
+A lost stream asks `Connection` whether the server answers. When it does again, `LiveEvents` restarts a closed
+stream and reloads as for `resync`. A list change that is refused restores the rows and reports the error in a
+toast, as [Organize and remove mail](../organize-mail/README.md) describes.
+
 **Implementation** · [EventStream.cs](../../../../server/src/TuttiMail.Server/Api/EventStream.cs) · [EventHub.cs](../../../../server/src/TuttiMail.Server/Mail/EventHub.cs) · [events.ts](../../../../web/src/app/core/events.ts) · [notifications.ts](../../../../web/src/app/core/notifications.ts) · [settings-notifications.ts](../../../../web/src/app/settings-notifications/settings-notifications.ts)
 
 **Related checks** · [EventTests.cs](../../../../server/tests/TuttiMail.Server.Tests/EventTests.cs) · [live-and-installed.spec.ts](../../../../e2e/tests/live-and-installed.spec.ts)

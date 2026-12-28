@@ -34,6 +34,7 @@ export function updates(state) {
     'with-action': toast('Sending in 8 seconds…', 'Undo', href('compose'), 'info', true),
     undone: toast('Not sent. It is a draft again.', 'Open draft', href('compose'), 'info'),
     'already-sent': toast('It has already been sent.', 'View sent', href('sent'), 'danger'),
+    refused: toast('Conversation could not be archived. M5 answered with an error.', '', '', 'danger'),
     'send-failed': toast('Not sent. M5 couldn’t deliver it. It is in your drafts.', 'Open drafts', href('drafts'), 'danger'),
   };
   return state === 'stacked' ? examples.info + examples.success + examples.warning : examples[state];

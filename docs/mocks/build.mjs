@@ -1,7 +1,7 @@
 // Expand each example once at authoring time. Opening a mock needs no JS or server.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { examples, screens, pathFor } from './catalog.mjs';
-import { I, href } from './templates/ui.mjs';
+import { I, href, link } from './templates/ui.mjs';
 import { entry, settings } from './templates/pages.mjs';
 import { mailbox, sidebar, topbar, VIEWS } from './templates/mail.mjs';
 import { dialog } from './templates/dialogs.mjs';
@@ -54,6 +54,11 @@ function content(example) {
     const html = entry(id,state);
     return skip + (state === 'default' ? html.replace('<input ', '<input autofocus ') : html);
   }
+  if (state === 'unreachable') return skip + `<main class="unreachable" id="main" tabindex="-1">
+  <h1>Can’t reach your mail server</h1>
+  <p>Your mail is safe there. Check that the server computer is on and on this network.</p>
+  ${link('inbox', 'Try again', 'default', 'primary')}
+</main>`;
   const mail = !!VIEWS[id];
   const query = id === 'search' ? (state === 'no-results' ? 'boiler warranty' : state === 'empty' ? '' : state === 'suggest' ? 's' : 'from:sam') : state === 'suggest' ? 's' : '';
   const classes = ['app'];

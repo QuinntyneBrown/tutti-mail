@@ -61,7 +61,7 @@ TMAIL_TOKEN=&lt;your token&gt;</code>${btn('copy','Copy variables')}</pre></li><
 
 const SECTIONS = [['profile', 'Profile', 'user'], ['appearance', 'Appearance', 'sun'], ['mail', 'Mail and keys', 'keyboard'], ['notifications', 'Notifications', 'bell'], ['labels', 'Labels', 'tag'], ['people', 'People', 'users'], ['apps', 'Connected apps', 'plug'], ['connect', 'Connection help', 'circle-alert']];
 const settingsNav = (screen) => `<nav class="subnav" aria-label="Settings">${SECTIONS.map(([s, name, icon]) => `<a class="subnav__item ${s === screen ? 'subnav__item--current' : ''}" href="${href(s)}">${I(icon)}<span>${name}</span></a>`).join('')}</nav>`;
-const toggle = (name, help, on) => `<div class="setting"><span class="setting__text"><b>${name}</b><small>${help}</small></span><button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${name}"><span></span></button></div>`;
+const toggle = (name, help, on, off = false) => `<div class="setting"><span class="setting__text"><b>${name}</b><small>${help}</small></span><button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${name}"${off ? ' disabled' : ''}><span></span></button></div>`;
 const choice = (name, options, on) => `<div class="choices" role="radiogroup" aria-label="${name}">${options.map(([v, art]) => `<button type="button" class="choice ${v === on ? 'choice--on' : ''}" role="radio" aria-checked="${v === on}">${art}<span>${v}</span></button>`).join('')}</div>`;
 const device = (icon, name, seen, action = '') => `<div class="setting"><span class="setting__icon">${I(icon)}</span><span class="setting__text"><b>${name}</b><small>${seen}</small></span>${action}</div>`;
 // The other device leaves the list once it is signed out, on its own or by a password change.
@@ -81,7 +81,10 @@ function preferences(screen, state) {
     + card('Conversations', '', toggle('Group replies into conversations', 'Off shows every message on its own row.', true)),
   mail: () => card('Sending', '', `<div class="setting"><span class="setting__text"><b>Time to undo a send</b><small>Mail waits this long on M5 before delivery.</small></span><select aria-label="Time to undo a send"><option>Off</option><option>5 seconds</option><option selected>10 seconds</option><option>20 seconds</option><option>30 seconds</option></select></div><div class="setting"><span class="setting__text"><b>Time zone</b><small>Used by before: and after: in search.</small></span><select id="zone" aria-label="Time zone" ${invalid ? 'aria-invalid="true" aria-describedby="zone-help"' : ''}>${invalid ? '<option>Choose a zone</option>' : ''}<option>America/Toronto</option><option>America/Vancouver</option><option>Europe/London</option><option>UTC</option></select></div>${invalid ? '<small id="zone-help">Choose a time zone.</small>' : ''}`)
     + card('Keyboard', '', toggle('Single-key shortcuts', 'E archives, J and K move. ⌘K and Esc always work.', true) + `<div class="card__actions">${button('Show all shortcuts', 'secondary', 'keyboard', 'data-action="shortcuts"')}</div>`),
-  notifications: () => card('Notifications', 'For this account, on devices where you allow them.', toggle('Tell me about new mail', 'Your browser asks for permission when you turn this on.', state === 'success') + `<div class="banner banner--info">${I('info')}<span>Notifications stay on your network. Nothing goes through an outside service while this app is open. A closed app receives no alerts.</span></div>`),
+  notifications: () => card('Notifications', 'For this account, on devices where you allow them.', toggle('Tell me about new mail', 'Your browser asks for permission when you turn this on.', state === 'success', state === 'unsupported')
+    + (state === 'blocked' ? `<div class="banner banner--warning" role="alert">${I('circle-alert')}<span>This browser blocks notifications from here. Allow them in the site settings, then turn this on.</span></div>` : '')
+    + (state === 'unsupported' ? `<div class="banner banner--info">${I('info')}<span>This browser cannot show notifications.</span></div>` : '')
+    + `<div class="banner banner--info">${I('info')}<span>Notifications stay on your network. Nothing goes through an outside service while this app is open; a closed app is not notified.</span></div>`),
 };
 const pageBody = { ...SETTINGS,
   labels: () => card('Labels', 'Deleting a label keeps the mail.', `<ul class="table">${state === 'empty' ? '<li class="table__row"><small>No labels yet.</small></li>' : ''}${labelRows(state).map(([n, c], i) => `<li class="table__row">${tagBy(state === 'edge' && !i ? 'Household repairs and equipment warranties' : n, c)}<small>${[14, 31, 9, 7, 52, 4][i % 6]} messages</small><span class="toolbar__spacer"></span>${state === 'confirm' && !i ? link('labels', 'Delete label', 'success', 'danger') + link('labels','Keep it') : btn('pencil', 'Edit ' + n) + btn('trash-2', 'Delete ' + n)}</li>`).join('')}</ul>`)
@@ -150,8 +153,6 @@ function settingsBody(id, state, title) {
   if (state === 'long' && id !== 'labels') content += `<div class="cluster paging">Page 1 of 24 ${link(id,'Next page')}</div>`;
   if (state === 'revoked') content = notice('success','Access revoked. Tutti jobs can no longer use this token.') + content;
   if (state === 'owner-only') content = notice('info','You’re the only person here. Add someone to start exchanging mail.') + content;
-  if (state === 'blocked') content = notice('warning','Alerts are blocked. Check notification permissions in this browser.') + content;
-  if (state === 'unsupported') content = notice('info','This device can’t show desktop alerts. Check your inbox for new mail.',link('inbox','Open inbox'));
   return content;
 }
 
