@@ -88,8 +88,27 @@ $requests = @(
     '{"jsonrpc":"2.0","method":"notifications/initialized"}'
     '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
 )
-$answers = $requests | & $tool mcp
-$list = $answers | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object id -EQ 2
+# As a client does: input stays open until the answer has come.
+$start = [Diagnostics.ProcessStartInfo]::new($tool, 'mcp')
+$start.RedirectStandardInput = $true
+$start.RedirectStandardOutput = $true
+$start.UseShellExecute = $false
+$server = [Diagnostics.Process]::Start($start)
+$list = $null
+try {
+    foreach ($request in $requests) { $server.StandardInput.WriteLine($request) }
+    $server.StandardInput.Flush()
+    while (-not $list) {
+        $read = $server.StandardOutput.ReadLineAsync()
+        if (-not $read.Wait(30000) -or $null -eq $read.Result) { break }
+        $answer = $read.Result | ConvertFrom-Json
+        if ($answer.PSObject.Properties['id'] -and $answer.id -eq 2) { $list = $answer }
+    }
+}
+finally {
+    $server.StandardInput.Close()
+    if (-not $server.WaitForExit(15000)) { $server.Kill() }
+}
 Assert (@($list.result.tools).Count -eq 8) 'the tool server offers eight tools'
 
 $backup = Join-Path $env:RUNNER_TEMP 'smoke-backup.zip'
