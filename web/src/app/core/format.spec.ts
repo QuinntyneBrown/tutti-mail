@@ -1,4 +1,4 @@
-import { group, initials, shortTime, size, tone } from './format';
+import { clockTime, group, initials, rowTime, shortTime, size, tone } from './format';
 
 describe('format', () => {
   const now = new Date(2026, 11, 27, 9, 0);
@@ -9,6 +9,12 @@ describe('format', () => {
     expect(group(new Date(2026, 11, 27, 0, 1).getTime(), now)).toBe('Today');
     expect(group(new Date(2026, 11, 22).getTime(), now)).toBe('Earlier this week');
     expect(group(new Date(2026, 11, 1).getTime(), now)).toBe('Earlier');
+  });
+
+  it('does not say Yesterday again on a row that already sits under that heading', () => {
+    const last = new Date(2026, 11, 26, 18, 30);
+    expect(rowTime(last, true, now)).toBe(clockTime(last));
+    expect(rowTime(last, false, now)).toBe('Yesterday');
   });
 
   it('gives each person initials and a steady colour', () => {

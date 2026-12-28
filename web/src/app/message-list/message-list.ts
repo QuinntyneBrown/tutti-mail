@@ -108,7 +108,7 @@ export class MessageList implements OnDestroy {
     const rem = this.rem();
     const compact = this.session.settings().density === 'compact';
     const line = this.width() >= 44 * rem;
-    const row = (line ? (compact ? 2.125 : 3) : compact ? 4.0625 : 5.5) * rem;
+    const row = (line ? (compact ? 2.125 : 3) : compact ? 4.0625 : 4.75) * rem;
     const heading = (compact ? 2 : 2.5) * rem;
     const items = this.items();
     return { row, items, at: offsets(items.map((item, i) => (item.row ? row : i ? heading : 2.25 * rem))) };

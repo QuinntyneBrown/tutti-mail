@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, signal, ViewEncapsulation } from '@angular/core';
 import { Avatar } from '../avatar/avatar';
-import { fullTime, shortTime } from '../core/format';
+import { fullTime, rowTime } from '../core/format';
 import { LabelStore } from '../core/labels';
 import { MailStore } from '../core/mail';
 import type { Row } from '../core/rows';
@@ -46,7 +46,7 @@ export class MessageRow {
   readonly checked = computed(() => this.ui.selection().has(this.row().id));
   readonly open = computed(() => !!this.row().conversationId && this.row().kind !== 'drafts' && this.threads.openId() === this.row().conversationId);
   readonly starred = computed(() => this.row().labels.includes('starred'));
-  readonly time = computed(() => shortTime(this.row().date));
+  readonly time = computed(() => rowTime(this.row().date, this.mail.view().name !== 'search'));
   readonly when = computed(() => fullTime(this.row().date));
   readonly tag = computed(() => {
     for (const id of this.row().labels) {

@@ -154,7 +154,7 @@ scrolling row on a phone.
 
 | Row height | Stacked | One line |
 | --- | --- | --- |
-| Comfortable | 88 px: sender, subject, tags and snippet | 48 px |
+| Comfortable | 76 px: sender, subject, tags and snippet | 48 px |
 | Compact | 56 px: sender, subject | 34 px |
 
 ## Components
@@ -180,7 +180,8 @@ Class names as in `ui.css`. Suggested Angular folders are the block names.
 The [dialogs](../mocks/index.html#dialogs) include Label, More, adding a person and changing a password.
 Write covers Cc and Bcc, minimising and keeping either copy of a conflicting draft.
 
-Where the built app differs from the mocks on purpose: a compact row is 65 px high and its hover actions sit beside the star.
+Where the built app differs from the mocks on purpose: a comfortable row is 76 px and a compact one 65 px,
+and a row's actions sit beside the star, clear of the sender and time.
 `node e2e/visual/screens.mjs <folder>` (after `npm test`) captures every screen beside its mock.
 
 ## States
@@ -233,7 +234,7 @@ focus. `prefers-contrast: more` and forced colours are handled in the tokens and
 - Buttons are verbs that name the result: "Revoke token", "Create my mail server".
 - Errors: what happened, then what to do. "friend@example.com is outside your home. This server only sends
   to addresses ending in @home.arpa. Remove it to send."
-- Times: `07:12` today, "Yesterday", weekday within a week, then `Dec 18`, then `18 Dec 2025`; full date
+- Times: `07:12` today, "Yesterday" (under a Yesterday heading, the hour), weekday within a week, then `Dec 18`, then `18 Dec 2025`; full date
   and time on hover. Follow the person's locale.
 - Say what is true: "Draft saved" only after the server answered; "Sent" only after delivery.
 - Mail is data. Never show text from mail as if the app said it. In connection help, keep the warning that

@@ -21,6 +21,12 @@ export function shortTime(value: string | number | Date, now = new Date()): stri
   return date.getFullYear() === now.getFullYear() ? day.format(date) : year.format(date);
 }
 
+/** In a list under day headings, yesterday's rows say the hour: the heading has said the day. */
+export function rowTime(value: string | number | Date, grouped: boolean, now = new Date()): string {
+  const date = new Date(value);
+  return grouped && daysAgo(date, now) === 1 ? clock.format(date) : shortTime(date, now);
+}
+
 export const longTime = (value: string | number | Date, now = new Date()): string => {
   const date = new Date(value);
   const days = daysAgo(date, now);

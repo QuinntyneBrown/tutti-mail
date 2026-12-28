@@ -71,3 +71,25 @@ test('a reply with a file needs no pointer, and Tab goes from who to what about'
   await expect(mail.toast()).toContainText('Sending in');
   await context.close();
 });
+
+test('the list is dense, and the row the keyboard is on keeps its sender and time in sight', async ({ browser }) => {
+  const person = await member(browser, 'Dense');
+  const sender = await Client.signIn(browser, owner());
+  for (let i = 12; i; i--) await sender.send([person.address], `Note ${i}`, 'A line of ordinary words for the snippet.');
+  const { context, page } = await signedIn(browser, person, { viewport: { width: 1280, height: 800 } });
+  const mail = new MailPage(page);
+  await mail.open();
+  await expect(mail.rows()).toHaveCount(12);
+  // Eight conversations without scrolling on a small laptop.
+  await expect(mail.rows().nth(7)).toBeInViewport({ ratio: 1 });
+
+  await page.keyboard.press('j');
+  const row = mail.rows().first();
+  await expect(row.locator('.row__actions')).toBeVisible();
+  const actions = (await row.locator('.row__actions').boundingBox())!;
+  for (const part of ['.row__who', '.row__time', '.row__subject']) {
+    const box = (await row.locator(part).boundingBox())!;
+    expect(actions.y >= box.y + box.height || actions.x >= box.x + box.width, `${part} is covered`).toBe(true);
+  }
+  await context.close();
+});
