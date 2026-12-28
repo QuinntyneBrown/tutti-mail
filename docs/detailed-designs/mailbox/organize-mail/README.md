@@ -18,6 +18,11 @@ page, which creates, renames, recolours and deletes labels and asks before delet
 `MailStore.act` updates visible rows immediately. The browser fixture allows 150 ms for archive feedback. `Mailbox.Apply` checks the action, label and targets in one write transaction. Each ID array allows up to 1,000 entries. An unknown action or a longer
 array returns 400, and an unknown target or label ID returns 404; a refused request changes nothing. Overlapping targets produce a single list of changed message IDs. Undo waits for that list before sending the inverse action. Rejection restores the active view.
 
+Undo and its live event can each request the first page. A response for the current view can restore the
+row while a later request is still pending. Once a newer response has updated the view, an older one cannot
+replace it. After the read, `Ui.returnTo` returns the cursor and open pane to the restored row if the reader
+has stayed in place.
+
 Star and read state survive archiving. Restoring a binned spam entry exposes it in Spam again. Moving to Inbox clears both states. Permanent deletion requires a session, else 403, and an entry in Spam or Bin, else 400. It offers no Undo.
 Some actions change with the list. Bin has Restore and Delete for good where other lists have Archive and Bin.
 Spam has Not spam where other lists have Report spam, and its rows offer it in place of Archive. Drafts offers

@@ -14,8 +14,8 @@ comment every 15 seconds. Maintenance retains events for 24 hours.
 A new stream starts at the latest sequence. A retained `Last-Event-ID` resumes after that number. A malformed, future or expired position triggers `resync` so the client can reload. `LiveEvents` collects changes for 60 ms and refreshes affected rows, counts and open threads. The loopback check expects a new message event within two seconds.
 
 The inbox can load before the first stream opens. A delivery in that interval falls before the stream's
-starting sequence. Once the stream opens, the tab reads the current mailbox and counts again. The latest
-request takes precedence if responses arrive out of order. This catch-up does not generate a desktop alert.
+starting sequence. Once the stream opens, the tab reads the current mailbox and counts again. An older
+response cannot overwrite a newer result already on screen. This catch-up does not generate a desktop alert.
 
 `Notifications.ask` requests permission only when the person turns the switch on in `SettingsNotifications`.
 Denial leaves alerts off and saves nothing. When the browser grants it, `PATCH /api/v1/account` saves

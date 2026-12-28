@@ -19,7 +19,7 @@
 | J17 Save and resume drafts | Autosave across devices, resolve conflicts and recover interrupted writing. | 100% | 5 |
 | J18 Undo a send | Take a message back within the chosen delay. | 100% | 3 |
 | J19 Search mail | Find messages with words, phrases, operators and suggestions. | 100% | 5 |
-| J20 Triage mail | Archive, star, mark and bulk change conversations, with undo. | 100% | 5 |
+| J20 Triage mail | Archive, star, mark and bulk change conversations. Undo returns to the restored conversation. | 100% | 6 |
 | J21 Organize with labels | Create, colour, rename, apply and delete personal labels. | 100% | 3 |
 | J22 Clear spam and bin | Report, restore or empty; old mail expires after 30 days. | 100% | 2 |
 | J23 Follow new mail | See changes live and catch up after reconnecting. | 100% | 4 |

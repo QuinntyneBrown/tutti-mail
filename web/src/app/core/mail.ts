@@ -140,6 +140,7 @@ export class MailStore {
   private readonly hidden = new Set<string>();
   private generation = 0;
   private latestRefresh = 0;
+  private appliedRefresh = 0;
   private more?: Promise<void>;
 
   constructor() {
@@ -217,12 +218,14 @@ export class MailStore {
    */
   async refresh(changed: ReadonlySet<string> = new Set()): Promise<void> {
     const generation = this.generation;
-    // Two first-page reads of the same view can finish in reverse order (TM-031).
     const refresh = ++this.latestRefresh;
     this.loading.set(true);
     try {
       const fresh = await this.page(null);
-      if (refresh !== this.latestRefresh) return;
+      // Undo needs the row as soon as this read completes. A later request only
+      // supersedes this one once its result is on screen (TM-025, TM-031).
+      if (generation !== this.generation || refresh < this.appliedRefresh) return;
+      this.appliedRefresh = refresh;
       const old = this.rows();
       const first = fresh.rows.filter((row) => !this.hidden.has(row.id));
       const ids = new Set(fresh.rows.map((row) => row.id));

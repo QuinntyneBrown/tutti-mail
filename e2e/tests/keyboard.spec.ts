@@ -1,4 +1,6 @@
-// The whole of mail from the keyboard, with undo and honest rollback (TM-025, TM-037, TM-040).
+// Traces to: L2-034, L2-037, L2-048, L2-049
+// Keyboard actions, Undo and rollback (TM-025, TM-031, TM-040, TM-041).
+import type { Route } from '@playwright/test';
 import { MailPage } from '../pages/mail.page';
 import { expect, test } from '../support/guard';
 import { Client, member, owner, signedIn } from '../support/mail';
@@ -132,4 +134,55 @@ test('an action that the server refuses is taken back and said', async ({ browse
   await expect(mail.row('Stays put')).toHaveCount(1);
   await expect(page.locator('.toast--error')).toBeVisible();
   await context.close();
+});
+
+test('Undo returns to the restored conversation when a live refresh overlaps it', async ({ browser }) => {
+  const person = await member(browser, 'Undo');
+  const sender = await Client.signIn(browser, owner());
+  const { context, page } = await signedIn(browser, person, { serviceWorkers: 'block' });
+  try {
+    await sender.send([person.address], 'Older', 'one');
+    await sender.send([person.address], 'Newest', 'two');
+    const mail = new MailPage(page);
+    const undo = Promise.withResolvers<Route>();
+    await page.route('**/api/v1/actions', (route) => {
+      if (route.request().postDataJSON().action === 'moveToInbox') undo.resolve(route);
+      else return route.continue();
+    });
+    await mail.open();
+    await expect(mail.rows()).toHaveCount(2);
+    await page.keyboard.press('j');
+    await expect(mail.row('Newest').locator('.row__link')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(mail.thread().getByRole('heading', { name: 'Newest' })).toBeVisible();
+    await page.keyboard.press('e');
+    await expect(mail.thread().getByRole('heading', { name: 'Older' })).toBeVisible();
+    await expect(mail.row('Newest')).toHaveCount(0);
+    await page.keyboard.press('z');
+    const inverse = await undo.promise;
+
+    // Let a live update read the mailbox before the server receives the undo request.
+    await sender.send([person.address], 'While waiting', 'three');
+    await expect(mail.row('While waiting')).toBeVisible();
+    await expect(mail.row('Newest')).toHaveCount(0);
+
+    // The response to Undo and the resulting event each request the current list.
+    const first = Promise.withResolvers<Route>();
+    const second = Promise.withResolvers<Route>();
+    const reads = [first, second];
+    await page.route('**/api/v1/conversations?*', (route) => {
+      reads.shift()!.resolve(route);
+    }, { times: 2 });
+    await inverse.continue();
+    const [one, two] = await Promise.all([first.promise, second.promise]);
+    await one.continue();
+    // The completed read must take effect even though another is on the way.
+    await expect(mail.row('Newest')).toBeVisible();
+    await two.continue();
+    await expect(mail.thread().getByRole('heading', { name: 'Newest' })).toBeVisible();
+    await expect(mail.row('Newest').locator('.row__link')).toBeFocused();
+  } finally {
+    await sender.close();
+    await context.close();
+  }
 });

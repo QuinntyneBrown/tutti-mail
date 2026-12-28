@@ -19,6 +19,7 @@ skinparam sequenceBoxPadding 8
 hide footbox
 actor "Mailbox owner" as p
 box "Frontend — Web app" #E0F2FE
+  participant "Ui" as ui
   participant "MailStore" as f
 end box
 box "Backend — Tutti Mail API" #D1FADF
@@ -60,6 +61,13 @@ a --> f : Changed IDs
 opt Undo requested and changes exist
 f -> a : Move changed messages to Inbox
 a --> f : Restored
+f -> a : Request current list
+a --> f : First page
+f -> f : Apply unless a newer page is already visible
+f --> ui : Undo read complete
+opt Reader stayed in place
+ui --> p : Return focus and pane to restored row [L2-048]
+end
 end
 f --> p : Show resulting list
 end
