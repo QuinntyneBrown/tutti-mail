@@ -6,12 +6,15 @@ skinparam wrapWidth 180
 title Containers — Grant and revoke app access
 
 Person(user, "Account holder")
+System_Ext(program, "Program", "A Tutti job, script or device")
 System_Boundary(mail, "Tutti Mail") {
-  Container(ui, "Web app and program", "Angular", "Shows the secret once")
+  Container(ui, "Web app", "Angular", "Shows the secret once")
   Container(server, "Mail service", "ASP.NET Core", "Enforces app permissions per request")
   ContainerDb(storage, "Mail database", "SQLite", "Token hashes, grants and revocation time")
 }
 Rel(user, ui, "Chooses permissions for a program")
+Rel(user, program, "Gives it the token")
+Rel(program, server, "Uses mail with the token", "HTTPS or SMTP")
 Rel(ui, server, "Connects to", "JSON / HTTPS")
 Rel(server, storage, "Uses", "SQLite")
 @enduml

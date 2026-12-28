@@ -344,7 +344,7 @@
       "title": "Revoke token",
       "opens_from": "apps",
       "requirements": ["L2-014", "TM-014"],
-      "states": ["default", "confirm", "busy", "failed"],
+      "states": ["default", "busy", "failed"],
       "not_applicable": {
         "invalid": "Only a choice between keeping and confirming is offered."
       }

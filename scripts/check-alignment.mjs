@@ -140,7 +140,7 @@ export function checkAlignment(root) {
     // A screen with nothing left open offers every state of its mock, under the same names.
     // A screen with only a default state may instead name the argument that opens it on its host frame.
     if (screen.states && !/O-\d+/.test(row['Open items'] ?? '')) {
-      const offered = (row['Magic Patterns frame'] ?? '').match(/`(?:state|toast|labels|password|banner|permission|manage|add|rename|reset|remove)=([^`]+)`/)?.[1].split(',') ?? [];
+      const offered = (row['Magic Patterns frame'] ?? '').match(/`(?:state|toast|labels|password|banner|permission|manage|add|rename|reset|remove|token|revoke)=([^`]+)`/)?.[1].split(',') ?? [];
       if (screen.states.join() === 'default' && !offered.includes('default')) continue;
       // An exploration that Magic Patterns does not build names no state argument.
       if (row.Screen.includes('(exploration)') && !offered.length) continue;

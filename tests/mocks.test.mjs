@@ -127,6 +127,13 @@ test('TM-025: labels apply at once, and Manage labels keeps the name limit and s
   assert.doesNotMatch(page('long'), /Next page/);
 });
 
+// Traces to: L2-014
+test('TM-014: every token is on one page, and revoking asks once', () => {
+  assert.doesNotMatch(read('pages/apps/long.html'), /Next page/);
+  const revoke = read('dialogs/revoke/default.html').match(/role="dialog"[\s\S]*?<\/form>/)[0];
+  assert.match(revoke, /Revoke tutti-jobs\?[\s\S]*>Keep it<[\s\S]*>Revoke token</);
+});
+
 // Traces to: L2-040, L2-044
 test('TM-025: More actions is a menu of the message actions, and Reply all addresses everyone', () => {
   const more = read('dialogs/more/default.html').match(/role="dialog"[\s\S]*?<\/form>/)[0];

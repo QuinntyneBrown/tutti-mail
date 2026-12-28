@@ -8,9 +8,15 @@ An app token is a secret that lets one program act for an account. Its scopes de
 
 `AppsPage` requests a nonblank name of up to 60 characters and a distinct set of scopes. `AccountStore.CreateToken` generates a `tmail_` secret from 32 random bytes. Lists expose metadata and last use. Only the hash supports lookup.
 
-`Authentication` resolves the token and checks `Access` metadata. Read covers messages and events. Send covers submission and undo. Modify covers labels, actions and drafts. Direct replies and forwards also require read access to the original.
+The Connected apps page lists each active token with its name, access and last use, newest first, all on one
+page, and says when there are none. New token asks for the name and access, with Read and Send ticked. A blank
+name or no access shows a message in the dialog and creates nothing, and so does a refused request. The next
+dialog shows the secret once, with a copy button. Revoke asks once, then removes the token from the list. A
+failed list load or revocation is reported in a toast. Connection help links to the page.
 
-`Caller.Id` limits lookup to one mailbox. A missing scope produces 403. A private entry from another account produces 404. Even a fully scoped token cannot administer accounts or delete mail permanently.
+`Authentication` resolves the token and checks `Access` metadata. Read covers messages and events. Send covers submission and undo. Modify covers labels, actions and drafts. Direct replies and forwards also require read access to the original. Uploading or removing an unused file takes send or modify, the directory takes read or send, and listing labels takes read or modify.
+
+`Caller.Id` limits lookup to one mailbox. A missing scope produces 403. A private entry from another account produces 404. Even a fully scoped token cannot administer accounts, settings, sessions or tokens, or delete mail permanently. A disabled account's tokens do not work.
 
 `RevokeToken` sets a timestamp and signals the account. The next lookup excludes the token. An open stream rechecks it before sending more events.
 

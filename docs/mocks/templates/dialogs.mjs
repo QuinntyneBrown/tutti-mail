@@ -79,7 +79,6 @@ Quinntyne`;
 }
 
 const decisions = {
-  revoke: ['Revoke tutti-jobs?', 'Programs using this token lose access immediately. Sent mail stays.', 'Revoke token','apps','revoked'],
     disable: ['Disable Morgan Lee?', 'Morgan will be signed out. Mail stays on M5 until you enable the account again.', 'Disable account','people'],
   signout: ['Sign out here?', 'You will need your password to open mail on this device.', 'Sign out','signin','signed-out'],
 };
@@ -105,7 +104,7 @@ const edits = {
   rename: ['Rename','Change how Morgan appears in the household.','name','Enter a display name.'],
   'change-password': ['Change password','Changing your password signs out other devices.','new-password','Use at least 10 characters.'],
   'reset-password': ['Reset password','Give Morgan the new password in person.','password','Use at least 10 characters.'],
-  'new-token': ['Create token','Choose the access this program needs.','name','Enter a name for this program.'],
+  'new-token': ['Create token','Choose a name and access for the program.','name','Enter a name for this program.'],
 };
 
 function fields(id, state, error) {
@@ -121,7 +120,7 @@ function fields(id, state, error) {
     case 'reset-password': return told('Password');
     case 'new-token':
       return field('Name',invalid ? '' : 'tutti-jobs',{error,help:'Shown on mail this program sends.'}) +
-        `<fieldset class="checks"><legend>Access</legend>${[['Read','mail.read','List and read this account’s mail'],['Send','mail.send','Send mail as this account'],['Organise','mail.modify','Label, archive and manage drafts']].map(([name,scope,help],i) =>
+        `<fieldset class="checks"><legend>Access</legend>${[['Read','mail.read','List, search and read this account’s mail'],['Send','mail.send','Send mail as this account'],['Organise','mail.modify','Label, archive, mark read, manage drafts']].map(([name,scope,help],i) =>
           `<label class="check"><input type="checkbox" id="access-${i}"${state === 'no-access' ? !i ? ' aria-invalid="true" aria-describedby="access-help"' : '' : i < 2 ? ' checked' : ''}><span><b>${name}</b> <code>${scope}</code><small>${help}</small></span></label>`).join('')}${state === 'no-access' ? '<small id="access-help">Choose at least one permission.</small>' : ''}</fieldset>`;
   }
 }
@@ -171,9 +170,15 @@ export function dialog({ id, title, state, opens_from: parent }) {
     actions = link(parent,'Cancel','default','ghost') + (busy ? busyButton('Working…') : submit('Delete account and mail', true));
   } else if (id === 'new-token' && state === 'success') {
     title = 'Copy your token now';
-    description = 'It is shown only once. If you lose it, create a new one.';
+    description = 'It is shown only once. If you lose it, make a new one.';
     content = `<pre class="code code--secret"><code>tmail_••••••••••••-example-only</code>${btn('copy','Copy token')}</pre>`;
     actions = link('apps','I’ve copied it','default','primary');
+  } else if (id === 'revoke') {
+    // One confirmation, as in Magic Patterns and the app.
+    title = 'Revoke tutti-jobs?';
+    description = 'Programs using it stop working at once. Mail it already sent stays.';
+    destination = href('apps','revoked');
+    actions = link(parent,'Keep it','default','ghost') + (busy ? busyButton('Working…') : submit('Revoke token', true));
   } else if (decisions[id]) {
     const [question, warning, action, target, next] = decisions[id];
     const confirm = state !== 'default';
@@ -199,7 +204,7 @@ export function dialog({ id, title, state, opens_from: parent }) {
   return `<div class="scrim"><form class="dialog ${variant}" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="description" action="${destination}" novalidate>
     <header class="dialog__head"><h2 id="dialog-title">${title}</h2>${close(parent)}</header>
     <div class="dialog__body stack"${id === 'shortcuts' ? ' tabindex="0" role="region" aria-label="Key bindings"' : ''}>
-      <p class="${id === 'delete-account' || decisions[id] || (edits[id] && !['add-person','rename','reset-password'].includes(id)) ? 'help' : 'sr-only'}" id="description">${description}</p>
+      <p class="${['delete-account','revoke'].includes(id) || decisions[id] || (edits[id] && !['add-person','rename','reset-password'].includes(id) && (id !== 'new-token' || state === 'success')) ? 'help' : 'sr-only'}" id="description">${description}</p>
       ${content}
     </div>
     ${actions ? `<footer class="dialog__actions">${actions}</footer>` : ''}
