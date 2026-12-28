@@ -74,7 +74,7 @@ reached by hovering or tabbing.
 | accordion | Single, Multiple, Icon | expanded | Enter or Space on the summary toggles its details. | – | – | open |
 | dialog | Default, Destructive, Form, Scrollable, Full screen | busy, invalid, failed | Focus the safest action on open. Tab cycles inside. Escape closes and restores the opener. | – | – | open |
 | drawer | Left, Right, Bottom | open, busy | Move focus inside on open. Tab stays within the panel. Escape returns to Menu. | – | – | open |
-| popover | Title, Actions, Form | open | Enter opens. Escape dismisses and returns to the anchor. | – | – | open |
+| popover | Title, Actions, Form | open | Enter opens. Escape dismisses and returns to the anchor. | `src/lib/popover/popover.spec.ts` (7) | [stories](gallery/src/stories/popover/popover.stories.html) | done |
 | tooltip | Text, Shortcut | visible | Focus reveals the hint. Escape dismisses it without leaving the control. | `src/lib/tooltip/tooltip.spec.ts` (6) | [stories](gallery/src/stories/tooltip/tooltip.stories.html) | done |
 | divider | Horizontal, Vertical, Label | – | A separator stays outside the tab sequence. | `src/lib/divider/divider.spec.ts` (5) | [stories](gallery/src/stories/divider/divider.stories.html) | done |
 | container | Container, Grid, Stack, Cluster | – | Preserve DOM order through every grid change. | `src/lib/container/container.spec.ts` (8) | [stories](gallery/src/stories/container/container.stories.html) | done |
@@ -384,3 +384,10 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     without moving focus. A disabled button can still explain itself on hover. At an edge the hint can
     move left or above or below its trigger. The guide's Shortcut uses the ordinary surface key cap,
     so `tm-shortcut` needs no colour override (TM-041, TM-042).
+52. **Popover shows an expanded default specimen and calls the anchor a disclosure.** The live
+    `tm-popover` starts closed. The three variant stories and Open show the named non-modal panel.
+    Enter or Space opens it and focuses the first control. Escape and Cancel return to the anchor.
+    Moving focus outside closes the panel without taking focus back. Project body content and
+    `[tmPopoverAction]` controls, then call `close()` after a successful action. The panel flips
+    above the anchor or scrolls when space is short. As in question 3, Save retains the 44 px phone
+    target even where the guide draws a 36 px button (TM-041, TM-042, L2-047, L2-048).

@@ -1,0 +1,4 @@
+{
+  "variants": ["title", "actions", "form"],
+  "states": ["default", "open", "disabled"]
+}

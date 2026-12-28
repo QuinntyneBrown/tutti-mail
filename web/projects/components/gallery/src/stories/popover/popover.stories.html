@@ -1,0 +1,13 @@
+<tm-popover #account anchor="Account" heading="Mail settings"
+  [open]="story() !== 'state-default' && story() !== 'state-disabled'"
+  [disabled]="story() === 'state-disabled'"
+  (openChange)="name.reset(saved)">
+  @if (story() === 'form') {
+    <tm-text-field label="Account"><input tmControl [formControl]="name" /></tm-text-field>
+  } @else {
+    Sam Okafor
+  }
+  @if (story() === 'actions' || story() === 'form') {
+    <button tmPopoverAction tmButton="primary" (click)="saved = name.value; account.close()">Save</button>
+  }
+</tm-popover>

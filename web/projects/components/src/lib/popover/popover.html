@@ -1,0 +1,13 @@
+<button #trigger tmButton="secondary" aria-haspopup="dialog" [attr.aria-controls]="id"
+  [expanded]="open()" [disabled]="disabled()" (click)="open.set(!open())">
+  {{ anchor() }}
+</button>
+<div #panel class="popover__panel" popover="manual" role="dialog" [id]="id"
+  [attr.aria-labelledby]="id + '-heading'" [hidden]="!open()">
+  <strong [id]="id + '-heading'">{{ heading() }}</strong>
+  <div class="popover__body"><ng-content /></div>
+  <div class="popover__actions">
+    <button tmButton="ghost" (click)="close()">{{ cancelLabel() }}</button>
+    <ng-content select="[tmPopoverAction]" />
+  </div>
+</div>

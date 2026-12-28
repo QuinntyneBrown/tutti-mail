@@ -1,0 +1,12 @@
+<tm-popover #account anchor="Account" heading="Mail settings" [(open)]="shown" [disabled]="locked()">
+  @if (form()) {
+    <input aria-label="Account" [formControl]="name" />
+  } @else {
+    Sam Okafor
+  }
+  @if (actions()) {
+    <button tmPopoverAction tmButton="primary" (click)="save(); account.close()">Save</button>
+  }
+</tm-popover>
+<tm-popover anchor="Other" heading="Other settings" disabled>Second</tm-popover>
+<a href="#next">Next</a>
