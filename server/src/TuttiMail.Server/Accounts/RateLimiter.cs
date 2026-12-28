@@ -1,4 +1,5 @@
 using System.Net;
+using TuttiMail.Server.Network;
 
 namespace TuttiMail.Server.Accounts;
 
@@ -27,7 +28,7 @@ public sealed class RateLimiter(TimeProvider time)
         lock (_gate)
         {
             var now = time.GetUtcNow();
-            return _sources.TryGetValue(address.ToString(), out var source) && source.BlockedUntil > now
+            return _sources.TryGetValue(PrivateNetwork.Source(address), out var source) && source.BlockedUntil > now
                 ? source.BlockedUntil - now
                 : null;
         }
@@ -79,7 +80,7 @@ public sealed class RateLimiter(TimeProvider time)
 
     private Source For(IPAddress address)
     {
-        var key = address.ToString();
+        var key = PrivateNetwork.Source(address);
         if (!_sources.TryGetValue(key, out var source)) _sources[key] = source = new Source();
         var oldest = time.GetUtcNow() - Window;
         while (source.Failures.Count > 0 && source.Failures.Peek() <= oldest) source.Failures.Dequeue();

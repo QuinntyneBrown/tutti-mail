@@ -66,7 +66,8 @@ public static class Mime
     {
         name ??= "";
         name = name[(name.LastIndexOfAny(['/', '\\']) + 1)..];
-        name = new string([.. name.Where(c => !char.IsControl(c) && c is not ('\u202e' or '\u202d' or '\u200f' or '\u200e' or '\u2066' or '\u2067' or '\u2068'))]).Trim();
+        name = new string([.. name.Where(c => !char.IsControl(c)
+            && c is not ('\u061c' or '\u200e' or '\u200f' or >= '\u2028' and <= '\u202e' or >= '\u2066' and <= '\u2069'))]).Trim();
         if (name.Length > 200) name = name[..200];
         return name.Trim('.', ' ').Length == 0 ? "attachment" : name;
     }

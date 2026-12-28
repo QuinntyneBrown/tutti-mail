@@ -47,6 +47,9 @@ The [L2 requirements](specs/L2.md) link acceptance criteria to source files and 
 1. A message is at most 25 MiB including attachments, and has at most 100 recipients. Both can be set.
 2. Given a larger message, then SMTP answers `552` and the API answers `413`, saying the limit.
 3. Malformed or deeply nested MIME never stops the server.
+4. A stranger cannot make the server hold much: a route open to anyone takes at most 64 KiB, an SMTP
+   connection that has not signed in on the submission port at most 64 KiB at a time, and there are at most
+   20 SMTP connections from one source and 100 in all.
 
 ### TM-007 Backup and restore (P)
 1. A command makes one consistent backup of a running server. A command restores it into an empty data folder.
@@ -83,6 +86,8 @@ The [L2 requirements](specs/L2.md) link acceptance criteria to source files and 
    gets `429` (SMTP `421`) for 60 s, with `Retry-After`.
 2. After repeated failures for one account, further attempts for it are slowed, without locking it out.
 3. A failure never says whether the address exists.
+4. A wrong current password on a password change counts as a failed sign-in. An IPv6 source is its whole
+   `/64` network, for every limit.
 
 ### TM-014 App tokens (P, T)
 1. A signed-in person can create a token with a name and any of `mail.read`, `mail.send`, `mail.modify`.

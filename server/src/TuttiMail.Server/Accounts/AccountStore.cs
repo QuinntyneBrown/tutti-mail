@@ -156,11 +156,11 @@ public sealed partial class AccountStore(Database db, TimeProvider time, EventHu
         return account;
     }
 
-    public void ChangePassword(string accountId, string keepSessionId, string? current, string? next)
+    public bool PasswordMatches(string accountId, string password) =>
+        Passwords.Verify(password, db.Read(sql => sql.Scalar<string>("SELECT password_hash FROM accounts WHERE id = @0", accountId)));
+
+    public void ChangePassword(string accountId, string keepSessionId, string? next)
     {
-        var stored = db.Read(sql => sql.Scalar<string>("SELECT password_hash FROM accounts WHERE id = @0", accountId));
-        if (current is null || !Passwords.Verify(current, stored))
-            throw ApiException.Unprocessable("invalid_request", "The current password is not right.");
         Passwords.Check(next);
         var hash = Passwords.Hash(next!);
         db.Write(sql =>

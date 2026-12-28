@@ -123,9 +123,13 @@ public static class AccountEndpoints
         api.MapPatch("/account", (AccountChange body, Caller caller, AccountStore accounts) =>
             accounts.Update(caller.Id, body.DisplayName, body.Signature, body.Settings)).Allow(Access.Session);
 
-        api.MapPut("/account/password", (PasswordChange body, Caller caller, HttpContext context, AccountStore accounts) =>
+        api.MapPut("/account/password", async (PasswordChange body, Caller caller, HttpContext context, AccountStore accounts, RateLimiter limiter) =>
         {
-            accounts.ChangePassword(caller.Id, caller.Identity.SessionId!, body.CurrentPassword, body.NewPassword);
+            // Limited like signing in: a stolen session must not be a way to guess the password.
+            if (body.CurrentPassword is not { Length: <= 256 } current
+                || !await limiter.AttemptAsync(context.RemoteAddress(), caller.Account.Address, () => accounts.PasswordMatches(caller.Id, current)))
+                throw ApiException.Unprocessable("invalid_request", "The current password is not right.");
+            accounts.ChangePassword(caller.Id, caller.Identity.SessionId!, body.NewPassword);
             accounts.Audit("password_changed", caller.Account.Address, context.RemoteAddress());
             return Results.NoContent();
         }).Allow(Access.Session);

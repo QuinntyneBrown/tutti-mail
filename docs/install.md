@@ -9,8 +9,9 @@ see [what is not tested](#what-is-not-tested).
 ## Install
 
 After setup, `https://localhost:8443/` automatically signs a fresh browser into the owner account.
-**This grants owner access to all users and processes on the server computer.** On a shared PC,
-set the machine environment variable `LocalAutoSignIn` to `false` before starting the service.
+**This grants owner access to all users and processes on the server computer.** That includes a Tutti job or
+other agent that runs on this PC, whatever its app token allows. On a shared PC, or one that runs agents,
+set the machine environment variable `LocalAutoSignIn` to `false` and restart Windows.
 See [local sign-in](operations.md#local-sign-in) for account switching and development.
 
 1. Unpack the release for your processor, `tutti-mail-<version>-win-arm64.zip` or `…-win-x64.zip`.

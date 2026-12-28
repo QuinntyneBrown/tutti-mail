@@ -51,6 +51,8 @@ TuttiMail.Server restore <file> --Data=<empty folder>
 `backup` never overwrites a file, and `restore` only fills an empty folder. Stop the server before pointing
 it at a restored folder.
 
+The server accepts at most 20 SMTP connections from one address (one `/64` network for IPv6) and 100 in all.
+
 **A backup holds all mail, every password hash and the server's private keys**, including the certificate
 authority's. It is not encrypted. Keep it as safe as the server: on an encrypted disk, where only you can
 read it, and never in a public or shared folder. Someone with the authority's key can pose as the server

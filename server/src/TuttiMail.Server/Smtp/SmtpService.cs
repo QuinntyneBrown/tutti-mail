@@ -99,10 +99,17 @@ public sealed class SmtpService(
     {
         var factory = new EndpointListenerFactory();
         factory.EndpointStarted += (_, e) => _listening(e.EndpointDefinition, e.LocalEndPoint);
-        return new Guarded(factory.CreateListener(endpointDefinition), addresses);
+        return new Guarded(factory.CreateListener(endpointDefinition), addresses, _connections,
+            // Before sign-in there is nothing to send but commands.
+            context => endpointDefinition.AuthenticationRequired && !context.Properties.ContainsKey(TokenKey)
+                ? MaxUnsignedBytes : options.MaxMessageBytes + 1024 * 1024);
     }
 
-    private sealed class Guarded(IEndpointListener inner, ClientAddresses addresses) : IEndpointListener
+    private const int MaxUnsignedBytes = 64 * 1024;
+    private readonly ConnectionCount _connections = new();
+
+    private sealed class Guarded(
+        IEndpointListener inner, ClientAddresses addresses, ConnectionCount connections, Func<ISessionContext, long> limit) : IEndpointListener
     {
         public async Task<ISecurableDuplexPipe> GetPipeAsync(ISessionContext context, CancellationToken cancellationToken)
         {
@@ -110,8 +117,14 @@ public sealed class SmtpService(
             {
                 var pipe = await inner.GetPipeAsync(context, cancellationToken);
                 if (context.Properties[EndpointListener.RemoteEndPointKey] is IPEndPoint remote && PrivateNetwork.Allows(addresses.Of(remote.Address)))
-                    return pipe;
+                {
+                    var source = PrivateNetwork.Source(addresses.Of(remote.Address));
+                    if (connections.TryAdd(source))
+                        return new LimitedPipe(pipe, () => limit(context), () => connections.Remove(source));
+                }
                 pipe.Dispose();
+                // The library adds the addresses to the session, and cannot add them twice.
+                context.Properties.Clear();
             }
         }
 

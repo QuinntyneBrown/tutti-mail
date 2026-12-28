@@ -215,5 +215,5 @@ internal static class Commands
     public static string Plain(string text) =>
         new([.. text.Where(c => c is '\n' or '\t' || !(char.IsControl(c) || c is >= '\u202a' and <= '\u202e' or >= '\u2066' and <= '\u2069'))]);
 
-    private static string Line(string text) => Plain(text).Replace('\n', ' ').Replace('\t', ' ');
+    private static string Line(string text) => Plain(text).ReplaceLineEndings(" ").Replace('\t', ' ');
 }

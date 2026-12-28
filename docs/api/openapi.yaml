@@ -193,7 +193,7 @@ paths:
       tags: [accounts]
       operationId: changeMyPassword
       security: [{ session: [] }]
-      description: Ends the other sessions of the account.
+      description: Ends the other sessions of the account. A wrong current password counts as a failed sign-in.
       requestBody:
         required: true
         content:
@@ -208,6 +208,7 @@ paths:
       responses:
         "204": { description: Changed. }
         "422": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
   /api/v1/accounts:
     get:
       tags: [accounts]

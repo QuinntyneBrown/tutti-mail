@@ -21,6 +21,19 @@ public static class PrivateNetwork
         return Allowed.Any(network => network.Contains(address));
     }
 
+    /// <summary>
+    /// What counts as one source for limits. A device can take any IPv6 address of its network, so the
+    /// network (/64) counts as one.
+    /// </summary>
+    public static string Source(IPAddress address)
+    {
+        if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+        if (address.AddressFamily != AddressFamily.InterNetworkV6 || IPAddress.IsLoopback(address)) return address.ToString();
+        var bytes = address.GetAddressBytes();
+        bytes.AsSpan(8).Clear();
+        return new IPAddress(bytes) + "/64";
+    }
+
     public static bool IsLoopback(IPAddress address) =>
         IPAddress.IsLoopback(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address);
 

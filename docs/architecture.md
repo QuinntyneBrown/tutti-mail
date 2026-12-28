@@ -132,10 +132,13 @@ computer or behind a local reverse proxy. A proxy could make a remote request ap
 | Hostile HTML mail | Server-side sanitiser, then a sandboxed frame without scripts or same origin, with `default-src 'none'` |
 | Hostile attachments | Never stored under their own name, always sent as downloads with `nosniff`, never run or previewed as HTML |
 | Hostile MIME or SMTP input | Maintained parsers, size and depth limits, bare line endings refused, header values validated |
+| A device that tries to exhaust the server | Small bodies and SMTP buffers before sign-in, a cap on SMTP connections (TM-006) |
 | Mail that tells an agent what to do | Results marked as untrusted data, narrow scopes, documentation. **Marking lowers the risk; it cannot remove it.** Give a job only the token and scopes it needs |
-| A stolen backup | It holds all mail and keys: documentation says to protect it |
+| A stolen backup | **Not protected by the software:** it holds all mail and keys, unencrypted; documentation says how to protect it |
 | Loss of the authority's key | It is readable only by the service. The authority is limited by name constraints to `.local`, `localhost` and private addresses where the platform allows it |
 | Secrets in logs or the public repository | No mail or secrets in logs; a repository check in `npm test` |
+
+What is still open is listed in [SECURITY.md](../SECURITY.md#known-gaps).
 
 ## Web app security
 

@@ -29,6 +29,21 @@ public sealed class CommandTests
         Assert.Contains("tutti-mail --help", error);
     }
 
+    [Fact] // TM-051: a sender cannot start a line of their own in a script's output
+    public async Task A_subject_with_a_line_separator_stays_on_its_line()
+    {
+        await using var mail = await Mail.OpenAsync();
+        var token = await mail.TokenAsync("mail.read");
+        await Mailroom.Send(mail.Room.Owner, Mailroom.Bot, "one\u2028two\u2029three\u0085four");
+
+        var (exit, output, _) = await mail.RunAsync(token, null, "list");
+
+        Assert.Equal(0, exit);
+        Assert.Contains("one two three", output);
+        Assert.DoesNotContain('\u2028', output);
+        Assert.DoesNotContain('\u2029', output);
+    }
+
     [Fact] // TM-050 AC1
     public void Mcp_tool_names_are_those_of_the_requirements() => Assert.Equal(
         ["send_mail", "list_mail", "search_mail", "read_mail", "reply_mail", "label_mail", "archive_mail", "mark_read"],

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.Features;
 using TuttiMail.Server.Accounts;
 using TuttiMail.Server.Network;
 
@@ -49,6 +50,10 @@ public static class Authentication
         // A page from elsewhere must not act here, signed in or not.
         if (unsafeMethod && request.Headers.Origin is [{ } origin] && !string.Equals(origin, $"https://{request.Host.Value}", StringComparison.OrdinalIgnoreCase))
             throw new ApiException(403, "csrf", "The request comes from another origin.");
+
+        // What anyone may send is small, so that a stranger cannot make the server hold much (TM-006).
+        if (access.Anonymous && context.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size)
+            size.MaxRequestBodySize = 64 * 1024;
 
         if (!access.Anonymous)
         {
