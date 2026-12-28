@@ -85,8 +85,8 @@
       el.textContent = r.toFixed(2) + ':1';
       el.setAttribute('data-pass', r >= min ? 'true' : 'false');
       el.setAttribute('title', (r >= min ? 'Passes' : 'Fails') + ' the ' + min + ':1 minimum');
-      var pair = el.closest('.ds-pair');
-      if (pair) { pair.style.setProperty('--pair-fg', fg); pair.style.setProperty('--pair-bg', bg); }
+      var sample = el.closest('.ds-pair');
+      if (sample) { sample.style.setProperty('--pair-fg', fg); sample.style.setProperty('--pair-bg', bg); }
     });
   }
 

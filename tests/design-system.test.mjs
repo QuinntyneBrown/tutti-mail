@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { Script } from 'node:vm';
 
 const read = (path) => readFileSync(new URL('../docs/design-system/' + path, import.meta.url), 'utf8');
 
@@ -38,4 +39,11 @@ test('TM-040, TM-042, TM-045: one offline catalog documents each token and suppl
   assert.deepEqual(documented, new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1])));
   const exported = JSON.parse(read('tokens/tokens.json'));
   assert.ok(JSON.stringify(exported).includes('"$value"'));
+});
+
+test('L2-047: the guide scripts parse, so theme switching and contrast ratios can run', () => {
+  const scripts = readdirSync(new URL('../docs/design-system/assets', import.meta.url)).filter((name) => name.endsWith('.js'));
+  assert.ok(scripts.length);
+  // new Script compiles without running: a redeclared name fails here as it does in a browser.
+  for (const name of scripts) assert.doesNotThrow(() => new Script(read('assets/' + name)), name);
 });
