@@ -329,3 +329,43 @@ test('the sign-in and setup mocks keep the lengths the app keeps', () => {
   fails(form(''), /Address takes at most 320 characters/);
   assert.doesNotMatch(run(form('maxlength="320"')).errors.join('\n'), /takes at most/);
 });
+
+test('the profile and change-password mocks keep the lengths the app and contract keep', () => {
+  const profile = (nameMax, sigMax) => ({
+    'web/src/app/settings-profile/settings-profile.html':
+      '<div appField="Display name" [(value)]="name" [maxlength]="100"></div>\n<textarea #box aria-label="Signature" rows="3" maxlength="4000"></textarea>\n',
+    'docs/mocks/pages/profile/default.html':
+      `<input id="display-name" type="text" ${nameMax}><textarea aria-label="Signature" ${sigMax}></textarea>`,
+  });
+  fails(profile('', 'maxlength="4000"'), /Display name takes at most 100 characters/);
+  fails(profile('maxlength="100"', ''), /Signature takes at most 4000 characters/);
+  assert.doesNotMatch(run(profile('maxlength="100"', 'maxlength="4000"')).errors.join('\n'), /takes at most/);
+
+  const password = (currentMax, nextMax) => ({
+    'docs/api/openapi.yaml': 'components:\n  schemas:\n    NewPassword: { type: string, minLength: 10, maxLength: 256 }\n',
+    'docs/mocks/dialogs/change-password/default.html':
+      `<input autofocus id="current-password" type="password" ${currentMax}><input id="new-password" type="password" ${nextMax}>`,
+  });
+  fails(password('', 'maxlength="256"'), /current-password takes at most 256 characters/);
+  fails(password('maxlength="256"', ''), /new-password takes at most 256 characters/);
+  assert.doesNotMatch(run(password('maxlength="256"', 'maxlength="256"')).errors.join('\n'), /takes at most/);
+});
+
+test('the account and session classes name every field of the contract', () => {
+  const contract = 'components:\n  schemas:\n    SessionInfo:\n      type: object\n      properties:\n        id: { type: string }\n        userAgent: { type: string }\n        createdAt: { type: string }\n    Account:\n      type: object\n      properties:\n        id: { type: string }\n        settings: { type: object }\n';
+  const sessionDiagram = (members) => ({
+    'docs/api/openapi.yaml': contract,
+    'docs/detailed-designs/accounts/end-sessions/diagrams/class-structure.puml': `class "SessionInfo" as s {\n${members}\n}\n`,
+    'docs/detailed-designs/accounts/end-sessions/diagrams/class-structure.png': '',
+  });
+  fails(sessionDiagram('  +Id: string'), /SessionInfo is missing userAgent/);
+  assert.doesNotMatch(run(sessionDiagram('  +Id: string\n  +UserAgent: string?\n  +CreatedAt: DateTimeOffset')).errors.join('\n'), /is missing/);
+
+  const accountDiagram = (members) => ({
+    'docs/api/openapi.yaml': contract,
+    'docs/detailed-designs/accounts/change-preferences/diagrams/class-structure.puml': `class "Account" as a {\n${members}\n}\n`,
+    'docs/detailed-designs/accounts/change-preferences/diagrams/class-structure.png': '',
+  });
+  fails(accountDiagram('  +Id: string'), /Account is missing settings/);
+  assert.doesNotMatch(run(accountDiagram('  +Id: string\n  +Settings: Settings')).errors.join('\n'), /is missing/);
+});

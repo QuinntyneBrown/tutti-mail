@@ -21,31 +21,36 @@ actor "Account holder" as p
 box "Frontend — Web app" #E0F2FE
   participant "SettingsAppearance" as f
   participant "SessionStore" as g
+  participant "AppShell" as h
 end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "AccountEndpoints" as a
 end box
 box "Backend — TuttiMail.Server logic" #ECFDF3
   participant "AccountStore" as b
+  participant "EventHub" as c
 end box
 box "Backend — Mail database" #FFF4E5
   database "mail.db" as s
 end box
 
 p -> f : Select a new density
-f -> g : Send partial settings
+f -> g : update({ settings })
 g -> a : PATCH /api/v1/account
-a -> b : Validate update [L2-008]
+a -> b : Update and validate [L2-008]
 alt Invalid setting
 b --> a : Invalid request
 a --> g : 400
 g --> f : Save error
+f --> p : Show error notice
 else Valid setting
-b -> s : Merge and record account.updated
+b -> s : Merge fields and record account.updated
 s --> b : Commit
+b -> c : Signal account
 b --> a : Account
-a --> g : Updated settings
-g --> f : Apply new density [L2-047]
+a --> g : 200 Account
+g --> h : Updated settings
+h -> h : Apply new density [L2-047]
+h --> p : Show saved choice
 end
-f --> p : Show saved choice or error
 @enduml

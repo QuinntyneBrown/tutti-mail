@@ -10,16 +10,22 @@ Container_Boundary(client, "Web app") {
   Component(f, "SettingsAppearance", "Angular", "Chooses theme, density and grouping")
   Component(m, "SettingsMail", "Angular", "Chooses delay, zone and shortcuts")
   Component(g, "SessionStore", "Angular", "Applies account changes")
+  Component(t, "Theme", "Angular", "Applies and remembers explicit theme")
+  Component(h, "AppShell", "Angular", "Applies density and focus chrome")
 }
 Container_Boundary(service, "TuttiMail.Server") {
   Component(a, "AccountEndpoints", "C#", "Accepts profile patches")
   Component(b, "AccountStore", "C#", "Merges validated settings")
+  Component(c, "EventHub", "C#", "Signals open streams")
 }
-ContainerDb(s, "mail.db", "SQLite", "Profile and change event")
+ContainerDb(s, "mail.db", "SQLite", "Profile and account.updated event")
 Rel(p, g, "Sends name and signature")
 Rel(f, g, "Sends selected fields")
 Rel(m, g, "Sends selected fields")
-Rel(g, a, "PATCH account")
+Rel(t, g, "Reads theme")
+Rel(h, g, "Reads density")
+Rel(g, a, "PATCH /api/v1/account")
 Rel(a, b, "Updates profile")
-Rel(b, s, "Commits settings")
+Rel(b, s, "Commits settings and event")
+Rel(b, c, "Signals")
 @enduml

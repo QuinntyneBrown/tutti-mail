@@ -8,13 +8,13 @@ A profile combines the display name and signature with preferences for reading a
 
 `SettingsProfile` saves the name and signature. `SettingsAppearance` updates theme, density and conversation grouping. `SettingsMail` offers undo delays of 0, 5, 10, 20 and 30 seconds. The API accepts any integer from 0 through 30. It also holds the time zone and the single-key shortcut switch. Each choice on Appearance and Mail saves as it changes; only Profile has a Save button.
 
-A new account starts with the system theme, comfortable density, conversations and shortcuts on, notifications off, a 10 second undo delay and the UTC time zone. After web setup or sign-in, `SessionStore` replaces UTC with the browser's zone.
+A new account starts with the system theme, comfortable density, conversations and shortcuts on, notifications off, a 10 second undo delay and the UTC time zone. After web setup or sign-in, `SessionStore` replaces UTC with the browser's IANA time zone when the account is still on UTC and the browser reports another supported zone.
 
-`SessionStore.update` sends `PATCH /api/v1/account`. `AccountStore.Update` validates the name, signature, time zone and choices before merging the settings. The transaction writes the account and an `account.updated` event. A display name has 1 to 100 characters on one line. A blank, longer or multi-line name, a signature over 4,000
+`SessionStore.update` sends `PATCH /api/v1/account`. `AccountStore.Update` validates the name, signature, time zone and choices before merging the settings. The transaction writes the account and an `account.updated` event, and signals `EventHub` so open streams reload the updated account. A display name has 1 to 100 characters on one line. A blank, longer or multi-line name, a signature over 4,000
 characters, an unsupported theme, density or time zone, or a delay outside 0 to 30 returns 400 and changes
 nothing. The address is not part of the update.
 
-`Theme` saves an explicit light or dark choice locally, and `theme.js` applies it before the next paint. System mode clears that override. `AppShell` applies the account density. Reduced motion follows the device preference independently.
+`Theme` saves an explicit light or dark choice locally, and `theme.js` applies it before the next paint. System mode clears that override so the page follows the device scheme. `AppShell` applies the account density, moves keyboard focus to main content from **Skip to mail**, and marks the header and main content inert while the mobile drawer is open. Light and dark tokens meet WCAG 2.2 AA contrast, and reduced motion follows the device preference independently, removing a leaving row without waiting for the 220 ms exit animation.
 
 **Implementation** · [Models.cs](../../../../server/src/TuttiMail.Server/Accounts/Models.cs) · [AccountStore.cs](../../../../server/src/TuttiMail.Server/Accounts/AccountStore.cs) · [session.ts](../../../../web/src/app/core/session.ts) · [settings-profile.ts](../../../../web/src/app/settings-profile/settings-profile.ts) · [theme.ts](../../../../web/src/app/core/theme.ts) · [settings-appearance.html](../../../../web/src/app/settings-appearance/settings-appearance.html) · [_base.scss](../../../../web/src/styles/_base.scss)
 

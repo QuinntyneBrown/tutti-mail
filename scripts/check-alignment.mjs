@@ -120,15 +120,22 @@ export function checkAlignment(root) {
     }
   }
 
-  // The classes that hold the preferences name every setting of the contract.
-  const contract = read('docs/api/openapi.yaml').split(/^    Settings:$/m)[1]?.split(/^    \S/m)[0] ?? '';
-  const classes = 'docs/detailed-designs/accounts/change-preferences/diagrams/class-structure.puml';
-  for (const name of ['Settings', 'SettingsUpdate']) {
-    const body = read(classes).match(new RegExp(`^class "${name}"[^{\n]*\\{([^}]*)\\}`, 'm'))?.[1];
-    if (body === undefined) continue;
-    for (const [, field] of contract.matchAll(/^        (\w+):/gm)) {
-      const member = `+${field[0].toUpperCase()}${field.slice(1)}:`;
-      if (!body.includes(member)) errors.push(`${classes}: ${name} is missing ${field}`);
+  // The classes that hold accounts, sessions and preferences name every field of the contract.
+  const openapi = read('docs/api/openapi.yaml');
+  const schemaOf = (schema) => openapi.split(new RegExp(`^    ${schema}:$` , 'm'))[1]?.split(/^    \S/m)[0] ?? '';
+  for (const [classes, schema, names] of [
+    ['docs/detailed-designs/accounts/change-preferences/diagrams/class-structure.puml', 'Settings', ['Settings', 'SettingsUpdate']],
+    ['docs/detailed-designs/accounts/change-preferences/diagrams/class-structure.puml', 'Account', ['Account']],
+    ['docs/detailed-designs/accounts/end-sessions/diagrams/class-structure.puml', 'SessionInfo', ['SessionInfo']],
+  ]) {
+    const block = schemaOf(schema);
+    for (const name of names) {
+      const body = read(classes).match(new RegExp(`^class "${name}"[^{\n]*\\{([^}]*)\\}`, 'm'))?.[1];
+      if (body === undefined) continue;
+      for (const [, field] of block.matchAll(/^        (\w+):/gm)) {
+        const member = `+${field[0].toUpperCase()}${field.slice(1)}:`;
+        if (!body.includes(member)) errors.push(`${classes}: ${name} is missing ${field}`);
+      }
     }
   }
 
@@ -249,12 +256,25 @@ export function checkAlignment(root) {
   for (const key of app.filter((entry) => !mock.includes(entry))) errors.push(`mock shortcut sheet: missing ${key}`);
   for (const key of mock.filter((entry) => !app.includes(entry))) errors.push(`mock shortcut sheet: ${key} is not in the app`);
 
-  // The first-run and sign-in forms take no longer entries in the mocks than in the app (L2-005, L2-006).
-  for (const [id, template] of [['setup', 'setup/setup.html'], ['signin', 'sign-in/sign-in.html']]) {
+  // The first-run, sign-in, profile and change-password forms take no longer entries in the mocks than in the app (L2-005, L2-006, L2-008, L2-010).
+  for (const [id, template] of [['setup', 'setup/setup.html'], ['signin', 'sign-in/sign-in.html'], ['profile', 'settings-profile/settings-profile.html']]) {
     const page = read(`docs/mocks/pages/${id}/default.html`);
-    for (const [, label, length] of read(`web/src/app/${template}`).matchAll(/<div appField="([^"]+)"[^\n]*?\[maxlength\]="(\d+)"/g)) {
-      const input = page.match(new RegExp(`<input id="${label.toLowerCase().replace(/\W+/g, '-')}"[^>]*>`))?.[0];
+    const source = read(`web/src/app/${template}`);
+    for (const [, label, length] of source.matchAll(/<div appField="([^"]+)"[^\n]*?\[maxlength\]="(\d+)"/g)) {
+      const input = page.match(new RegExp(`<input[^>]*\\bid="${label.toLowerCase().replace(/\W+/g, '-')}"[^>]*>`))?.[0];
       if (input && !input.includes(`maxlength="${length}"`)) errors.push(`docs/mocks/pages/${id}: ${label} takes at most ${length} characters in the app`);
+    }
+    for (const [, label, length] of source.matchAll(/<textarea[^\n]*?aria-label="([^"]+)"[^\n]*?maxlength="(\d+)"/g)) {
+      const box = page.match(new RegExp(`<textarea[^>]*aria-label="${label}"[^>]*>`))?.[0];
+      if (box && !box.includes(`maxlength="${length}"`)) errors.push(`docs/mocks/pages/${id}: ${label} takes at most ${length} characters in the app`);
+    }
+  }
+  const maxPassword = openapi.match(/^    NewPassword:[^\n]*maxLength: (\d+)/m)?.[1];
+  if (maxPassword) {
+    const dialog = read('docs/mocks/dialogs/change-password/default.html');
+    for (const id of ['current-password', 'new-password']) {
+      const input = dialog.match(new RegExp(`<input[^>]*\\bid="${id}"[^>]*>`))?.[0];
+      if (input && !input.includes(`maxlength="${maxPassword}"`)) errors.push(`docs/mocks/dialogs/change-password: ${id} takes at most ${maxPassword} characters in the contract`);
     }
   }
 

@@ -6,19 +6,19 @@ A device in Profile represents one browser session. Ending a session signs out i
 
 ## Description
 
-`SettingsProfile` loads `GET /api/v1/sessions`. `AccountStore.Sessions` orders active records by last use and flags the requesting session. Device descriptions derive from the recorded browser user agent.
+`SettingsProfile` loads `GET /api/v1/sessions`. `AccountStore.Sessions` orders active records by last use and flags the requesting session. Each `SessionInfo` includes its `createdAt`, `lastSeenAt` and recorded browser `userAgent`, from which Profile derives the device description.
 
-`EndSession` scopes deletion to the current account; an unknown ID, or one of another account, returns 404. The route checks the current password through `RateLimiter`, like a sign-in; `ChangePassword` then commits the new hash with removal of the other sessions. A wrong current password returns 422 and leaves every session intact; the dialog says so.
-It counts as a failed sign-in: after ten within 60 seconds from one source, the route answers 429 with
-`Retry-After` before it checks the password. The block lasts 60 seconds. A new password outside 10 to 256 characters returns 422
-`weak_password`.
+`EndSession` scopes deletion to the current account; an unknown ID, or one of another account, returns 404. On deletion, `AccountEndpoints` writes a `session_ended` audit record and `SettingsProfile` reloads `GET /api/v1/sessions`.
 
-Profile signs another device out at once. **Sign out here** also acts at once, without a confirmation: `DELETE /api/v1/session` clears the cookie.
+Before sending `PUT /api/v1/account/password`, `SettingsProfile` refuses a new password shorter than 10 characters locally. On the server, `AccountEndpoints` rejects a missing current password or one over 256 characters with 422 before calling `RateLimiter.AttemptAsync`. `RateLimiter` shares one source counter across password sign-in, password change, bearer tokens and SMTP (`L2-013`), grouping IPv6 clients by `/64` prefix: ten failures within 60 seconds block that source for 60 seconds and return 429 `too_many_attempts` with a rounded-up `Retry-After` header before checking credentials. After three consecutive failures for one account within 15 minutes, `RateLimiter` delays the next check for that account by 100 ms, doubling on each further failure up to 4 seconds, and clears the account's failure count on a valid check.
 
-`EventHub.Signal` wakes open streams. `EventStream` closes a stream whose credential no longer resolves. `LiveEvents` rechecks the session after a healthy connection check. A 401 clears the tab and opens
-Sign in. Explicit sign-out also broadcasts to sibling tabs.
+`Passwords.Verify` derives an Argon2id hash with the stored salt and compares it in fixed time (`L2-010`). A wrong current password returns 422 and leaves every session intact. When the current password matches, `AccountStore.ChangePassword` validates the new password with `Passwords.Check` (10 to 256 characters, otherwise 422 `weak_password`), hashes it with Argon2id and a fresh 16-byte salt (`Passwords.Hash`, so two accounts with the same password never share a stored value), updates the hash and removes every other session of the account in one transaction while keeping the submitting session, and `AccountEndpoints` writes a `password_changed` audit record. `SettingsProfile` closes the dialog and reloads `GET /api/v1/sessions`.
 
-**Implementation** · [settings-profile.ts](../../../../web/src/app/settings-profile/settings-profile.ts) · [session.ts](../../../../web/src/app/core/session.ts) · [events.ts](../../../../web/src/app/core/events.ts)
+Profile signs another device out at once. **Sign out here** also acts at once, without a confirmation: `DELETE /api/v1/session` deletes the current session row, writes a `signout` audit record, clears `tmail_session` and sets `tmail_signed_out` so local auto sign-in does not immediately reopen the account.
+
+`EventHub.Signal` wakes open streams after any session removal or password change. `EventStream` closes a stream whose session cookie or bearer token no longer resolves. `LiveEvents` rechecks `GET /api/v1/session` after a healthy connection check; a 401 clears the tab and opens Sign in. Explicit sign-out also broadcasts to sibling tabs.
+
+**Implementation** · [AccountEndpoints.cs](../../../../server/src/TuttiMail.Server/Api/AccountEndpoints.cs) · [AccountStore.cs](../../../../server/src/TuttiMail.Server/Accounts/AccountStore.cs) · [Passwords.cs](../../../../server/src/TuttiMail.Server/Accounts/Passwords.cs) · [RateLimiter.cs](../../../../server/src/TuttiMail.Server/Accounts/RateLimiter.cs) · [EventStream.cs](../../../../server/src/TuttiMail.Server/Api/EventStream.cs) · [settings-profile.ts](../../../../web/src/app/settings-profile/settings-profile.ts) · [session.ts](../../../../web/src/app/core/session.ts) · [events.ts](../../../../web/src/app/core/events.ts)
 
 **Related checks** · [AccountTests.cs](../../../../server/tests/TuttiMail.Server.Tests/AccountTests.cs) · [settings.spec.ts](../../../../e2e/tests/settings.spec.ts)
 

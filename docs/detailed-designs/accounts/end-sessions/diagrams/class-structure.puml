@@ -23,13 +23,28 @@ class "SessionStore" as type_Session {
   +signOut(): Promise<void>
 }
 
+class "LiveEvents" as type_Live {
+  +start(): void
+  +stop(): void
+}
+
 class "RateLimiter" as type_Limit {
+  +Blocked(address: IPAddress): TimeSpan?
   +AttemptAsync(address: IPAddress, account: string, verify: Func<bool>): Task<bool>
+  +Failed(address: IPAddress): void
+}
+
+class "Passwords" as type_Passwords {
+  +{static} Check(password: string?): void
+  +{static} Hash(password: string): string
+  +{static} Verify(password: string, stored: string?): bool
 }
 
 class "SessionInfo" as type_Info {
   +Id: string
   +Current: bool
+  +UserAgent: string?
+  +CreatedAt: DateTimeOffset
   +LastSeenAt: DateTimeOffset
 }
 
@@ -37,11 +52,16 @@ class "AccountEndpoints" as type_Endpoints {
   +{static} MapAccounts(app: IEndpointRouteBuilder): void
 }
 
+class "EventStream" as type_Stream {
+  +{static} MapEvents(app: IEndpointRouteBuilder): void
+}
+
 class "AccountStore" as type_Revoke {
   +EndSession(accountId: string, id: string): void
   +Sessions(accountId: string, currentId: string): List<SessionInfo>
   +PasswordMatches(accountId: string, password: string): bool
   +ChangePassword(accountId: string, keepSessionId: string, next: string?): void
+  +Audit(action: string, address: string?, remote: IPAddress?, detail: string?): void
 }
 
 class "EventHub" as type_Hub {
@@ -50,9 +70,14 @@ class "EventHub" as type_Hub {
 }
 
 type_Profile ..> type_Info : lists
-type_Endpoints ..> type_Revoke : revokes
+type_Endpoints ..> type_Revoke : revokes and audits
 type_Revoke ..> type_Info : reads
+type_Revoke ..> type_Passwords : verifies and hashes
 type_Revoke --> type_Hub : wakes
+type_Stream ..> type_Hub : waits on
+type_Stream ..> type_Revoke : rechecks session
+type_Live ..> type_Stream : listens to
+type_Live --> type_Session : clears on 401
 type_Profile ..> type_Session : signs out through
 type_Endpoints ..> type_Limit : checks passwords through
 @enduml

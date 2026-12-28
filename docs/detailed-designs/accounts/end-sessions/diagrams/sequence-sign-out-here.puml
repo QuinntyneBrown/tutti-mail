@@ -28,14 +28,22 @@ box "Backend — Tutti Mail API" #D1FADF
 end box
 box "Backend — TuttiMail.Server logic" #ECFDF3
   participant "AccountStore" as b
+  participant "EventHub" as c
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
 end box
 
 p -> f : Sign out here
 f -> g : signOut
 g -> a : DELETE /api/v1/session
 a -> b : EndSession for this session [L2-012]
+b -> s : Delete current session row
+s --> b : Commit
+b -> c : Signal account
 b --> a : Ended
-a --> g : 204, session cookie cleared
+a -> b : Audit signout
+a --> g : 204, clear tmail_session and set tmail_signed_out
 g -> o : Broadcast signed-out
 o -> o : Clear the account and open Sign in
 g --> p : Open Sign in

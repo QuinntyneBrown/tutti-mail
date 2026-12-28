@@ -46,7 +46,14 @@ else Deleted
 s --> b : Commit
 b -> c : Signal account
 b --> a : Ended
+a -> b : Audit session_ended
 a --> f : 204
+f -> a : GET /api/v1/sessions
+a -> b : Sessions
+b -> s : Query remaining sessions
+s --> b : Active sessions
+b --> a : Ordered list
+a --> f : 200 SessionInfo[]
 c --> h : Wake listener
 h -> b : Check cookie
 b --> h : Session absent
