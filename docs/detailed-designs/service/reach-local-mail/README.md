@@ -17,13 +17,13 @@ name, its `.local` name and admitted IP addresses, ignoring case and a trailing 
 The HTTPS port serves no plain HTTP. The service reports no telemetry and calls no other computer; hosted MCP calls
 the API at `localhost`.
 
-`GET /api/v1/health` returns `status` and `version` without credentials. The API fallback returns a 404 problem document. Browser routes outside the API fall back to `index.html`.
+`GET /api/v1/health` returns `status` (`ok`) and `version` without credentials. The API fallback returns a 404 problem document. Browser routes outside the API fall back to `index.html`.
 
 Every response carries the content policy, `X-Content-Type-Options: nosniff` and
 `Referrer-Policy: no-referrer`; API responses add `Cache-Control: no-store`. A request with an unknown JSON field or
 a wrong field type is refused with 400 `invalid_request`. There is no listener on port 25.
 
-`ServerApp.Problem` maps exceptions to stable codes. A failure of 500 or above is logged with the exception type and
+`ServerApp.Problem` maps exceptions to stable codes; a storage failure is 503 `unavailable`. A failure of 500 or above is logged with the exception type and
 stack, never its message. Request logging records the method, route pattern, status and elapsed time. Search terms, actual paths, mail content, file names, passwords, session cookies, token
 values and exception messages stay out of these records.
 
@@ -89,7 +89,7 @@ An allowed request returns two fields. The log records the route pattern.
 
 ### Behaviour — Refuse an invalid request
 
-The peer check runs before routing. An allowed peer can still supply an invalid host or path.
+The peer check runs before routing. An allowed peer can still supply an invalid host, path or body, and storage can fail.
 
 ![Behaviour — Refuse an invalid request for reach the local mail service](diagrams/sequence-refuse-an-invalid-request.png)
 

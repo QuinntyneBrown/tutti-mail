@@ -33,8 +33,10 @@ f -> a : Open HTTPS connection
 a -> b : Check actual peer [L2-002]
 b --> a : Allowed
 f -> a : GET /api/v1/health
+a -> b : Check the requested host [L2-002]
+b --> a : Own name or address
 a -> a : Read running version [L2-001]
 a -> a : Log pattern and status [L2-061]
-a --> f : 200 with status and version
+a --> f : 200 with status ok and version
 f --> p : Display status
 @enduml

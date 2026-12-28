@@ -148,6 +148,22 @@ await step('? opens the shortcut sheet and Esc closes it', async (page) => {
   await page.waitForURL('**/inbox/default.html*');
   assert.equal(await page.getByRole('dialog').count(), 0);
 });
+await step('L2-048: with nothing pointed at, an action key only points', async (page) => {
+  await page.goto(at('inbox', 'idle'));
+  const before = await count(page);
+  await page.keyboard.press('e');
+  assert.equal(await count(page), before);
+  assert.equal(await page.locator('.row--cursor').getAttribute('data-id'), 'm1');
+  await page.keyboard.press('e');
+  assert.equal(await count(page), before - 1);
+});
+await step('L2-048: in the composer, the sheet\u2019s keys attach a file and open the palette', async (page) => {
+  await page.goto(at('compose'));
+  await page.keyboard.press('Control+Shift+A');
+  await page.waitForURL(/\/compose\/attach\.html/);
+  await page.keyboard.press('Control+k');
+  await page.getByRole('dialog', { name: 'Command palette' }).waitFor();
+});
 await step('Ctrl K opens the command palette', async (page) => {
   await page.goto(at('inbox'));
   await page.keyboard.press('Control+k');

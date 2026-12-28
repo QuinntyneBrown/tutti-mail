@@ -200,7 +200,11 @@
       } else { last = targets; showToast(`${subject} ${verb}.`, 'Undo'); }
     };
     // A draft can only be discarded (L2-024).
-    const unlessDraft = (verb) => { if (!isDraft(cursor)) leave(cursor, verb); };
+    const unlessDraft = (verb) => { const rows = targets(); if (!isDraft(rows[0])) leave(rows, verb); };
+    // The ticked rows, else the one the keyboard is on, else the open one.
+    const targets = () => checked().length ? checked() : [cursor || $('.row--open')].filter(Boolean);
+    // With nothing pointed at, a key that acts on a conversation points first: you see what it will act on.
+    const acting = (run) => () => (targets().length ? run(targets()) : move(1));
     const undo = () => {
       if (!last) return $('.toast')?.remove();
       for (const row of last) { row.classList.remove('row--gone', 'row--swiping', 'row--swiping-left'); row.style.height = ''; }
@@ -356,6 +360,11 @@
       if (modal) {
         if (key === 'Enter' && e.target.closest('.palette__input')) { e.preventDefault(); $('.dialog .suggest__item, .dialog__body a')?.click(); return; }
         if (key === 'Enter' && (e.ctrlKey || e.metaKey)) modal.querySelector('button[type="submit"]:enabled')?.click();
+        // In the composer: attach a file, and the palette still opens (L2-049).
+        if ((e.ctrlKey || e.metaKey) && modal.querySelector('.composer__sheet')) {
+          if (e.shiftKey && key.toLowerCase() === 'a') { e.preventDefault(); openDialog('compose','attach'); }
+          if (key.toLowerCase() === 'k') { e.preventDefault(); openDialog('palette'); }
+        }
         return;
       }
       if ((e.metaKey || e.ctrlKey) && key.toLowerCase() === 'k' && $('.app')) { e.preventDefault(); openDialog('palette'); return; }
@@ -368,13 +377,13 @@
         return;
       }
       const act = {
-        j: () => move(1), k: () => move(-1), ArrowDown: () => { e.preventDefault(); move(1); }, ArrowUp: () => { e.preventDefault(); move(-1); }, e: () => unlessDraft('archived'), '#': () => leave(cursor,'moved to the bin'),
-        '!': () => { if (screenId() !== 'spam') unlessDraft('marked as spam'); }, a: () => openDialog('compose','reply-all'),
+        j: () => move(1), k: () => move(-1), ArrowDown: () => { e.preventDefault(); move(1); }, ArrowUp: () => { e.preventDefault(); move(-1); }, e: acting(() => unlessDraft('archived')), '#': acting((rows) => leave(rows,'moved to the bin')),
+        '!': acting(() => { if (screenId() !== 'spam') unlessDraft('marked as spam'); }), a: () => openDialog('compose','reply-all'),
         Escape: () => $('.pane__back')?.click(),
         z: () => last ? undo() : $('.toast__action')?.click(),
-        s: () => cursor?.querySelector('.row__star').click(), x: () => cursor?.querySelector('.row__pick').click(), u: () => toggleRead(cursor || $('.row--open'), cursor ? undefined : true),
+        s: acting((rows) => rows.forEach((row) => row.querySelector('.row__star').click())), x: acting(() => cursor?.querySelector('.row__pick').click()), u: acting((rows) => rows.forEach((row) => toggleRead(row, cursor || checked().length ? undefined : true))),
         c: () => openDialog('compose'), r: () => openDialog('compose','reply'), f: () => openDialog('compose','forward'),
-        l: () => openDialog('apply-label'), '/': () => { e.preventDefault(); $('.search__input')?.focus(); },
+        l: acting(() => openDialog('apply-label')), '/': () => { e.preventDefault(); $('.search__input')?.focus(); },
         '?': () => openDialog('shortcuts'),
         g: () => { pending = 'g'; clearTimeout(forget); forget = setTimeout(() => (pending = ''), 1500); },
       }[key];

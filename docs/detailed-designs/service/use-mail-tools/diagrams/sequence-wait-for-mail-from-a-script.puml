@@ -28,7 +28,7 @@ end box
 
 s -> c : wait-for with filters and timeout
 alt Wrong option or timeout
-c --> s : Usage on standard error, exit 2 [L2-059]
+c --> s : Usage on standard error, exit 2 [L2-060]
 else Valid
 opt Without --include-unread
 c -> m : Note what already matches

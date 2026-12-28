@@ -116,7 +116,7 @@ that names no state argument.
 
 | Design | L2 requirements | Magic Patterns frame | Mock | Open items |
 | --- | --- | --- | --- | --- |
-| [Reach the local mail service](detailed-designs/service/reach-local-mail/README.md) | [L2-001](specs/L2.md#l2-001-one-service-on-the-home-network), [L2-002](specs/L2.md#l2-002-private-peers-and-host-names), [L2-004](specs/L2.md#l2-004-api-routing-and-errors), [L2-061](specs/L2.md#l2-061-health-and-private-diagnostics) | [Service and access](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=qKvzmexLkJkRWHaNs1FPxB) `qKvzmexLkJkRWHaNs1FPxB` | [Service and access](mocks/pages/status/default.html) | O-09 |
+| [Reach the local mail service](detailed-designs/service/reach-local-mail/README.md) | [L2-001](specs/L2.md#l2-001-one-service-on-the-home-network), [L2-002](specs/L2.md#l2-002-private-peers-and-host-names), [L2-004](specs/L2.md#l2-004-api-routing-and-errors), [L2-061](specs/L2.md#l2-061-health-and-private-diagnostics) | [Service and access](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=qKvzmexLkJkRWHaNs1FPxB) `qKvzmexLkJkRWHaNs1FPxB` | [Service and access](mocks/pages/status/default.html) | O-09, O-38 |
 | [Verify the server identity](detailed-designs/service/verify-server-identity/README.md) | [L2-003](specs/L2.md#l2-003-local-certificate-identity), [L2-067](specs/L2.md#l2-067-removal-and-client-trust) | [Connection help](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=mG66PJfBrWM6F5i18fDAhy) `mG66PJfBrWM6F5i18fDAhy`<br>[First-run setup](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=e4M8bZ4tjeSmyomNmgoW4v) `e4M8bZ4tjeSmyomNmgoW4v` | [Connection help](mocks/pages/connect/default.html), [First-run setup](mocks/pages/setup/default.html) | O-09 |
 | [Connect a program](detailed-designs/service/connect-a-program/README.md) | [L2-053](specs/L2.md#l2-053-connection-settings-and-trust), [L2-054](specs/L2.md#l2-054-tutti-connection-and-discovery) | [Connection help](https://www.magicpatterns.com/os/h83FwYtwtsUHC4iUCHbEZN?file=mG66PJfBrWM6F5i18fDAhy) `mG66PJfBrWM6F5i18fDAhy` | [Connection help](mocks/pages/connect/default.html) | — |
 | [Use mail from a program](detailed-designs/service/use-mail-tools/README.md) | [L2-055](specs/L2.md#l2-055-mcp-validation-and-failure-guidance), [L2-056](specs/L2.md#l2-056-bounded-program-reads), [L2-057](specs/L2.md#l2-057-program-sends-and-mailbox-changes), [L2-058](specs/L2.md#l2-058-untrusted-mail-in-program-output), [L2-059](specs/L2.md#l2-059-command-line-mail-operations), [L2-060](specs/L2.md#l2-060-wait-for-matching-mail) | — | — | O-09 |
@@ -257,3 +257,9 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
 - **O-37** Some designs link an Angular class in their Implementation line that no diagram draws: `LabelsPage` and
   `LabelDialog` (organize mail), `SettingsMail` (reply or forward), `RecipientField` and `Connection` (write a draft),
   and `Composer` (adapt the layout, use the keyboard). `check-alignment.mjs` allows just these.
+- **O-38** The service writes its request line (method, route pattern, status, time) only for a request that ends
+  without an error: a refusal such as a failed sign-in or `wrong_host` throws past the logging step, and only a
+  failure of 500 or above is logged, without method or route. L2-061 asks for request entries after “a sign-in,
+  send and search” and does not say whether refused ones count. Needs the owner's decision; no product code
+  changes in this loop.
+

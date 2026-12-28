@@ -72,7 +72,7 @@ The shell handles shortcuts and the palette lists commands. Both delegate mailbo
 
 ### Behaviour — Use a mail shortcut
 
-Ordinary text entry consumes letter keys. Only an eligible shortcut reaches the mail operation.
+Ordinary text entry consumes letter keys. With nothing pointed at, the first press only points at a row.
 
 ![Behaviour — Use a mail shortcut for navigate and act by keyboard](diagrams/sequence-use-a-mail-shortcut.png)
 

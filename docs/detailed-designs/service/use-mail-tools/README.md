@@ -37,7 +37,7 @@ read start with `|`, and control and direction override characters are removed. 
 a failure, 2 for wrong use and 3 when `wait-for` runs out of time, with diagnostics on standard error.
 
 `wait-for` looks in Inbox unless the query names `in:` or `label:`. It ignores what already matched unless
-`--include-unread` asks for unread mail, then searches once a second. The timeout is 300 seconds unless
+`--include-unread` asks for unread mail, then searches once a second, and goes on through a server that cannot be reached for a moment. The timeout is 300 seconds unless
 `--timeout` gives 1 to 86,400.
 
 **Implementation** · [MailTools.cs](../../../../tools/src/TuttiMail.Mcp/MailTools.cs) · [Arguments.cs](../../../../tools/src/TuttiMail.Mcp/Arguments.cs) · [Untrusted.cs](../../../../tools/src/TuttiMail.Mcp/Untrusted.cs) · [Commands.cs](../../../../tools/src/TuttiMail.Cli/Commands.cs) · [Options.cs](../../../../tools/src/TuttiMail.Cli/Options.cs) · [MailApi.cs](../../../../tools/src/TuttiMail.Client/MailApi.cs)

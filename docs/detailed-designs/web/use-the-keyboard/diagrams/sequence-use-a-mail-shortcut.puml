@@ -34,6 +34,8 @@ end box
 p -> f : Press e
 alt Editing or shortcuts off
 f -> f : Leave key to control [L2-048]
+else Nothing pointed at
+f --> p : Point at a row, change nothing
 else Mail target active
 f -> f : Resolve current rows
 f -> a : Archive via MailStore

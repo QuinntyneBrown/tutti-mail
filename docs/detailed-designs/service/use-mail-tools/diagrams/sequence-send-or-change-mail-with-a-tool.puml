@@ -26,10 +26,18 @@ box "Backend — Tutti Mail API" #ECFDF3
   participant "Mail API" as api
 end box
 
-alt send_mail or reply_mail
+alt Unknown tool or argument against the schema
+job -> t : Tool call
+t --> job : Error naming the tool or argument, nothing runs [L2-055]
+else send_mail or reply_mail
 job -> t : Recipients or original ID, and text
 t -> c : SendMailAsync
 c -> api : POST /api/v1/send
+alt Missing scope or refused recipient
+api --> c : Problem code
+c --> t : Refusal
+t --> job : Missing access, or nothing was sent [L2-055]
+else Accepted
 api --> c : Submission
 loop Still pending, at most 50 times
 c -> api : GET the submission after 200 ms
@@ -37,13 +45,20 @@ api --> c : State
 end
 c --> t : Last known state [L2-057]
 t --> job : State, submission ID and any message ID
+end
 else label_mail, archive_mail or mark_read
 job -> t : 1 to 100 message IDs
 t -> c : Find or create the label if needed
 t -> c : Apply one action
 c -> api : POST /api/v1/actions
+alt Missing scope or unknown message
+api --> c : Problem code
+c --> t : Refusal
+t --> job : Missing access, or get current IDs [L2-055]
+else Applied
 api --> c : Changed IDs
 c --> t : Changed IDs [L2-057]
 t --> job : Changed IDs
+end
 end
 @enduml

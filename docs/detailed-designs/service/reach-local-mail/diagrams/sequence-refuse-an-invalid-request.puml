@@ -40,6 +40,13 @@ a --> f : 421 wrong_host
 else Unknown API route
 b --> a : Admitted
 a --> f : 404 not_found [L2-004]
+else Unknown JSON field or wrong type
+b --> a : Admitted
+a --> f : 400 invalid_request, nothing submitted [L2-004]
+else Storage fails
+b --> a : Admitted
+a -> a : Log exception type and stack, not its message [L2-061]
+a --> f : 503 unavailable
 end
 f --> p : Report failure
 @enduml
