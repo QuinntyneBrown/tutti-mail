@@ -292,3 +292,14 @@ test('a design draws the Angular classes its Implementation line links', () => {
   fails(design('class "Other" as o\n'), /no diagram draws MailView/);
   assert.doesNotMatch(run(design('class "MailView" as v\n')).errors.join('\n'), /no diagram draws/);
 });
+
+test('every operation reserved for the owner is drawn in a sequence diagram', () => {
+  const contract = 'paths:\n  /api/v1/accounts/{id}:\n    delete:\n      tags: [accounts]\n      x-owner: true\n';
+  const drawn = (message) => ({
+    'docs/api/openapi.yaml': contract,
+    'docs/detailed-designs/mailbox/browse/diagrams/sequence-remove.puml': `f -> a : ${message}\n`,
+    'docs/detailed-designs/mailbox/browse/diagrams/sequence-remove.png': '',
+  });
+  fails(drawn('PATCH account'), /no sequence diagram draws the owner operation DELETE \/api\/v1\/accounts\/\{id\}/);
+  assert.doesNotMatch(run(drawn('DELETE /api/v1/accounts/{id}')).errors.join('\n'), /owner operation/);
+});

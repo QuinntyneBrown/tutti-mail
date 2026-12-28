@@ -14,7 +14,10 @@ hide empty members
 title Class structure — Manage household members
 
 class "PeoplePage" as type_People {
+  +accounts: WritableSignal<Account[]>
   +log: WritableSignal<AuditEntry[]>
+  -load(): Promise<void>
+  -setDisabled(account: Account, disabled: boolean): Promise<void>
   +confirm(): Promise<void>
 }
 
@@ -31,6 +34,7 @@ class "AccountEndpoints" as type_Endpoints {
 
 class "AccountStore" as type_Admin {
   +Initialised: bool
+  +All(): List<Account>
   +Create(localPart: string?, displayName: string?, password: string?): Account
   +ReadAudit(cursor: string?, limit: int): (List<AuditEntry>, string?)
   +Administer(id: string, displayName: string?, disabled: bool?, password: string?): Account
@@ -45,7 +49,15 @@ class "Account" as type_Account {
   +Disabled: bool
 }
 
+class "Mailbox" as type_Mailbox {
+  +Directory(text: string?): List<Address>
+}
+
+class "Address" as type_Address
+
 type_People ..> type_Audit : displays
+type_People ..> type_Account : lists
+type_Mailbox ..> type_Address : returns enabled
 type_Endpoints ..> type_Admin : administers
 type_Admin ..> type_Account : returns
 type_Admin ..> type_Audit : reads

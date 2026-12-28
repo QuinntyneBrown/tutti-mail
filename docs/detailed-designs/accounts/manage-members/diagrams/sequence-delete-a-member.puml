@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Delete a member
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Owner" as p
+box "Frontend — Web app" #E0F2FE
+  participant "PeoplePage" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Delete account
+f --> p : Ask once: account and mail go for good
+p -> f : Delete account and mail
+f -> a : DELETE /api/v1/accounts/{id}
+a -> b : Delete for an owner session [L2-007]
+alt Target is the owner
+b --> a : Conflict
+a --> f : 409
+f --> p : Server message in the dialog
+else Member
+b -> s : Remove search rows, events and account
+b --> a : Deleted account
+a -> b : Audit account_deleted [L2-009]
+b -> s : Append action without mail
+a --> f : 204
+f -> a : GET /api/v1/accounts
+f -> a : GET /api/v1/audit with limit 30
+a --> f : Accounts and newest records
+f --> p : Close dialog, toast and reload People
+end
+@enduml

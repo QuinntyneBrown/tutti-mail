@@ -31,20 +31,32 @@ box "Backend — Mail database" #FFF4E5
   database "mail.db" as s
 end box
 
-p -> f : Enter member details
+p -> f : Enter name, address and password
+alt Password under 10 characters
+f --> p : Stay in the dialog, nothing sent
+else Send
 f -> a : POST /api/v1/accounts
-a -> b : Check local part and password [L2-006]
-b -> s : Check address and insert
-alt Duplicate address
+a -> b : Create for an owner session [L2-006]
+alt Bad local part, name or password
+b --> a : Refuse
+a --> f : 422, or 400 for the name
+f --> p : Server message in the dialog
+else Address taken
+b -> s : Check address
 s --> b : Already present
 b --> a : Conflict
 a --> f : 409
+f --> p : Server message in the dialog
 else New member
-s --> b : Account
-b --> a : Member details
+b -> s : Check address and insert
+b --> a : Account
 a -> b : Audit account_created [L2-009]
 b -> s : Append action without mail
 a --> f : 201
+f -> a : GET /api/v1/accounts
+f -> a : GET /api/v1/audit with limit 30
+a --> f : Accounts and newest records
+f --> p : Close dialog, toast and reload People
 end
-f --> p : Display result
+end
 @enduml

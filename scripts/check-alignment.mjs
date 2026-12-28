@@ -106,6 +106,18 @@ export function checkAlignment(root) {
     }
   }
 
+  // Every operation the contract reserves for the owner is drawn, with its verb and path (L2-007, L2-009).
+  const sequences = designFiles.filter((name) => /\/sequence[^/]*\.puml$/.test(name)).map(read).join('\n');
+  let route = '';
+  let verb = '';
+  for (const line of read('docs/api/openapi.yaml').split('\n')) {
+    route = line.match(/^  (\/\S+):$/)?.[1] ?? route;
+    verb = line.match(/^    (get|post|put|patch|delete):$/)?.[1] ?? verb;
+    if (/^      x-owner: true$/.test(line) && !sequences.includes(`${verb.toUpperCase()} ${route}`)) {
+      errors.push(`docs/api/openapi.yaml: no sequence diagram draws the owner operation ${verb.toUpperCase()} ${route}`);
+    }
+  }
+
   // The classes that hold the preferences name every setting of the contract.
   const contract = read('docs/api/openapi.yaml').split(/^    Settings:$/m)[1]?.split(/^    \S/m)[0] ?? '';
   const classes = 'docs/detailed-designs/accounts/change-preferences/diagrams/class-structure.puml';

@@ -1,0 +1,62 @@
+@startuml
+title UML sequence behaviour — Change a member's access
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Owner" as p
+box "Frontend — Web app" #E0F2FE
+  participant "PeoplePage" as f
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as b
+end box
+box "Backend — Mail database" #FFF4E5
+  database "mail.db" as s
+end box
+
+p -> f : Rename, reset, disable or enable
+alt Reset password under 10 characters
+f --> p : Stay in the dialog, nothing sent
+else Send
+f -> a : PATCH /api/v1/accounts/{id}
+a -> b : Administer for an owner session [L2-007]
+alt Blank or long name, or password over 256
+b --> a : Refuse
+a --> f : 400 or 422
+f --> p : Server message
+else Disable the owner
+b --> a : Conflict
+a --> f : 409
+else Accepted
+b -> s : Change the account
+opt Disable or password reset
+b -> s : Delete the member's sessions
+end
+b --> a : Updated account
+a -> b : Audit account_updated, password_reset\nor account_disabled [L2-009]
+b -> s : Append action without mail
+a --> f : 200
+f -> a : GET /api/v1/accounts
+f -> a : GET /api/v1/audit with limit 30
+a --> f : Accounts and newest records
+f --> p : Toast and reload People
+end
+end
+@enduml

@@ -1,5 +1,5 @@
 @startuml
-title UML sequence behaviour — Change access and review activity
+title UML sequence behaviour — Review activity
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -31,23 +31,23 @@ box "Backend — Mail database" #FFF4E5
   database "mail.db" as s
 end box
 
-p -> f : Disable a member
-f -> a : PATCH account
-a -> b : Administer [L2-007]
-alt Target is owner
-b --> a : Refuse disable
-a --> f : 409
-else Member
-b -> s : Disable and delete sessions
-s --> b : Commit
-b --> a : Updated account
-a -> b : Audit account_disabled [L2-009]
-b -> s : Append action without mail
-a --> f : Updated account
+p -> f : Open People
 f -> a : GET /api/v1/audit with limit 30
+alt Member or app token
+a --> f : 403
+else Cursor is not a number
 a -> b : ReadAudit
-b --> a : Newest events first
-a --> f : Audit page
-f --> p : Refresh People
+b --> a : Refuse
+a --> f : 400
+else Owner session
+a -> b : ReadAudit [L2-009]
+b -> s : Read newest first
+s --> b : Records
+b --> a : Page and nextCursor
+a --> f : 200
+f --> p : Latest 30, no pager
 end
+note over a, s
+A caller passes nextCursor back for older records.
+end note
 @enduml

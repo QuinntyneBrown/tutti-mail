@@ -17,7 +17,7 @@ Container_Boundary(service, "TuttiMail.Server") {
 ContainerDb(s, "mail.db", "SQLite", "Accounts and audit history")
 Rel(f, a, "Requests changes")
 Rel(a, b, "Administers accounts")
-Rel(b, s, "Writes history")
+Rel(b, s, "Changes accounts,\nwrites history")
 Rel(h, c, "Searches directory")
 Rel(c, s, "Reads enabled names")
 @enduml
