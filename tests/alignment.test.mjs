@@ -80,9 +80,13 @@ test('a mailbox list traces paging, bulk actions and layout', () => {
   const screens = [
     { id: 'inbox', kind: 'page', requirements: ['L2-001', 'L2-038'] },
     { id: 'about', kind: 'page', requirements: ['L2-002'] },
+    { id: 'search', kind: 'page', requirements: ['L2-001'], states: ['default', 'selected'] },
   ];
   const { errors } = run({ 'docs/mocks/manifest.json': JSON.stringify({ screens }) });
-  for (const id of ['L2-031', 'L2-034', 'L2-046']) assert.match(errors.join('\n'), new RegExp(`inbox: a mailbox list must trace ${id}`));
+  for (const id of ['L2-031', 'L2-034', 'L2-046']) {
+    for (const screen of ['inbox', 'search']) assert.match(errors.join('\n'), new RegExp(`${screen}: a mailbox list must trace ${id}`));
+  }
+  assert.doesNotMatch(errors.join('\n'), /about: a mailbox list/);
 });
 
 test('a mock page that the manifest does not list is an orphan', () => {

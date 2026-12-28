@@ -93,7 +93,7 @@
       "kind": "page",
       "title": "Search mail",
       "route": "/search?q=",
-      "requirements": ["L2-035", "L2-036", "L2-039", "TM-029", "TM-046", "TM-025", "TM-030"],
+      "requirements": ["L2-035", "L2-036", "L2-039", "L2-038", "L2-031", "L2-034", "L2-046", "TM-029", "TM-046", "TM-025", "TM-030"],
       "states": ["default", "loading", "empty", "error", "offline", "long", "edge", "selected", "no-results", "suggest"]
     },
     {
@@ -101,7 +101,7 @@
       "kind": "page",
       "title": "Conversation",
       "route": "/inbox/c/:conversationId",
-      "requirements": ["L2-030", "L2-040", "L2-041", "TM-024", "TM-027", "TM-032", "TM-040", "TM-047"],
+      "requirements": ["L2-030", "L2-040", "L2-041", "L2-044", "L2-046", "TM-024", "TM-027", "TM-032", "TM-040", "TM-047"],
       "states": ["default", "loading", "error", "attachments", "partial", "offline", "blocked", "edge", "archived", "deleted", "program", "collapsed"],
       "not_applicable": {
         "empty": "A conversation needs at least one message. A deleted thread has a recovery screen."

@@ -536,6 +536,10 @@ fieldset { min-inline-size: 0; border: 0; }
 [hidden] { display: none !important; }
 button:disabled { cursor: wait; }
 a.button, .tabs__tab, a.chip { text-decoration: none; }
+/* A link drawn as a secondary button reads as the button it looks like. */
+a.button--secondary { color: var(--color-fg-default); }
+.thread > .banner { margin-bottom: var(--space-4); }
+.message__body .banner { margin-top: var(--space-3); }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 h1, h2, p, code, .table__main, .dialog, .setting__text, .banner { overflow-wrap: anywhere; }

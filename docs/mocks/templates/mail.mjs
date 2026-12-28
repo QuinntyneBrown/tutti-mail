@@ -61,18 +61,20 @@ export const topbar = (state, query = '') => `
     <a class="account" href="${href('profile')}" aria-label="Account: ${D.me.address}">${avatar(D.me)}</a>
   </div>
 </header>`;
+// What the app offers for a typed "s": operators that start with it, then people, labels and recent subjects
+// that hold it, at most five of each and twelve in all (L2-036, L2-039).
+const option = (content, extra = '') => `<div tabindex="0" class="suggest__item ${extra}" role="option"${extra ? ' aria-selected="true"' : ''}>${content}</div>`;
 const suggestions = () => `
   <div class="suggest" role="listbox" aria-label="Suggestions">
     <div class="suggest__chips">${['from:', 'has:attachment', 'is:unread', 'label:', 'after:'].map((o) => `<span class="chip">${o}</span>`).join('')}</div>
     <p class="suggest__heading">Narrow by</p>
-    <div tabindex="0" class="suggest__item" role="option">${I('filter')}<span>subject:</span></div>
+    ${option(`${I('filter')}<span>subject:</span>`)}
     <p class="suggest__heading">People</p>
-    <div tabindex="0" class="suggest__item suggest__item--active" role="option" aria-selected="true">${avatar(D.people.sam, 'avatar--sm')}<span><b>Sam</b> Okafor</span><small>sam@home.arpa</small></div>
+    ${option(`${avatar(D.people.sam, 'avatar--sm')}<span>${D.people.sam.name}</span><small>sam@home.arpa</small>`, 'suggest__item--active')}
     <p class="suggest__heading">Labels</p>
-    ${['House', 'Receipts', 'School'].map((name) => `<div tabindex="0" class="suggest__item" role="option">${I('tag')}<span>${name}</span></div>`).join('\n    ')}
+    ${Object.values(D.labels).map(([name]) => name).filter((name) => name.toLowerCase().includes('s')).slice(0, 5).map((name) => option(`${I('tag')}<span>${name}</span>`)).join('\n    ')}
     <p class="suggest__heading">Subjects</p>
-    <div tabindex="0" class="suggest__item" role="option">${I('mail')}<span>Furnace filter and the thermostat schedule</span><small>06:05</small></div>
-    <div tabindex="0" class="suggest__item" role="option">${I('mail')}<span>Bike tune-up slots</span><small>Wed</small></div>
+    ${all.filter((m) => m.subject.toLowerCase().includes('s')).slice(0, 5).map((m) => option(`${I('mail')}<span>${m.subject}</span>`)).join('\n    ')}
     <p class="suggest__foot">${kbd('↑')}${kbd('↓')} to move ${kbd('↵')} to search</p>
   </div>`;
 
@@ -158,11 +160,11 @@ function pane(screen, state, count) {
   const reading = screen === 'conversation';
   const heading = reading ? 'h1' : 'h2';
   if (state === 'loading') return `<section class="pane"><div class="thread">${reading ? '<h1 class="sr-only">Conversation</h1>' : ''}${loading('conversation', 9)}</div></section>`;
+  const back = link('inbox', 'Back to inbox', 'default', 'ghost');
   if (reading && ['deleted', 'error'].includes(state)) return `<section class="pane">
     <h1 class="sr-only">Conversation</h1>${state === 'deleted'
-      ? emptyState('trash-2', 'This thread was removed', 'It may still be in the bin for up to 30 days.', link('bin', 'Open bin'))
-      : emptyState('triangle-alert', 'Conversation didn’t load', 'Check that M5 is running and try again.', link('conversation', 'Try again'))}
-    ${link('inbox', 'Back to inbox', 'default', 'ghost')}</section>`;
+      ? emptyState('trash-2', 'This thread was removed', 'It may still be in the bin for up to 30 days.', link('bin', 'Open bin') + back)
+      : emptyState('triangle-alert', 'Conversation didn’t load', 'Check that M5 is running and try again.', link('conversation', 'Try again') + back)}</section>`;
   if (!['conversation','inbox','search'].includes(screen) || ['idle','empty','zero','selected','no-results','error'].includes(state)) {
     return `<section class="pane pane--idle"><div class="idle">${BRAND.mark}
       <p>${state === 'selected' ? count + ' selected' : 'Pick a conversation to read it here'}</p>
@@ -182,7 +184,7 @@ function pane(screen, state, count) {
   if (state === 'attachments') body = message(D.people.sam, 'Today, 06:05', `<p>Here are the new schedule, filter size and energy log.</p>${files(false)}`);
   if (state === 'blocked') status = notice('info', 'External images are blocked to keep your activity private.');
   if (state === 'program') {
-    subject = all[0].subject;
+    subject = `${all[0].subject} ${tag(all[0].labels[0])}`;
     body = message(D.people.tutti, 'Today, 07:12', `<p>${all[0].snippet}</p>`, '', 'tutti-jobs');
   }
   return `<section class="pane" aria-label="Conversation">
