@@ -192,9 +192,6 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
   Patterns and the app: the sign-in mock links “Forgot your password?” where the others show a help line,
   its rate-limit state disables the button, and the mocks mark fields “(required)”. Not settled in the coverage
   round.
-- **O-18** `node docs/mocks/check.mjs` sometimes reports a colour contrast failure on a mailbox heading (seen on
-  Bin, Spam, Drafts and Starred, dark theme), on a different page each run, while a single-page audit is clean.
-  It looks like a timing fault in the check or the mock.
 - **O-19** The shipped app's mailbox lists differ in small ways from the mocks and Magic Patterns: it shows a “New
   mail” button when mail arrives while the list is scrolled, which neither design has, and it shows nothing when
   label counts fail to load (the `partial` state). Its Empty confirmation keeps the refresh button, which in the

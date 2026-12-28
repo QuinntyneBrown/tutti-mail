@@ -122,6 +122,8 @@ for (const theme of ['light', 'dark']) {
       for (const { id: screen, state } of examples) {
         await page.goto(at(screen, state, theme));
         await page.evaluate(() => document.fonts.ready);
+        // A file page can report loaded before its headings are styled, so wait for two painted frames.
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) found.push(screen + ' ' + state + ': horizontal overflow');
         const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
         for (const v of violations) found.push(`${screen} ${state}: ${v.id} ${v.nodes[0].target} (${v.nodes.length})`);
