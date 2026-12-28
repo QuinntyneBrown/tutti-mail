@@ -1,20 +1,8 @@
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { announced } from '../shared/announced';
 
 export type SpinnerVariant = 'standalone' | 'inline';
 export type SpinnerSize = 'sm' | 'md' | 'lg';
-
-// A screen reader reports what changes in a status region it already knows, and often stays silent about one that
-// arrives with its words in it.
-const ANNOUNCE_AFTER_MS = 100;
 
 /**
  * `<tm-spinner label="Loading mail" />` or `<tm-spinner variant="inline" label="Sending…" />`.
@@ -40,14 +28,5 @@ export class Spinner {
   readonly variant = input<SpinnerVariant>('standalone');
   readonly size = input<SpinnerSize>('md');
 
-  private readonly ready = signal(false);
-  protected readonly announced = computed(() => (this.ready() ? this.label() : ''));
-
-  constructor() {
-    const destroyed = inject(DestroyRef);
-    afterNextRender(() => {
-      const timer = setTimeout(() => this.ready.set(true), ANNOUNCE_AFTER_MS);
-      destroyed.onDestroy(() => clearTimeout(timer));
-    });
-  }
+  protected readonly announced = announced(this.label);
 }

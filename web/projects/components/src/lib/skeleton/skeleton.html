@@ -1,0 +1,8 @@
+<div class="skeleton-group__region" aria-busy="true">
+  @for (bone of bones(); track $index) {
+    <span [class]="'skeleton skeleton--' + bone" aria-hidden="true"></span>
+  }
+</div>
+@if (label()) {
+  <span class="skeleton-group__status" role="status">{{ announced() }}</span>
+}

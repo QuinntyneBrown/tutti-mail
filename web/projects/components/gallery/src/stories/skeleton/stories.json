@@ -1,0 +1,4 @@
+{
+  "variants": ["text", "title", "circle", "rectangle", "row", "paragraph", "mail-list", "all"],
+  "states": ["default"]
+}

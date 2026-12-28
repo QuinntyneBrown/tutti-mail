@@ -1,0 +1,20 @@
+<div class="column">
+  @for (variant of variants(); track variant) {
+    <tm-skeleton [variant]="variant" />
+  }
+  @switch (story()) {
+    @case ('paragraph') {
+      <tm-skeleton variant="title" label="Loading the conversation" />
+      <tm-skeleton lines="4" />
+    }
+    @case ('mail-list') {
+      <!-- A circle beside lines, as the rows that are coming. One skeleton names the wait. -->
+      @for (row of rows; track row) {
+        <div class="row">
+          <tm-skeleton variant="circle" [label]="row === 1 ? 'Loading mail' : ''" />
+          <tm-skeleton lines="3" />
+        </div>
+      }
+    }
+  }
+</div>

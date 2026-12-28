@@ -91,7 +91,7 @@ reached by hovering or tabbing.
 | inline-message | Hint, Error, Success | – | Associate the message through aria-describedby. Focus the control from the error link. | – | – | open |
 | progress-bar | Determinate, Indeterminate, Label, Success, Danger | – | Expose progress as a value. Keep focus on the current action. | – | – | open |
 | spinner | Standalone, Inline | – | Announce the pending action once and keep keyboard focus stable. | `src/lib/spinner/spinner.spec.ts` (5) | [stories](gallery/src/stories/spinner/spinner.stories.html) | done |
-| skeleton | Text, Title, Circle, Rectangle, Row | – | Mark the region busy. Decorative bones stay hidden from assistive technology. | – | – | open |
+| skeleton | Text, Title, Circle, Rectangle, Row | – | Mark the region busy. Decorative bones stay hidden from assistive technology. | `src/lib/skeleton/skeleton.spec.ts` (7) | [stories](gallery/src/stories/skeleton/skeleton.stories.html) | done |
 | empty-state | First run, No results, Permission, Error | – | Tab reaches the single recovery action. Announce changed search counts politely. | – | – | open |
 | error-page | 404, 403, 500, Offline, Maintenance | – | Focus the page heading on navigation. Tab reaches the recovery link. | – | – | open |
 | conversation-row | Unread, Read, Compact, Starred | selected | J and K move. X selects. S stars. E archives. Z restores. | – | – | open |
@@ -109,6 +109,7 @@ reached by hovering or tabbing.
 | Design tokens | `docs/design-system/tokens/tokens.css`, loaded once by the host; never copied | `tests/design.test.mjs` |
 | Base styles and mixins | `src/styles/` | gallery build |
 | Icon (`svg[tmIcon]`) | `src/lib/icon/`, generated from `docs/design/icons` | `src/lib/icon/icon.spec.ts` |
+| Delayed status words | `src/lib/shared/announced.ts`, used by the spinner and skeleton | their specs |
 | Test helpers | `src/testing/` | `src/testing/testing.spec.ts` |
 | Gallery | `gallery/` | `gallery/src/app/app.spec.ts` |
 
@@ -155,3 +156,7 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
 10. **A long badge cannot fit a phone.** `.badge` is `white-space: nowrap`, so a label wider than its row
     overflows, against the guide's "Do not clip the optional count at the phone edge". Reading: a badge is never
     squeezed by its row, so short labels stay whole; only a label wider than its container wraps.
+11. **A skeleton says nothing.** The guide marks the region busy and hides the bones, so a screen reader hears
+    nothing while the mailbox loads, though WCAG 4.1.3 asks that a shown status can be heard. Reading: an
+    optional `label`, said once from a status region beside the busy one (inside it, the words may be held
+    back), as the app's loading rows do with "Loading mail".
