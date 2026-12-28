@@ -1,0 +1,14 @@
+// The literal as the guide draws it: a quiet fill marks where it begins and ends.
+:host {
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+  font: var(--text-code);
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+}
+@media (forced-colors: active) {
+  :host {
+    border: var(--line) solid CanvasText;
+  }
+}

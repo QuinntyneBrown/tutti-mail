@@ -84,7 +84,7 @@ reached by hovering or tabbing.
 | avatar | Image, Initials, Icon, Group, Status | – | Keep decorative portraits outside the tab order. | `src/lib/avatar/avatar.spec.ts` (11), `avatar-group.spec.ts` (2) | [stories](gallery/src/stories/avatar/avatar.stories.html) | done |
 | badge | Neutral, Info, Success, Warning, Danger, Solid, Count | – | Expose the status as text without adding a tab stop. | `src/lib/badge/badge.spec.ts` (4) | [stories](gallery/src/stories/badge/badge.stories.html) | done |
 | chip | Filter, Removable, Static | selected | Space toggles a filter. Enter on Remove deletes that recipient and returns focus. | `src/lib/chip/chip.spec.ts` (8) | [stories](gallery/src/stories/chip/chip.stories.html) | done |
-| code-block | Inline, Block, Copy | copied | Tab reaches Copy. Enter copies exactly the visible value and announces success. | – | – | open |
+| code-block | Inline, Block, Copy | copied | Tab reaches Copy. Enter copies exactly the visible value and announces success. | `src/lib/code-block/code-block.spec.ts` (10) | [stories](gallery/src/stories/code-block/code-block.stories.html) | done |
 | timeline | Activity, Unread | read | Read events as an ordered list. Tab reaches linked events only. | – | – | open |
 | toast | Info, Success, Warning, Danger, Action, Stacked | leaving | Keep focus on the original task. Tab reaches Undo. Z reverses an archive. | – | – | open |
 | alert | Info, Success, Warning, Danger, Persistent, Action, Dismissible | – | Leave focus where it was. Tab reaches Retry or Dismiss. | – | – | open |
@@ -135,6 +135,9 @@ reached by hovering or tabbing.
 - The composer's recipients in the app (`.person`, with a portrait and an outside-address warning) and the
   search terms in the mocks that are links (`a.chip`) are not chip variants in the catalog. The composer and
   search rounds decide whether `tmChipRemove` covers them.
+- `components.css` also has `.code`, a filled row with an inline Copy button, which the mocks' connection pages
+  use and the app copies for its one-time token. The catalog's code block does not draw it; the round that builds
+  the connection or settings screens decides whether `tm-code-block` needs that form.
 - Using the library in `web/src/app` is separate work. The app still has its own components and icon.
 
 ## Open questions
@@ -224,3 +227,14 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     removable chip, which the guide draws but does not explain, is a look with the description "Selected".
 25. **The small chip has larger text than the medium one** (13 px against 12 px), because `.control--sm` sets a
     font size after `.chip`. Reading: as drawn.
+26. **The code block's look is only in the guide's own stylesheet.** `components.css` gives `code` and `pre` a
+    font; the fill, border and padding the guide shows come from `ds.css`, which styles the documentation.
+    Reading: draw what the guide shows, from the same tokens. The browser's margin around `pre` in the specimen is
+    left out, so the page sets the space around a block.
+27. **A long command must scroll, and the keyboard rule names only Copy.** A region that scrolls must be reachable
+    by keyboard (WCAG 2.1.1). Reading: a block takes focus, as a region named by `label`, only while its text is
+    wider than it is; a long inline literal wraps.
+28. **The code block guide says nothing of a refused clipboard, or how long "Copied" stays.** Its script changes the
+    button to "Select the address above" and never back. Reading: "Select the text above", since the value need not
+    be an address, with the reason in a status region; either word goes back to "Copy" after three seconds or when
+    the value changes. Trailing line breaks are neither shown nor copied, so a pasted command does not run itself.

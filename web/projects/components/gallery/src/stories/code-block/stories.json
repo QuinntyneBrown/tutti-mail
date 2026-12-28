@@ -1,0 +1,4 @@
+{
+  "variants": ["inline", "block", "copy", "long", "all"],
+  "states": ["copied", "failed", "disabled"]
+}

@@ -1,0 +1,31 @@
+@use '../../styles/mixins';
+
+// The boundary as the guide draws it, and the Copy button under it at the block's width.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+.code-block__pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: var(--space-4);
+  border: var(--line) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface-sunken);
+  font: var(--text-code);
+}
+.code-block__pre:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.code-block__code {
+  display: block;
+  width: max-content;
+  font: inherit;
+}
+.code-block__status {
+  @include mixins.visually-hidden;
+}

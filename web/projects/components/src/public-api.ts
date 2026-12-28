@@ -9,6 +9,8 @@ export * from './lib/card/card-parts';
 export * from './lib/chip/chip';
 export * from './lib/chip/chip-label';
 export * from './lib/chip/chip-remove';
+export * from './lib/code-block/code-block';
+export * from './lib/code-block/code-inline';
 export * from './lib/container/container';
 export * from './lib/divider/divider';
 export * from './lib/icon/icon';

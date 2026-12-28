@@ -1,0 +1,15 @@
+<pre
+  #region
+  class="code-block__pre"
+  [attr.tabindex]="scrolls() ? 0 : null"
+  [attr.role]="scrolls() ? 'region' : null"
+  [attr.aria-label]="scrolls() ? label() : null"
+><code class="code-block__code" [id]="id">{{ shown() }}</code></pre>
+@if (copy()) {
+  <button tmButton type="button" class="code-block__copy" [disabled]="disabled()" [attr.aria-describedby]="id" (click)="copyValue()">
+    {{ state() === 'copied' ? 'Copied' : state() === 'failed' ? 'Select the text above' : 'Copy' }}
+  </button>
+  <span class="code-block__status" role="status">
+    {{ state() === 'copied' ? 'Copied' : state() === 'failed' ? 'Copy failed. Select the text above and copy it.' : '' }}
+  </span>
+}

@@ -1,0 +1,22 @@
+<div class="column">
+  @if (shows('inline')) {
+    <p>Open <code tmCode>mail.home.arpa</code> on the home network.</p>
+  }
+  @if (shows('block')) {
+    <tm-code-block value="home.arpa" />
+    <tm-code-block [value]="lines" />
+  }
+  @if (shows('copy')) {
+    <tm-code-block [value]="address" copy />
+  }
+  @if (shows('long')) {
+    <p>A long literal wraps in its line: <code tmCode>{{ command }}</code></p>
+    <tm-code-block [value]="command" label="Example request" copy />
+  }
+  @if (story() === 'state-copied' || story() === 'state-failed') {
+    <tm-code-block value="home.arpa" copy />
+  }
+  @if (story() === 'state-disabled') {
+    <tm-code-block value="home.arpa" copy disabled />
+  }
+</div>
