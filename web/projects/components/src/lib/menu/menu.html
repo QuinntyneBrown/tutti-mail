@@ -1,0 +1,19 @@
+<button #trigger tmButton="secondary" aria-haspopup="menu" [attr.aria-controls]="id"
+  [expanded]="open()" [disabled]="unavailable()" (click)="open.set(!open())">
+  {{ triggerLabel() }}
+</button>
+<div #panel class="menu__list" popover="manual" role="menu" [id]="id"
+  [attr.aria-label]="label()" [hidden]="!open()">
+  @for (item of items(); track $index) {
+    @if (!$first && item.section) { <tm-divider /> }
+    <button class="menu__item" type="button" tabindex="-1"
+      [attr.role]="item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'"
+      [attr.aria-checked]="item.checked ?? null" [attr.aria-disabled]="item.disabled || null"
+      (click)="choose(item)">
+      @if (item.icon) { <svg [tmIcon]="item.icon"></svg> }
+      <span>{{ item.label }}</span>
+      @if (item.shortcut?.length) { <tm-shortcut [keys]="item.shortcut!" /> }
+      @if (item.checked) { <svg tmIcon="check"></svg> }
+    </button>
+  }
+</div>

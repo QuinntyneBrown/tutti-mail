@@ -51,7 +51,7 @@ reached by hovering or tabbing.
 | button | Primary, Secondary, Ghost, Link, Danger, Leading icon, Trailing icon, Icon only, Block | loading, pressed, expanded | Enter or Space fires once. Tab advances to the next action. | `src/lib/button/button.spec.ts` (9) | [stories](gallery/src/stories/button/button.stories.html) | done |
 | button-group | Segmented, Toolbar | pressed | Tab reaches each button. Space or Enter presses it; what it changes is the host's (open question 19). | `src/lib/button-group/button-group.spec.ts` (6) | [stories](gallery/src/stories/button-group/button-group.stories.html) | done |
 | link | Inline, Standalone, External | visited | Enter follows the link. The browser owns history and visited styling. | `src/lib/link/link.spec.ts` (7) | [stories](gallery/src/stories/link/link.stories.html) | done |
-| menu | Icons, Shortcuts, Sections, Danger, Checkable | open, checked | Enter opens. Arrows and type-ahead move through items. Escape returns to More. | – | – | open |
+| menu | Icons, Shortcuts, Sections, Danger, Checkable | open, checked | Enter opens. Arrows and type-ahead move through items. Escape returns to More. | `src/lib/menu/menu.spec.ts` (9) | [stories](gallery/src/stories/menu/menu.stories.html) | done |
 | text-field | Text, Email, Password, Number, Search, Prefix, Icon, Counter | required, invalid, readonly | Tab enters. Home and End move within text. Preserve paste and password managers. | `src/lib/text-field/text-field.spec.ts` (10) | [stories](gallery/src/stories/text-field/text-field.stories.html) | done |
 | textarea | Grow, Counter | invalid, readonly | Enter inserts a line. Tab leaves the editor. Ctrl or Command and Enter sends in the composer. With `sendKey` on, as `send` (open question 40). | `src/lib/textarea/textarea.spec.ts` (11) | [stories](gallery/src/stories/textarea/textarea.stories.html) | done |
 | select | Native, Placeholder | invalid | Type to match an option. Use arrows to change the native selection. | `src/lib/select/select.spec.ts` (11) | [stories](gallery/src/stories/select/select.stories.html) | done |
@@ -121,7 +121,7 @@ reached by hovering or tabbing.
   form specimens do. A `tm-spinner` beside the button is one (the `spinner/with-action` story).
 - A button's `loadingLabel` that is longer than its words widens it while it waits, against the spinner's "Keep
   the original action width". Leave the label off and put it in the spinner until the button is revisited.
-- `tm-shortcut` draws the caps on the surface colour. The menu, toast and compose button put caps on
+- `tm-shortcut` draws the caps on the surface colour. The toast and compose button put caps on
   other surfaces; the round that builds each decides whether the cap needs an inherited-colour form.
 - The shortcut sheet is a dialog listing `tm-shortcut` rows (`.keys` in `components.css`). Story it, and test
   that Escape closes it, when the dialog is built.
@@ -391,3 +391,10 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     `[tmPopoverAction]` controls, then call `close()` after a successful action. The panel flips
     above the anchor or scrolls when space is short. As in question 3, Save retains the 44 px phone
     target even where the guide draws a 36 px button (TM-041, TM-042, L2-047, L2-048).
+53. **Menu shows a visible list while More reports collapsed.** The live default starts closed.
+    The five variant stories start open with focus on the first action. More always reports the
+    actual state. Sections uses a full-width `tm-divider` where the specimen's rule shrinks to a dot.
+    The checked story pairs a visible check with `aria-checked` on Starred. The host updates
+    `checked` on `chosen` and owns any global shortcut. The surface cap from `tm-shortcut` works in
+    both themes. Disabled items remain reachable by arrow and type-ahead but cannot run. Escape
+    returns to More. A short viewport flips or scrolls the list (TM-041, TM-042, L2-047, L2-048).

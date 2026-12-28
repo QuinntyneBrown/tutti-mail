@@ -48,3 +48,4 @@ export * from './lib/search/search';
 export * from './lib/form-layout/form-layout';
 export * from './lib/popover/popover';
 export * from './lib/tooltip/tooltip';
+export * from './lib/menu/menu';

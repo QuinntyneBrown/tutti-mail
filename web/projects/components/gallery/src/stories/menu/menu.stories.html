@@ -1,0 +1,3 @@
+<tm-menu [items]="items()" [disabled]="story() === 'state-disabled'"
+  [open]="story() !== 'state-default' && story() !== 'state-disabled'"
+  (chosen)="$event.checked !== undefined && toggled.set(!toggled())" />

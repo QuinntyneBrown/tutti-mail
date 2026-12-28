@@ -1,0 +1,4 @@
+{
+  "variants": ["icons", "shortcuts", "sections", "danger", "checkable"],
+  "states": ["default", "open", "checked", "disabled", "disabled-item"]
+}

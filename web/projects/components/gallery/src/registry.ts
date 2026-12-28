@@ -27,6 +27,7 @@ export const registry: Readonly<Record<string, () => Promise<StoryModule>>> = {
   'inline-message': () => import('./stories/inline-message/inline-message.stories'),
   'link': () => import('./stories/link/link.stories'),
   'list': () => import('./stories/list/list.stories'),
+  'menu': () => import('./stories/menu/menu.stories'),
   'popover': () => import('./stories/popover/popover.stories'),
   'progress-bar': () => import('./stories/progress-bar/progress-bar.stories'),
   'radio-group': () => import('./stories/radio-group/radio-group.stories'),
