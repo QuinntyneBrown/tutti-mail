@@ -129,7 +129,7 @@ function fields(id, state, error) {
     case 'change-password': return field('Current password','',{type:'password', error: state === 'wrong-password' ? WRONG_PASSWORD : ''}) + password;
     case 'reset-password': return told('Password');
     case 'new-token':
-      return field('Name',invalid ? '' : 'tutti-jobs',{error,help:'Shown on mail this program sends.'}) +
+      return field('Name',invalid ? '' : 'tutti-jobs',{max:60,error,help:'Shown on mail this program sends.'}) +
         `<fieldset class="checks"><legend>Access</legend>${[['Read','mail.read','List, search and read this account’s mail'],['Send','mail.send','Send mail as this account'],['Organise','mail.modify','Label, archive, mark read, manage drafts']].map(([name,scope,help],i) =>
           `<label class="check"><input type="checkbox" id="access-${i}"${state === 'no-access' ? !i ? ' aria-invalid="true" aria-describedby="access-help"' : '' : i < 2 ? ' checked' : ''}><span><b>${name}</b> <code>${scope}</code><small>${help}</small></span></label>`).join('')}${state === 'no-access' ? '<small id="access-help">Choose at least one permission.</small>' : ''}</fieldset>`;
   }

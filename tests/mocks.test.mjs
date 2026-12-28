@@ -129,7 +129,7 @@ test('TM-025: labels apply at once, and Manage labels keeps the name limit and s
   assert.match(picker('failed'), /role="alert"/);
 
   const page = (state) => read(`pages/labels/${state}.html`).match(/<main\b[\s\S]*?<\/main>/)[0];
-  assert.match(page('default'), /<input id="name"[^>]*maxlength="60"/);
+  assert.match(page('default'), /<input[^>]*id="name"[^>]*maxlength="60"/);
   assert.match(page('empty'), /No labels yet\./);
   assert.match(page('edit'), />Cancel</);
   assert.doesNotMatch(page('long'), /Next page/);
@@ -138,6 +138,8 @@ test('TM-025: labels apply at once, and Manage labels keeps the name limit and s
 // Traces to: L2-014
 test('TM-014: every token is on one page, and revoking asks once', () => {
   assert.doesNotMatch(read('pages/apps/long.html'), /Next page/);
+  // L2-014 names have 1 to 60 characters.
+  assert.match(read('dialogs/new-token/default.html'), /<input[^>]*id="name"[^>]*maxlength="60"/);
   const revoke = read('dialogs/revoke/default.html').match(/role="dialog"[\s\S]*?<\/form>/)[0];
   assert.match(revoke, /Revoke tutti-jobs\?[\s\S]*>Keep it<[\s\S]*>Revoke token</);
 });
