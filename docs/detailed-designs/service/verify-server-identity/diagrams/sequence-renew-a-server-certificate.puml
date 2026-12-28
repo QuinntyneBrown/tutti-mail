@@ -18,8 +18,8 @@ skinparam maxMessageSize 225
 skinparam sequenceBoxPadding 8
 hide footbox
 actor "Device administrator" as p
-box "Frontend — Trust scripts" #E0F2FE
-  participant "Trust script" as f
+box "Frontend — Web app" #E0F2FE
+  participant "ConnectPage" as f
 end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "AccountEndpoints" as a
@@ -40,10 +40,10 @@ b -> b : Issue leaf under same authority [L2-003]
 b -> s : Save replacement
 end
 b --> c : Authority fingerprint unchanged
-p -> f : Check identity after restart
+p -> f : Open Connection help
 f -> a : GET /api/v1/setup
 a -> b : Read public identity
 b --> a : Authority digest
 a --> f : Public setup details
-f --> p : Compare fingerprint
+f --> p : Show the fingerprint to compare
 @enduml

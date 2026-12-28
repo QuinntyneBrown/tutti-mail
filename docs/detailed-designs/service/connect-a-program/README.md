@@ -20,6 +20,8 @@ refuses a token given as an argument with exit code 2 and does not repeat it.
 `StdioServer` requests `/api/v1/me` before it serves tools, so a wrong address, certificate or token
 is reported on standard error at once. `McpEndpoint` is stateless. Each request carries its own
 bearer token, a browser cookie alone is refused with 401, and an authenticated `GET` returns 405.
+A refused token counts against the address, and a blocked address gets 429 `too_many_attempts`
+([shared sign-in limits](../../accounts/sign-in/README.md)).
 Both transports list the same `MailTools`: `send_mail`, `list_mail`, `search_mail`, `read_mail`, `reply_mail`,
 `label_mail`, `archive_mail` and `mark_read`, within 30 seconds of the Tutti connection check. They call the public API so that token scopes apply.
 
@@ -31,10 +33,11 @@ Both transports list the same `MailTools`: `send_mail`, `list_mail`, `search_mai
 
 | L2 ID | Refines (L1) | Requirement |
 | --- | --- | --- |
+| `L2-013` | `L1-003` | The service must slow repeated guesses for one account and block excessive failures from one client address. |
 | `L2-053` | `L1-009` | The command and stdio tools must authenticate from environment settings over verified HTTPS. |
 | `L2-054` | `L1-009` | Tutti jobs must be able to discover the same mail tools over stdio and stateless HTTPS. |
 
-**Acceptance criteria** · [L2-053](../../../specs/L2.md#l2-053-connection-settings-and-trust) · [L2-054](../../../specs/L2.md#l2-054-tutti-connection-and-discovery) · [Design index](../../README.md)
+**Acceptance criteria** · [L2-013](../../../specs/L2.md#l2-013-shared-sign-in-limits) · [L2-053](../../../specs/L2.md#l2-053-connection-settings-and-trust) · [L2-054](../../../specs/L2.md#l2-054-tutti-connection-and-discovery) · [Design index](../../README.md)
 
 ## Diagrams
 

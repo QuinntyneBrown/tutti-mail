@@ -243,6 +243,15 @@ export function checkAlignment(root) {
   for (const key of app.filter((entry) => !mock.includes(entry))) errors.push(`mock shortcut sheet: missing ${key}`);
   for (const key of mock.filter((entry) => !app.includes(entry))) errors.push(`mock shortcut sheet: ${key} is not in the app`);
 
+  // The first-run and sign-in forms take no longer entries in the mocks than in the app (L2-005, L2-006).
+  for (const [id, template] of [['setup', 'setup/setup.html'], ['signin', 'sign-in/sign-in.html']]) {
+    const page = read(`docs/mocks/pages/${id}/default.html`);
+    for (const [, label, length] of read(`web/src/app/${template}`).matchAll(/<div appField="([^"]+)"[^\n]*?\[maxlength\]="(\d+)"/g)) {
+      const input = page.match(new RegExp(`<input id="${label.toLowerCase().replace(/\W+/g, '-')}"[^>]*>`))?.[0];
+      if (input && !input.includes(`maxlength="${length}"`)) errors.push(`docs/mocks/pages/${id}: ${label} takes at most ${length} characters in the app`);
+    }
+  }
+
   // One row per detailed design, and every L2 covered or listed with a reason.
   const designRows = table('Detailed designs');
   const covered = new Set();

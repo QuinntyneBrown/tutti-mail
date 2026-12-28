@@ -314,3 +314,12 @@ test('every operation on app tokens is drawn in a sequence diagram', () => {
   fails(drawn('POST /api/v1/token'), /no sequence diagram draws the token operation GET \/api\/v1\/tokens/);
   assert.doesNotMatch(run(drawn('GET /api/v1/tokens')).errors.join('\n'), /token operation/);
 });
+
+test('the sign-in and setup mocks keep the lengths the app keeps', () => {
+  const form = (length) => ({
+    'web/src/app/sign-in/sign-in.html': '<div appField="Address" [(value)]="a" [maxlength]="320"></div>\n',
+    'docs/mocks/pages/signin/default.html': `<input id="address" type="text" value="" ${length}>`,
+  });
+  fails(form(''), /Address takes at most 320 characters/);
+  assert.doesNotMatch(run(form('maxlength="320"')).errors.join('\n'), /takes at most/);
+});

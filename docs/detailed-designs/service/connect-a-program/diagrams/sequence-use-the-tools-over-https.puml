@@ -24,8 +24,12 @@ box "Backend — Tutti Mail API" #D1FADF
 end box
 
 job -> mcp : POST /mcp with bearer token
-alt Cookie only, or no valid token
+alt Cookie only, or no bearer token
 mcp --> job : 401 [L2-054]
+else Address blocked
+mcp --> job : 429 too_many_attempts and Retry-After [L2-013]
+else Unknown or revoked token
+mcp --> job : 401, counted against the address [L2-013]
 else Valid token
 mcp -> api : Tool call with the caller's token
 api --> mcp : Result within the token's scopes

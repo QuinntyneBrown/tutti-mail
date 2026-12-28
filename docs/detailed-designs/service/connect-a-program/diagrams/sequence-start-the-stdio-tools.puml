@@ -35,8 +35,8 @@ api --> p : MailException settings
 p --> job : Diagnostic on standard error, exit 1
 else Settings valid
 s -> server : GET /api/v1/me over verified HTTPS
-alt Untrusted certificate or refused token
-server --> api : TLS failure or 401
+alt Unreachable, untrusted certificate or refused request
+server --> api : No connection, TLS failure, 401 or 429
 api --> p : MailException
 p --> job : Diagnostic on standard error, exit 1 [L2-054]
 else Accepted

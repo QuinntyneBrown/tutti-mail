@@ -36,7 +36,7 @@ p -> f : Choose domain and credentials
 f -> g : Create owner
 g -> a : POST /api/v1/setup
 a -> b : Validate and hash
-alt Invalid domain, name or password
+alt Invalid domain, address, name or password
 b --> a : Invalid request
 a --> g : 400 or 422
 g --> f : Show why, keep the form

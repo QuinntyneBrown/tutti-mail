@@ -10,7 +10,8 @@ A password has 10 to 256 characters. Account creation and password changes refus
 `weak_password`. Each stored password is a salted Argon2id hash with its own salt, never the password itself.
 
 `SignIn.submit` trims the address and adds the configured domain to a bare local part. `AccountEndpoints` looks up the address. `Passwords.Verify` performs Argon2id work even for a missing account. An unknown address, a disabled account
-and a wrong password get the same 401 and the same message. Success opens Inbox.
+and a wrong password get the same 401 and the same message. Success opens Inbox. A request without both fields, an address over 320 characters or a password over 256 is refused
+with 400 `invalid_request` before any account is looked up.
 
 `RateLimiter` shares a source-address failure window across passwords, app tokens and SMTP. Ten failures in 60 seconds block that address for 60 seconds. IPv6 addresses of one `/64` network count as one address. While blocked,
 HTTPS answers 429 `too_many_attempts` with the remaining seconds, rounded up, in `Retry-After`, and SMTP sign-in
