@@ -1,0 +1,38 @@
+:host {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+// Transparent padding keeps the pointer over the tooltip on the way from trigger to hint.
+.tooltip__panel {
+  position: fixed;
+  inset: auto;
+  z-index: var(--z-popover);
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-3);
+  border: 0;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+
+.tooltip__hint {
+  display: block;
+  font: var(--text-label);
+  font-weight: var(--font-weight-regular);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+}
+
+.tooltip__hint tm-shortcut {
+  display: inline-flex;
+}
+
+@media (forced-colors: active) {
+  .tooltip__hint {
+    outline: var(--line) solid CanvasText;
+  }
+}

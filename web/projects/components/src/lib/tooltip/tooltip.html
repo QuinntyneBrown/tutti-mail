@@ -1,0 +1,9 @@
+<ng-content select="[tmTooltipTrigger]" />
+<span #panel class="tooltip__panel" popover="manual" role="tooltip" [id]="id" [hidden]="!visible()">
+  <span class="tooltip__hint">
+    {{ description() }}
+    @if (keys().length) {
+      &ngsp;<tm-shortcut [keys]="keys()" />
+    }
+  </span>
+</span>

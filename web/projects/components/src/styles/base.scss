@@ -78,6 +78,7 @@ pre {
     animation-duration: var(--duration-reduced) !important;
     animation-delay: var(--duration-none) !important;
     animation-iteration-count: 1 !important;
-    transition-duration: var(--duration-reduced) !important;
+    // A nonzero duration starts a separate colour transition on every descendant at theme change.
+    transition-duration: var(--duration-none) !important;
   }
 }

@@ -1,0 +1,6 @@
+<tm-tooltip
+  [description]="story() === 'wrapping' ? 'Archive this conversation and return to the Inbox' : 'Archive'"
+  [keys]="['shortcut', 'state-visible', 'wrapping'].includes(story()) ? ['E'] : []"
+>
+  <button tmButton="secondary" tmTooltipTrigger [disabled]="story() === 'state-disabled'">Archive</button>
+</tm-tooltip>

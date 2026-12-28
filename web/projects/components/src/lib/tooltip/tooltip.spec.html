@@ -1,0 +1,8 @@
+<span id="extra">Inbox</span>
+<tm-tooltip [description]="description()" [keys]="keys()">
+  <button tmButton tmTooltipTrigger aria-describedby="extra" (click)="actions++">Archive</button>
+</tm-tooltip>
+<tm-tooltip description="Unavailable">
+  <button tmButton tmTooltipTrigger disabled>Delete</button>
+</tm-tooltip>
+<a href="#extra">Next</a>

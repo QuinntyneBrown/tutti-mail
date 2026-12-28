@@ -46,3 +46,4 @@ export * from './lib/file-upload/file-upload';
 export * from './lib/combobox/combobox';
 export * from './lib/search/search';
 export * from './lib/form-layout/form-layout';
+export * from './lib/tooltip/tooltip';

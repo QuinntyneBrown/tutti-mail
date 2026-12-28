@@ -1,0 +1,4 @@
+{
+  "variants": ["text", "shortcut", "wrapping"],
+  "states": ["default", "visible", "disabled"]
+}

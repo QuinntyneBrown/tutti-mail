@@ -40,6 +40,7 @@ export const registry: Readonly<Record<string, () => Promise<StoryModule>>> = {
   'switch': () => import('./stories/switch/switch.stories'),
   'text-field': () => import('./stories/text-field/text-field.stories'),
   'textarea': () => import('./stories/textarea/textarea.stories'),
+  'tooltip': () => import('./stories/tooltip/tooltip.stories'),
 };
 
 export const storyNames = ({ stories }: StoryModule): string[] => [

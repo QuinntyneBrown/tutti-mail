@@ -75,7 +75,7 @@ reached by hovering or tabbing.
 | dialog | Default, Destructive, Form, Scrollable, Full screen | busy, invalid, failed | Focus the safest action on open. Tab cycles inside. Escape closes and restores the opener. | – | – | open |
 | drawer | Left, Right, Bottom | open, busy | Move focus inside on open. Tab stays within the panel. Escape returns to Menu. | – | – | open |
 | popover | Title, Actions, Form | open | Enter opens. Escape dismisses and returns to the anchor. | – | – | open |
-| tooltip | Text, Shortcut | visible | Focus reveals the hint. Escape dismisses it without leaving the control. | – | – | open |
+| tooltip | Text, Shortcut | visible | Focus reveals the hint. Escape dismisses it without leaving the control. | `src/lib/tooltip/tooltip.spec.ts` (6) | [stories](gallery/src/stories/tooltip/tooltip.stories.html) | done |
 | divider | Horizontal, Vertical, Label | – | A separator stays outside the tab sequence. | `src/lib/divider/divider.spec.ts` (5) | [stories](gallery/src/stories/divider/divider.stories.html) | done |
 | container | Container, Grid, Stack, Cluster | – | Preserve DOM order through every grid change. | `src/lib/container/container.spec.ts` (8) | [stories](gallery/src/stories/container/container.stories.html) | done |
 | table | Default, Dense, Sortable, Selectable, Actions, Sticky, Expandable, Responsive | loading, empty, error, selected | Tab reaches sort and row controls. Arrows scroll the labelled region. | – | – | open |
@@ -121,7 +121,7 @@ reached by hovering or tabbing.
   form specimens do. A `tm-spinner` beside the button is one (the `spinner/with-action` story).
 - A button's `loadingLabel` that is longer than its words widens it while it waits, against the spinner's "Keep
   the original action width". Leave the label off and put it in the spinner until the button is revisited.
-- `tm-shortcut` draws the caps on the surface colour. The menu, tooltip, toast and compose button put caps on
+- `tm-shortcut` draws the caps on the surface colour. The menu, toast and compose button put caps on
   other surfaces; the round that builds each decides whether the cap needs an inherited-colour form.
 - The shortcut sheet is a dialog listing `tm-shortcut` rows (`.keys` in `components.css`). Story it, and test
   that Escape closes it, when the dialog is built.
@@ -378,3 +378,9 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     panel has room. The host supplies field errors and handles `attempt`. A failed attempt focuses
     the summary with one `tmErrorLink` per invalid field. Blur and input validation leave focus alone.
     During submission a disabled fieldset locks controls without resetting the draft (TM-041, TM-042).
+51. **Tooltip specimens draw the hint in every state.** The catalog asks for hover or focus and Escape.
+    Wrap one visibly named `tmTooltipTrigger` in `tm-tooltip`. Its description stays linked at rest.
+    The hint stays open while focused or hovered, including over the hint itself. Escape dismisses it
+    without moving focus. A disabled button can still explain itself on hover. At an edge the hint can
+    move left or above or below its trigger. The guide's Shortcut uses the ordinary surface key cap,
+    so `tm-shortcut` needs no colour override (TM-041, TM-042).
