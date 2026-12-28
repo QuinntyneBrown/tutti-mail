@@ -26,8 +26,9 @@
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
-  background: var(--color-bg-inverse);
-  color: var(--color-fg-inverse);
+  // An ink bar on paper; at night a raised one, not a slab of white.
+  background: light-dark(var(--color-bg-inverse), var(--color-bg-selected));
+  color: light-dark(var(--color-fg-inverse), var(--color-fg-default));
 }
 .composer__head b {
   flex: 1;
@@ -89,7 +90,7 @@
   order: 1;
   flex: none;
   min-height: var(--control-height-sm);
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-1);
   border: 0;
   border-radius: var(--radius-sm);
   background: none;

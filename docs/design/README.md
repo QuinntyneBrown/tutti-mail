@@ -169,7 +169,7 @@ Class names as in `ui.css`. Suggested Angular folders are the block names.
 | `toolbar` | View title and count; becomes the selection bar. Phone: Archive, Bin, Read, Label, More | normal, selection |
 | `row` | One conversation. Avatar is also its checkbox. Third line: program mark or tag, paperclip, snippet. Star at the right | unread, read, hover (archive, bin, read), keyboard cursor, open, selected, arriving, swiping, leaving |
 | `thread`, `message` | Older messages are quieter; collapse all but the last and unread ones. HTML mail goes in the sandboxed frame on a white card in both themes | loading, blocked remote images note |
-| `composer` | Floating (576 x 608), full screen, minimised to its title bar. Ink title bar. "Draft saved" after each save | saving, saved, conflict, drag over, uploading, refused, sending |
+| `composer` | Floating (576 x 608), full screen, minimised to its title bar. Ink title bar; in dark, a raised one. "Draft saved" after each save | saving, saved, conflict, drag over, uploading, refused, sending |
 | `file` | Icon tinted by kind, name, size | ready, uploading with bar, failed |
 | `palette` | ⌘K or Ctrl K. Actions first, then places, then "Search for…" | filtering, nothing found |
 | `toast` | Bottom left; above Write on a phone. One at a time. 10 s bar | with Undo, leaving |

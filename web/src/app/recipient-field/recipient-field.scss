@@ -1,5 +1,16 @@
 .recipients {
   position: relative;
+  align-items: flex-start;
+}
+// The word To and Cc Bcc stay level with the first line of people, however many lines there are.
+.recipients > label,
+.recipients > button {
+  align-self: flex-start;
+  height: var(--control-height-sm);
+  margin-block: var(--space-1);
+}
+.recipients > label {
+  line-height: var(--control-height-sm);
 }
 
 .recipients__list {
@@ -11,9 +22,13 @@
   min-width: 0;
   padding-block: var(--space-1);
 
+  .person {
+    min-height: var(--control-height-sm);
+  }
+
   input {
     flex: 1;
-    min-width: 3rem;
+    min-width: 2rem;
     min-height: var(--control-height-sm);
   }
 }
