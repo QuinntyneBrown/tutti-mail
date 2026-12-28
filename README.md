@@ -11,6 +11,17 @@ installer.
   [API contract](docs/api/openapi.yaml) · [Installing](docs/install.md) · [Running the server](docs/operations.md) ·
   [Mail for Tutti](docs/tutti.md) · [Quality](docs/quality.md) · [Design](docs/design/README.md) and [mocks](docs/mocks/index.html)
 
+## How it looks
+
+Example data throughout.
+
+![The inbox with a conversation open](docs/images/inbox-light.png)
+![Writing a reply with a file](docs/images/reply-light.png)
+![Finding an old message, dark](docs/images/search-dark.png)
+![All quiet at home](docs/images/all-quiet-light.png)
+
+<img src="docs/images/phone-inbox-light.png" width="300" alt="The inbox on a phone"> <img src="docs/images/phone-conversation-dark.png" width="300" alt="A conversation on a phone, dark">
+
 ## Contributing
 
 See the [contribution guide](CONTRIBUTING.md), [definition of done](docs/definition-of-done.md),

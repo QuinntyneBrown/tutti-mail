@@ -184,7 +184,9 @@ The [dialogs](../mocks/index.html#dialogs) include Label, More, adding a person 
 Write covers Cc and Bcc, minimising and keeping either copy of a conflicting draft.
 
 Where the built app differs from the mocks on purpose: a comfortable row is 76 px and a compact one 65 px,
-and a row's actions sit beside the star, clear of the sender and time.
+and a row's actions sit beside the star, clear of the sender and time. Compose lists Attach first, Tab goes
+from a recipient straight to the subject, and the empty pane says how much is unread. See the
+[design review](review.md).
 `node e2e/visual/screens.mjs <folder>` (after `npm test`) captures every screen beside its mock.
 
 ## States
