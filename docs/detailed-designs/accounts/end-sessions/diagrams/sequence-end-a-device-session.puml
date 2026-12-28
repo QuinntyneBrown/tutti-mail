@@ -45,14 +45,14 @@ a --> f : 404
 else Deleted
 s --> b : Commit
 b -> c : Signal account
+b --> a : Ended
+a --> f : 204
 c --> h : Wake listener
 h -> b : Check cookie
 b --> h : Session absent
 h --> g : Close stream
 g -> a : GET /api/v1/session
-a --> g : 401 on remote device
-b --> a : Ended
-a --> f : 204
+a --> g : 401, the remote tab opens Sign in
 end
 f --> p : Refresh device list
 @enduml

@@ -1,0 +1,42 @@
+@startuml
+title UML sequence behaviour — Sign out here
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+actor "Account holder" as p
+box "Frontend — Web app" #E0F2FE
+  participant "SettingsProfile" as f
+  participant "SessionStore" as g
+  participant "Other tab" as o
+end box
+box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as a
+end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "AccountStore" as b
+end box
+
+p -> f : Sign out here
+f -> g : signOut
+g -> a : DELETE /api/v1/session
+a -> b : EndSession for this session [L2-012]
+b --> a : Ended
+a --> g : 204, session cookie cleared
+g -> o : Broadcast signed-out
+o -> o : Clear the account and open Sign in
+g --> p : Open Sign in
+@enduml

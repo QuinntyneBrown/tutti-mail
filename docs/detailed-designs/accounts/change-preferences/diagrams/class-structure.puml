@@ -29,6 +29,14 @@ class "AccountEndpoints" as type_Endpoints {
   +{static} MapAccounts(app: IEndpointRouteBuilder): void
 }
 
+class "AccountStore" as type_Store {
+  +Update(id: string, displayName: string?, signature: string?, change: SettingsUpdate?): Account
+}
+
+class "Theme" as type_Theme {
+  -session: SessionStore
+}
+
 class "AccountChange" as type_Patch {
   +DisplayName: string?
   +Signature: string?
@@ -37,8 +45,12 @@ class "AccountChange" as type_Patch {
 
 class "SettingsUpdate" as type_Diff {
   +Theme: string?
-  +TimeZone: string?
+  +Density: string?
+  +ConversationView: bool?
+  +KeyboardShortcuts: bool?
   +Notifications: bool?
+  +UndoSendSeconds: int?
+  +TimeZone: string?
 }
 
 class "Account" as type_Account {
@@ -47,13 +59,17 @@ class "Account" as type_Account {
   +DisplayName: string
   +Role: string
   +Disabled: bool
+  +Signature: string
 }
 
 class "Settings" as type_Settings {
   +Theme: string
   +Density: string
-  +TimeZone: string
+  +ConversationView: bool
+  +KeyboardShortcuts: bool
+  +Notifications: bool
   +UndoSendSeconds: int
+  +TimeZone: string
 }
 
 type_Prefs --> type_Session : uses
@@ -61,4 +77,6 @@ type_Endpoints ..> type_Patch : accepts
 type_Patch --> type_Diff : optional settings
 type_Account --> type_Settings : stores
 type_Session ..> type_Account : displays
+type_Endpoints ..> type_Store : updates through
+type_Theme --> type_Session : reads
 @enduml

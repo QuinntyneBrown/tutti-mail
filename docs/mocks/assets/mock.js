@@ -16,9 +16,12 @@
     if (root.dataset.theme === 'dark' || root.dataset.theme === 'light') return root.dataset.theme;
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
+  // System leaves the page unpinned, so that it follows the device (L2-047).
   function applyTheme(theme, persist) {
-    root.dataset.theme = theme;
+    if (theme === 'system') delete root.dataset.theme;
+    else root.dataset.theme = theme;
     if (persist) store('mock-theme', theme);
+    theme = currentTheme();
     document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
       button.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       button.textContent = theme === 'dark' ? '☀ Light' : '☾ Dark';
@@ -34,8 +37,27 @@
 
   document.addEventListener('DOMContentLoaded', initialise);
   function initialise() {
-    applyTheme(currentTheme(), false);
+    if (root.dataset.theme) applyTheme(root.dataset.theme, false);
     const modal = $('[role=dialog]');
+    // Choices made on the settings screens hold on every screen and after a reload (L2-047, L2-048).
+    const choose = (group, name) => $(`[role="radiogroup"][aria-label="${group}"]`)?.querySelectorAll('[role="radio"]').forEach((option) => {
+      const on = option.textContent.trim().toLowerCase() === name;
+      option.setAttribute('aria-checked', on);
+      option.classList.toggle('choice--on', on);
+    });
+    const theme = params.get('theme') || readStored('mock-theme');
+    if (theme) choose('Theme', theme);
+    const density = readStored('mock-density');
+    if (density) {
+      choose('Density', density);
+      $('.app')?.classList.toggle('app--compact', density === 'compact');
+    }
+    const keysOff = () => readStored('mock-shortcuts') === 'off';
+    if (keysOff()) $('[role="switch"][aria-label="Single-key shortcuts"]')?.setAttribute('aria-checked', 'false');
+    // A blank display name cannot be saved (L2-008).
+    $('#display-name')?.addEventListener('input', (e) => {
+      e.target.form.querySelector('button[type="submit"]').disabled = !e.target.value.trim();
+    });
 
     document.addEventListener('click', function (event) {
       const toggle = event.target.closest('[data-theme-toggle]');
@@ -53,7 +75,7 @@
     // File URLs can have separate storage. Carry the theme through navigation.
     function destination(path) {
       const url = new URL(path, location.href);
-      url.searchParams.set('theme', currentTheme());
+      url.searchParams.set('theme', !root.dataset.theme && readStored('mock-theme') === 'system' ? 'system' : currentTheme());
       if (root.dataset.chrome === 'off') url.searchParams.set('chrome', '0');
       return url.href;
     }
@@ -110,6 +132,12 @@
           to.focus();
           return;
         }
+      }
+      // A short new password is refused first, then a missing current one (L2-010, L2-012).
+      const next = form.querySelector('#new-password'), current = form.querySelector('#current-password');
+      if (next && current) {
+        if (next.value.length < 10) return openDialog('change-password', 'invalid');
+        if (!current.value) return openDialog('change-password', 'wrong-password');
       }
       go(form.action);
     });
@@ -207,6 +235,7 @@
       if (t.matches('[role="switch"]')) {
         if (t.matches('[data-stays-off]')) return;
         t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true');
+        if (t.getAttribute('aria-label') === 'Single-key shortcuts') store('mock-shortcuts', t.getAttribute('aria-checked') === 'true' ? 'on' : 'off');
         return;
       }
       if (t.matches('[role="radio"]')) {
@@ -218,7 +247,12 @@
         if (t.matches('.dot-choice')) t.append(group.querySelector('svg'));
         if (group.getAttribute('aria-label') === 'Theme') {
           const theme = t.textContent.trim().toLowerCase();
-          applyTheme(theme === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme,true);
+          applyTheme(theme, true);
+        }
+        if (group.getAttribute('aria-label') === 'Density') {
+          const density = t.textContent.trim().toLowerCase();
+          store('mock-density', density);
+          $('.app')?.classList.toggle('app--compact', density === 'compact');
         }
         return;
       }
@@ -278,7 +312,7 @@
       if (/^Discard draft/.test(name)) return t.closest('.row') ? leave(row, 'discarded') : openPage('drafts','empty');
       if (name === 'Insert image') return openDialog('compose','inline-image');
       if (name === 'Attach files') return openDialog('compose','attach');
-      if (name === 'Change density') return $('.app').classList.toggle('app--compact');
+      if (name === 'Change density') return store('mock-density', $('.app').classList.toggle('app--compact') ? 'compact' : 'comfortable');
       if (name === 'Select all' || name === 'Clear selection') {
         const id = $('meta[name="mock:screen"]').content;
         const screen = ['conversation','mail-banner','mail-toast'].includes(id) ? 'inbox' : id;
@@ -326,6 +360,7 @@
       }
       if ((e.metaKey || e.ctrlKey) && key.toLowerCase() === 'k' && $('.app')) { e.preventDefault(); openDialog('palette'); return; }
       if (typing || e.metaKey || e.ctrlKey || e.altKey || !$('.app')) return;
+      if (keysOff() && key !== 'Escape') return;
       if (pending === 'g') {
         pending = '';
         const to = { i:'inbox',s:'starred',t:'sent',d:'drafts',a:'archive' }[key];

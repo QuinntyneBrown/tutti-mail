@@ -10,9 +10,11 @@ A profile combines the display name and signature with preferences for reading a
 
 A new account starts with the system theme, comfortable density, conversations and shortcuts on, notifications off, a 10 second undo delay and the UTC time zone. After web setup or sign-in, `SessionStore` replaces UTC with the browser's zone.
 
-`SessionStore.update` sends `PATCH /api/v1/account`. `AccountStore.Update` validates the name, signature, time zone and choices before merging the settings. The transaction writes the account and an `account.updated` event. A blank name, a signature over 4,000 characters or an unsupported choice returns 400 and changes nothing.
+`SessionStore.update` sends `PATCH /api/v1/account`. `AccountStore.Update` validates the name, signature, time zone and choices before merging the settings. The transaction writes the account and an `account.updated` event. A display name has 1 to 100 characters on one line. A blank, longer or multi-line name, a signature over 4,000
+characters, an unsupported theme, density or time zone, or a delay outside 0 to 30 returns 400 and changes
+nothing. The address is not part of the update.
 
-`Theme` saves an explicit light or dark choice locally for the next paint. System mode clears that override. `AppShell` applies the account density. Reduced motion follows the device preference independently.
+`Theme` saves an explicit light or dark choice locally, and `theme.js` applies it before the next paint. System mode clears that override. `AppShell` applies the account density. Reduced motion follows the device preference independently.
 
 **Implementation** · [Models.cs](../../../../server/src/TuttiMail.Server/Accounts/Models.cs) · [AccountStore.cs](../../../../server/src/TuttiMail.Server/Accounts/AccountStore.cs) · [session.ts](../../../../web/src/app/core/session.ts) · [settings-profile.ts](../../../../web/src/app/settings-profile/settings-profile.ts) · [theme.ts](../../../../web/src/app/core/theme.ts) · [settings-appearance.html](../../../../web/src/app/settings-appearance/settings-appearance.html) · [_base.scss](../../../../web/src/styles/_base.scss)
 
@@ -71,7 +73,7 @@ An invalid setting fails before the service changes the saved profile.
 
 ### Behaviour — Restore the theme
 
-A system theme removes the browser override. An explicit choice survives a reload.
+On a reload, the remembered theme paints first. The saved settings then apply; a system theme removes the override.
 
 ![Behaviour — Restore the theme for change profile and mail preferences](diagrams/sequence-restore-the-theme.png)
 

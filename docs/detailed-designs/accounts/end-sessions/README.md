@@ -8,9 +8,9 @@ A device in Profile represents one browser session. Ending a session signs out i
 
 `SettingsProfile` loads `GET /api/v1/sessions`. `AccountStore.Sessions` orders active records by last use and flags the requesting session. Device descriptions derive from the recorded browser user agent.
 
-`EndSession` scopes deletion to the current account. The route checks the current password through `RateLimiter`, like a sign-in; `ChangePassword` then commits the new hash with removal of the other sessions. A wrong current password returns 422 and leaves every session intact; the dialog says so.
+`EndSession` scopes deletion to the current account; an unknown ID, or one of another account, returns 404. The route checks the current password through `RateLimiter`, like a sign-in; `ChangePassword` then commits the new hash with removal of the other sessions. A wrong current password returns 422 and leaves every session intact; the dialog says so.
 It counts as a failed sign-in: after ten within 60 seconds from one source, the route answers 429 with
-`Retry-After` before it checks the password. A new password outside 10 to 256 characters returns 422
+`Retry-After` before it checks the password. The block lasts 60 seconds. A new password outside 10 to 256 characters returns 422
 `weak_password`.
 
 Profile signs another device out at once. **Sign out here** also acts at once, without a confirmation: `DELETE /api/v1/session` clears the cookie.
@@ -73,6 +73,14 @@ A session ID from another account cannot select a row for deletion.
 ![Behaviour — End a device session for end access on other devices](diagrams/sequence-end-a-device-session.png)
 
 [PlantUML source](diagrams/sequence-end-a-device-session.puml)
+
+### Behaviour — Sign out here
+
+Tabs of one browser share the session cookie, so signing out in one returns all of them to Sign in.
+
+![Behaviour — Sign out here for end access on other devices](diagrams/sequence-sign-out-here.png)
+
+[PlantUML source](diagrams/sequence-sign-out-here.puml)
 
 ### Behaviour — Replace the password
 

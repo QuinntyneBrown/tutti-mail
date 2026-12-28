@@ -8,6 +8,7 @@ title Components — End access on other devices
 Container_Boundary(client, "Web app") {
   Component(f, "SettingsProfile", "Angular", "Lists active devices")
   Component(g, "LiveEvents", "Angular", "Rechecks remote session")
+  Component(n, "SessionStore", "Angular", "Signs out this browser's tabs")
 }
 Container_Boundary(service, "TuttiMail.Server") {
   Component(a, "AccountEndpoints", "C#", "Accepts session changes")
@@ -18,6 +19,8 @@ Container_Boundary(service, "TuttiMail.Server") {
 }
 ContainerDb(s, "mail.db", "SQLite", "Sessions and password hashes")
 Rel(f, a, "Ends access")
+Rel(f, n, "Signs out here")
+Rel(n, a, "DELETE session")
 Rel(a, b, "Changes sessions")
 Rel(a, r, "Checks the password through")
 Rel(b, s, "Deletes rows")

@@ -269,3 +269,14 @@ test('a list with nothing loaded cannot select all', () => {
   fails(page(''), /Select all is enabled/);
   assert.doesNotMatch(run(page('disabled')).errors.join('\n'), /Select all/);
 });
+
+test('the preference classes name every setting of the contract', () => {
+  const contract = 'components:\n  schemas:\n    Settings:\n      type: object\n      properties:\n        theme: { type: string }\n        density: { type: string }\n    Other:\n      type: object\n';
+  const diagram = (members) => ({
+    'docs/api/openapi.yaml': contract,
+    'docs/detailed-designs/accounts/change-preferences/diagrams/class-structure.puml': `class "Settings" as s {\n${members}\n}\n`,
+    'docs/detailed-designs/accounts/change-preferences/diagrams/class-structure.png': '',
+  });
+  fails(diagram('  +Theme: string'), /Settings is missing density/);
+  assert.doesNotMatch(run(diagram('  +Theme: string\n  +Density: string')).errors.join('\n'), /is missing/);
+});

@@ -79,7 +79,7 @@ function preferences(screen, state) {
   const density = state === 'compact' ? 'compact' : 'comfortable';
   const SETTINGS = {
   profile: () => card('Profile', 'How your name appears to the household.', `<div class="profile">${avatar(D.me, 'avatar--lg')}<div><b>${D.me.name}</b><small>${D.me.address}</small></div></div>${field('Display name', invalid ? '' : state === 'edge' ? 'Quinntyne — household administration and garden planning' : 'Quinntyne', {max: 100, error: invalid ? 'Enter a display name.' : ''})}`)
-    + card('Signature', 'Added under new messages and replies.', `<div class="editor"><textarea aria-label="Signature" rows="3" maxlength="4000">Quinntyne\nBack door key is under nothing. Ask me.</textarea></div><div class="card__actions">${save('Save changes',state)}</div>`)
+    + card('Signature', 'Added under new messages and replies.', `<div class="editor"><textarea aria-label="Signature" rows="3" maxlength="4000">Quinntyne\nBack door key is under nothing. Ask me.</textarea></div><div class="card__actions">${invalid ? save('Save changes',state).replace('<button', '<button disabled') : save('Save changes',state)}</div>`)
   + (state === 'partial' ? notice('warning','Your devices didn’t load.',link('profile','Retry')) : devices(state)),
   appearance: () => card('Theme', 'System follows this device.', choice('Theme', [['System', '<i class="swatch swatch--system"></i>'], ['Light', '<i class="swatch swatch--light"></i>'], ['Dark', '<i class="swatch swatch--dark"></i>']], 'System'))
     + card('Density', 'How much mail fits on screen.', choice('Density', [['Comfortable', '<i class="swatch swatch--comfortable"></i>'], ['Compact', '<i class="swatch swatch--compact"></i>']], density === 'compact' ? 'Compact' : 'Comfortable'))

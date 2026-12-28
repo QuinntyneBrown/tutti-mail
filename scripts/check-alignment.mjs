@@ -106,6 +106,18 @@ export function checkAlignment(root) {
     }
   }
 
+  // The classes that hold the preferences name every setting of the contract.
+  const contract = read('docs/api/openapi.yaml').split(/^    Settings:$/m)[1]?.split(/^    \S/m)[0] ?? '';
+  const classes = 'docs/detailed-designs/accounts/change-preferences/diagrams/class-structure.puml';
+  for (const name of ['Settings', 'SettingsUpdate']) {
+    const body = read(classes).match(new RegExp(`^class "${name}"[^{\n]*\\{([^}]*)\\}`, 'm'))?.[1];
+    if (body === undefined) continue;
+    for (const [, field] of contract.matchAll(/^        (\w+):/gm)) {
+      const member = `+${field[0].toUpperCase()}${field.slice(1)}:`;
+      if (!body.includes(member)) errors.push(`${classes}: ${name} is missing ${field}`);
+    }
+  }
+
   // The tables of the matrix.
   const section = (text, title) => text.split(new RegExp(`^## ${title}$`, 'm'))[1]?.split(/^## /m)[0] ?? '';
   const table = (title) => {

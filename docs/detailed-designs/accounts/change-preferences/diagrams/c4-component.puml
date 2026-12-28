@@ -6,7 +6,9 @@ skinparam wrapWidth 180
 title Components — Change profile and mail preferences
 
 Container_Boundary(client, "Web app") {
-  Component(f, "SettingsAppearance", "Angular", "Chooses theme and density")
+  Component(p, "SettingsProfile", "Angular", "Edits name and signature")
+  Component(f, "SettingsAppearance", "Angular", "Chooses theme, density and grouping")
+  Component(m, "SettingsMail", "Angular", "Chooses delay, zone and shortcuts")
   Component(g, "SessionStore", "Angular", "Applies account changes")
 }
 Container_Boundary(service, "TuttiMail.Server") {
@@ -14,7 +16,9 @@ Container_Boundary(service, "TuttiMail.Server") {
   Component(b, "AccountStore", "C#", "Merges validated settings")
 }
 ContainerDb(s, "mail.db", "SQLite", "Profile and change event")
+Rel(p, g, "Sends name and signature")
 Rel(f, g, "Sends selected fields")
+Rel(m, g, "Sends selected fields")
 Rel(g, a, "PATCH account")
 Rel(a, b, "Updates profile")
 Rel(b, s, "Commits settings")

@@ -249,6 +249,54 @@ await step('TM-042: review controls carry theme to siblings and hide on request'
   assert.ok(await page.locator('.mock-bar').isHidden());
 });
 
+await step('L2-010: Change password refuses a short password and stays open', async (page) => {
+  await page.goto(at('change-password'));
+  await page.locator('#current-password').fill('example-current');
+  await page.locator('#new-password').fill('123456789');
+  await page.getByRole('button', { name: 'Change password', exact: true }).click();
+  await page.waitForURL(/change-password\/invalid\.html/);
+  await page.locator('#current-password').fill('example-current');
+  await page.locator('#new-password').fill('1234567890');
+  await page.getByRole('button', { name: 'Change password', exact: true }).click();
+  await page.waitForURL(/profile\/password-changed\.html/);
+});
+await step('L2-008: a blank display name cannot be saved', async (page) => {
+  await page.goto(at('profile'));
+  const save = page.getByRole('button', { name: 'Save changes' });
+  await page.locator('#display-name').fill('   ');
+  assert.ok(await save.isDisabled());
+  await page.locator('#display-name').fill('Quinntyne');
+  assert.ok(await save.isEnabled());
+});
+await step('L2-047: a theme and density hold after a reload, and System follows the device', async (page) => {
+  const start = new URL(at('appearance'));
+  start.searchParams.delete('theme');
+  await page.goto(start.href);
+  await page.getByRole('radio', { name: 'Dark' }).click();
+  await page.getByRole('radio', { name: 'Compact' }).click();
+  await page.reload();
+  assert.equal(await page.getByRole('radio', { name: 'Dark' }).getAttribute('aria-checked'), 'true');
+  assert.equal(await page.getByRole('radio', { name: 'Compact' }).getAttribute('aria-checked'), 'true');
+  assert.equal(await page.locator('.app--compact').count(), 1);
+  await page.getByRole('radio', { name: 'System' }).click();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), null);
+  // The colour changes over a short transition, so wait for it to arrive.
+  const shade = (dark) => page.waitForFunction((want) => (getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).reduce((sum, part) => sum + +part, 0) < 200) === want, dark);
+  await shade(false);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await shade(true);
+}, { colorScheme: 'light' });
+await step('L2-048: single-key shortcuts turned off stay off', async (page) => {
+  await page.goto(at('mail'));
+  await page.getByRole('switch', { name: 'Single-key shortcuts' }).click();
+  await page.goto(at('inbox'));
+  const before = await count(page);
+  await page.keyboard.press('j');
+  await page.keyboard.press('e');
+  assert.equal(await page.locator('.row--cursor').count(), 0);
+  assert.equal(await count(page), before);
+});
+
 const audits = [];
 for (const theme of ['light', 'dark']) {
   for (const width of [360, 1280]) {

@@ -19,8 +19,10 @@ skinparam sequenceBoxPadding 8
 hide footbox
 actor "Account holder" as p
 box "Frontend — Web app" #E0F2FE
-  participant "SettingsAppearance" as f
+  participant "theme.js" as j
   participant "SessionStore" as g
+  participant "Theme" as t
+  participant "AppShell" as h
 end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "AccountEndpoints" as a
@@ -29,16 +31,19 @@ box "Backend — TuttiMail.Server logic" #ECFDF3
   participant "AccountStore" as b
 end box
 
-p -> f : Open Appearance
+p -> j : Reload the app
+j -> j : Paint the remembered light or dark theme [L2-047]
 g -> a : GET /api/v1/session
 a -> b : Resolve account
 b --> a : Saved settings
 a --> g : Session
+g --> t : Account settings
 alt System theme
-g -> g : Clear theme override [L2-047]
+t -> t : Clear the override and forget it
 else Light or dark
-g -> g : Apply and remember explicit theme
+t -> t : Apply and remember the theme
 end
-g --> f : Reflect selected option
-f --> p : Display current theme
+g --> h : Account settings
+h -> h : Apply density
+h --> p : Display the saved choices
 @enduml

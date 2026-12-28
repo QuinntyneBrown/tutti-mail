@@ -19,6 +19,14 @@ class "SettingsProfile" as type_Profile {
   +changePassword(): Promise<void>
 }
 
+class "SessionStore" as type_Session {
+  +signOut(): Promise<void>
+}
+
+class "RateLimiter" as type_Limit {
+  +AttemptAsync(address: IPAddress, account: string, verify: Func<bool>): Task<bool>
+}
+
 class "SessionInfo" as type_Info {
   +Id: string
   +Current: bool
@@ -32,6 +40,8 @@ class "AccountEndpoints" as type_Endpoints {
 class "AccountStore" as type_Revoke {
   +EndSession(accountId: string, id: string): void
   +Sessions(accountId: string, currentId: string): List<SessionInfo>
+  +PasswordMatches(accountId: string, password: string): bool
+  +ChangePassword(accountId: string, keepSessionId: string, next: string?): void
 }
 
 class "EventHub" as type_Hub {
@@ -43,4 +53,6 @@ type_Profile ..> type_Info : lists
 type_Endpoints ..> type_Revoke : revokes
 type_Revoke ..> type_Info : reads
 type_Revoke --> type_Hub : wakes
+type_Profile ..> type_Session : signs out through
+type_Endpoints ..> type_Limit : checks passwords through
 @enduml
