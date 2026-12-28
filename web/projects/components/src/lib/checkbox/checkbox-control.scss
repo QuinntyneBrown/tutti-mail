@@ -1,0 +1,103 @@
+@use '../../styles/mixins';
+
+// .check input in components.css, drawn from the tokens rather than the browser's unthemed box so nested themes,
+// hover, active, mixed and invalid states all show clearly.
+:host {
+  appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin: 0;
+  border: var(--line) solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--color-bg-raised);
+  color: var(--color-fg-on-accent);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-instant);
+}
+// Widens the touch and pointer area to the 24 px minimum without moving surrounding text.
+:host::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--icon-size) - var(--target-min)) / 2 - var(--line));
+}
+:host(:hover:not(:disabled)) {
+  border-color: var(--color-fg-muted);
+  background: var(--color-bg-hover);
+}
+:host(:is(:checked, :indeterminate)) {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+:host(:is(:checked, :indeterminate):hover:not(:disabled)) {
+  border-color: var(--color-accent-hover);
+  background: var(--color-accent-hover);
+}
+:host([aria-invalid='true']) {
+  border-color: var(--color-danger-fg);
+}
+:host([aria-invalid='true']:is(:checked, :indeterminate)) {
+  border-color: var(--color-danger-solid);
+  background: var(--color-danger-solid);
+  color: var(--color-fg-on-danger);
+}
+:host(:checked:not(:indeterminate))::after {
+  content: '';
+  width: var(--size-5);
+  height: var(--size-10);
+  margin-bottom: var(--focus-ring-width);
+  border: solid currentColor;
+  border-width: 0 var(--focus-ring-width) var(--focus-ring-width) 0;
+  transform: rotate(45deg);
+}
+:host(:indeterminate)::after {
+  content: '';
+  width: var(--size-10);
+  height: var(--focus-ring-width);
+  border-radius: var(--line);
+  background: currentColor;
+}
+:host(:focus-visible) {
+  @include mixins.focus-ring;
+}
+:host(:active:not(:disabled)) {
+  border-color: var(--color-accent);
+  transform: scale(0.96);
+}
+:host(:is(:checked, :indeterminate):active:not(:disabled)) {
+  border-color: var(--color-accent-active);
+  background: var(--color-accent-active);
+}
+:host(:disabled) {
+  opacity: 0.6;
+  cursor: default;
+}
+@media (forced-colors: active) {
+  :host {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background: Canvas;
+    color: HighlightText;
+  }
+  :host(:is(:checked, :indeterminate)) {
+    border-color: Highlight;
+    background: Highlight;
+  }
+  :host([aria-invalid='true']) {
+    border-width: var(--focus-ring-width);
+  }
+  :host(:disabled) {
+    opacity: 1;
+    border-color: GrayText;
+  }
+  :host(:disabled:is(:checked, :indeterminate)) {
+    background: GrayText;
+    color: Canvas;
+  }
+}

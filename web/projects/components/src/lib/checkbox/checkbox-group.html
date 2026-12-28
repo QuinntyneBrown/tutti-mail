@@ -1,0 +1,10 @@
+<legend class="checkbox-group__legend">{{ legend() }}</legend>
+<ng-content />
+<!-- Kept in place with no words, so that an error arriving later is heard. -->
+<small
+  class="checkbox-group__message"
+  [class.checkbox-group__message--empty]="!message()"
+  [id]="messageId"
+  [tmInlineMessage]="invalid() ? 'error' : 'hint'"
+  >{{ message() }}</small
+>

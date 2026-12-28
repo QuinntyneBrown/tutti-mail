@@ -1,0 +1,110 @@
+<form class="column" (submit)="$event.preventDefault()">
+  @if (shows('single') || story() === 'state-default') {
+    <fieldset tmCheckboxGroup legend="Mail access">
+      <tm-checkbox>
+        <input type="checkbox" tmCheckbox />
+        Read mail
+      </tm-checkbox>
+    </fieldset>
+  }
+  @if (shows('group')) {
+    <fieldset tmCheckboxGroup legend="Mail access">
+      <tm-checkbox>
+        <input type="checkbox" tmCheckbox />
+        Read mail
+      </tm-checkbox>
+      <tm-checkbox>
+        <input type="checkbox" tmCheckbox />
+        Send mail
+      </tm-checkbox>
+    </fieldset>
+  }
+  @if (shows('description')) {
+    <fieldset tmCheckboxGroup legend="Mail access" help="Each program gets only the access it needs.">
+      <tm-checkbox description="List, search and read this account’s mail, including attachments.">
+        <input type="checkbox" tmCheckbox />
+        <b>Read</b> <code tmCode>mail.read</code>
+      </tm-checkbox>
+      <tm-checkbox description="Send mail as this account.">
+        <input type="checkbox" tmCheckbox />
+        <b>Send</b> <code tmCode>mail.send</code>
+      </tm-checkbox>
+      <tm-checkbox description="Label, archive, mark read and manage drafts.">
+        <input type="checkbox" tmCheckbox />
+        <b>Organise</b> <code tmCode>mail.modify</code>
+      </tm-checkbox>
+    </fieldset>
+  }
+  @if (shows('state-checked')) {
+    <fieldset tmCheckboxGroup legend="Mail access">
+      <tm-checkbox description="Includes attachments.">
+        <input type="checkbox" tmCheckbox [formControl]="checkedRead" />
+        Read mail
+      </tm-checkbox>
+      <tm-checkbox>
+        <input type="checkbox" tmCheckbox [formControl]="checkedSend" />
+        Send mail
+      </tm-checkbox>
+    </fieldset>
+  }
+  @if (shows('state-indeterminate')) {
+    <fieldset tmCheckboxGroup legend="Mail access">
+      <tm-checkbox description="Changes every permission below.">
+        <input
+          type="checkbox"
+          tmCheckbox
+          [checked]="allMixedChosen()"
+          [indeterminate]="someMixedChosen()"
+          (change)="toggleAll($any($event.target).checked)"
+        />
+        All mail permissions
+      </tm-checkbox>
+      <tm-checkbox>
+        <input
+          type="checkbox"
+          tmCheckbox
+          [checked]="mixedRead()"
+          (change)="mixedRead.set($any($event.target).checked)"
+        />
+        Read mail
+      </tm-checkbox>
+      <tm-checkbox>
+        <input
+          type="checkbox"
+          tmCheckbox
+          [checked]="mixedSend()"
+          (change)="mixedSend.set($any($event.target).checked)"
+        />
+        Send mail
+      </tm-checkbox>
+    </fieldset>
+  }
+  @if (shows('state-invalid')) {
+    <fieldset tmCheckboxGroup legend="Mail access" [error]="correction()" [formGroup]="requiredAccess">
+      <tm-checkbox description="Includes attachments.">
+        <input type="checkbox" tmCheckbox formControlName="read" />
+        Read mail
+      </tm-checkbox>
+      <tm-checkbox>
+        <input type="checkbox" tmCheckbox formControlName="send" />
+        Send mail
+      </tm-checkbox>
+    </fieldset>
+  }
+  @if (shows('state-disabled')) {
+    <fieldset tmCheckboxGroup legend="Mail access">
+      <tm-checkbox description="Granted to the owner session.">
+        <input type="checkbox" tmCheckbox [formControl]="disabledOn" />
+        Read mail
+      </tm-checkbox>
+      <tm-checkbox>
+        <input type="checkbox" tmCheckbox disabled />
+        Send mail
+      </tm-checkbox>
+      <tm-checkbox>
+        <input type="checkbox" tmCheckbox indeterminate disabled />
+        Organise
+      </tm-checkbox>
+    </fieldset>
+  }
+</form>

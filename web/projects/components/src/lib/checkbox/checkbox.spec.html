@@ -1,0 +1,38 @@
+<form>
+  <span id="outside">For one app only.</span>
+  <fieldset tmCheckboxGroup legend="Mail access" [help]="help()" [error]="groupError()" [disabled]="groupDisabled()">
+    <tm-checkbox [description]="readHelp()">
+      <input
+        #readBox="tmCheckbox"
+        id="access-read"
+        type="checkbox"
+        tmCheckbox
+        aria-describedby="outside"
+        [formControl]="read"
+        (change)="seen = readBox.checked"
+      />
+      Read mail
+    </tm-checkbox>
+    <tm-checkbox description="Send mail as this account.">
+      <input type="checkbox" tmCheckbox [formControl]="send" />
+      Send mail
+    </tm-checkbox>
+    <tm-checkbox>
+      <input type="checkbox" tmCheckbox name="organise" [(ngModel)]="organise" [disabled]="organiseOff()" />
+      Organise
+    </tm-checkbox>
+  </fieldset>
+
+  <tm-checkbox description="Includes attachments." [error]="singleError()">
+    <input
+      type="checkbox"
+      tmCheckbox
+      [(indeterminate)]="mixed"
+      [checked]="some()"
+      (change)="some.set($any($event.target).checked)"
+    />
+    All folders
+  </tm-checkbox>
+
+  <input type="checkbox" tmCheckbox aria-label="Select Sam" [invalid]="bareInvalid()" indeterminate />
+</form>

@@ -1,0 +1,19 @@
+<div class="checkbox__row">
+  <ng-content select="input[tmCheckbox]" />
+  <div class="checkbox__body">
+    <label class="checkbox__label" [attr.for]="control()?.controlId()">
+      <ng-content />
+    </label>
+    @if (description()) {
+      <small class="checkbox__description" [id]="descriptionId">{{ description() }}</small>
+    }
+  </div>
+</div>
+<!-- Kept in place with no words, so that an error arriving later is heard. -->
+<small
+  class="checkbox__message"
+  [class.checkbox__message--empty]="!error()"
+  [id]="messageId"
+  tmInlineMessage="error"
+  >{{ error() }}</small
+>

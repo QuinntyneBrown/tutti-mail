@@ -1,0 +1,4 @@
+{
+  "variants": ["single", "group", "description", "all"],
+  "states": ["default", "checked", "indeterminate", "invalid", "disabled"]
+}

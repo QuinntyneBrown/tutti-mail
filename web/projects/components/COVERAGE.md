@@ -56,7 +56,7 @@ reached by hovering or tabbing.
 | textarea | Grow, Counter | invalid, readonly | Enter inserts a line. Tab leaves the editor. Ctrl or Command and Enter sends in the composer. With `sendKey` on, as `send` (open question 40). | `src/lib/textarea/textarea.spec.ts` (11) | [stories](gallery/src/stories/textarea/textarea.stories.html) | done |
 | select | Native, Placeholder | invalid | Type to match an option. Use arrows to change the native selection. | `src/lib/select/select.spec.ts` (11) | [stories](gallery/src/stories/select/select.stories.html) | done |
 | combobox | Single, Multiple, Async | open, loading, no results | Arrows move the active option. Enter accepts. Escape closes suggestions without clearing the query. | – | – | open |
-| checkbox | Single, Group, Description | checked, indeterminate, invalid | Space changes one permission. Tab reaches the next one. | – | – | open |
+| checkbox | Single, Group, Description | checked, indeterminate, invalid | Space changes one permission. Tab reaches the next one. | `src/lib/checkbox/checkbox.spec.ts` (12) | [stories](gallery/src/stories/checkbox/checkbox.stories.html) | done |
 | radio-group | Vertical, Horizontal, Cards | checked, invalid | Tab enters the checked option. Arrows move and select within the group. | – | – | open |
 | switch | Label left, Label right, Description | on, off | Space changes the checked state. The accessible name stays constant. | – | – | open |
 | file-upload | Button, Drop zone, File list | dragging, uploading, failed | Tab reaches the chooser. Enter opens the native picker. Remove acts on one file. | – | – | open |
@@ -299,3 +299,14 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     adds `placeholder` as a leading empty option and draws the closed control in `--color-fg-muted` while it is
     chosen, `tm-form-field` links and colours the error (question 37), and a single-line `select` uses `height`
     (`--control-height-sm`, `-md`, `-lg`) with zero block padding so all three sizes match across browsers.
+43. **The checkbox guide leaves the mark to the browser, and neither links its explanation nor styles its error.**
+    `specimens.mjs` omits `.checks` and `.check` from `components.css`, so the guide shows the browser's unthemed
+    13 px box (which ignores nested `data-theme` surfaces and shows no invalid border), sets `"Includes
+    attachments."` and `"Select a permission."` as bare unlinked text outside `<label>` (concatenated without a
+    space in Description's Invalid state), and in `new-token/no-access.html` puts `<small>` inside `<label>` while
+    marking only the first input invalid. Reading: `input[type="checkbox"][tmCheckbox]` stays a native checkbox
+    drawn at `--icon-size` (18 px, with a 24 px `--target-min` hit area) from the tokens across unchecked, checked,
+    indeterminate, invalid and disabled states; `tm-checkbox` keeps `description` outside `<label>` and links it
+    through `aria-describedby` so explanations wrap under the label without lengthening the accessible name; and
+    `fieldset[tmCheckboxGroup]` (or a standalone `tm-checkbox`) announces `error` through `small[tmInlineMessage]`,
+    linking it and marking the permission inputs `aria-invalid="true"` (question 37).

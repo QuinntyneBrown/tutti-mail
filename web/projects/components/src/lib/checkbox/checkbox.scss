@@ -1,0 +1,58 @@
+@use '../../styles/mixins';
+
+// .check in the design system's components.css: the mark beside the permission, with its explanation wrapping
+// under the label rather than under the mark or past a phone's edge.
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.checkbox__row {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: var(--target-min);
+}
+:host ::ng-deep .checkbox__row > .checkbox-control {
+  margin-top: var(--focus-ring-width);
+}
+.checkbox__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  flex: 1;
+  min-width: 0;
+}
+.checkbox__label {
+  display: block;
+  min-width: 0;
+  min-height: var(--target-min);
+  padding-inline-start: var(--space-3);
+  cursor: pointer;
+}
+:host(.checkbox--disabled) .checkbox__label {
+  color: var(--color-fg-muted);
+  cursor: default;
+}
+:host ::ng-deep .checkbox__label code {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+}
+.checkbox__description {
+  display: block;
+  min-width: 0;
+  padding-inline-start: var(--space-3);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+}
+.checkbox__message {
+  margin-top: var(--space-1);
+}
+.checkbox__message--empty {
+  @include mixins.visually-hidden;
+}
+:host([hidden]) {
+  display: none;
+}
