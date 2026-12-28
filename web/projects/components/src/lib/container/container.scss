@@ -1,0 +1,44 @@
+// The guide's .container, .mail-grid, .stack and .cluster. Nothing here may reorder the children.
+:host {
+  display: block;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+:host(.container--container) {
+  width: 100%;
+  max-width: var(--layout-container-max);
+  margin-inline: auto;
+}
+:host(.container--grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-160)), 1fr));
+  gap: var(--layout-gutter);
+}
+// The tokens give the number of columns: 4, 8 or 12.
+:host(.container--columns) {
+  grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr));
+}
+:host(.container--stack) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+:host(.container--cluster) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+// No child is clipped at the phone edge. `:where` leaves no specificity, so the page’s own rules win.
+:where(:host) ::ng-deep > :where(*) {
+  min-width: 0;
+  max-width: 100%;
+}
+:where(:host(.container--columns)) ::ng-deep > :where(*) {
+  grid-column: span 4;
+}
+
+:host([hidden]) {
+  display: none;
+}

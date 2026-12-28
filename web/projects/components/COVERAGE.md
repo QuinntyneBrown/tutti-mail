@@ -77,7 +77,7 @@ reached by hovering or tabbing.
 | popover | Title, Actions, Form | open | Enter opens. Escape dismisses and returns to the anchor. | – | – | open |
 | tooltip | Text, Shortcut | visible | Focus reveals the hint. Escape dismisses it without leaving the control. | – | – | open |
 | divider | Horizontal, Vertical, Label | – | A separator stays outside the tab sequence. | `src/lib/divider/divider.spec.ts` (5) | [stories](gallery/src/stories/divider/divider.stories.html) | done |
-| container | Container, Grid, Stack, Cluster | – | Preserve DOM order through every grid change. | – | – | open |
+| container | Container, Grid, Stack, Cluster | – | Preserve DOM order through every grid change. | `src/lib/container/container.spec.ts` (8) | [stories](gallery/src/stories/container/container.stories.html) | done |
 | table | Default, Dense, Sortable, Selectable, Actions, Sticky, Expandable, Responsive | loading, empty, error, selected | Tab reaches sort and row controls. Arrows scroll the labelled region. | – | – | open |
 | list | Simple, Two lines, Avatar, Interactive, Dividers | selected | Tab visits actions. J and K move through messages when shortcuts are enabled. | – | – | open |
 | description-list | Horizontal, Vertical | – | Read each term before its value. Tab reaches copy actions only. | – | – | open |
@@ -130,6 +130,8 @@ reached by hovering or tabbing.
 - The form field and text field are to show their help and errors with `small[tmInlineMessage]`, and the form
   layout's error summary its links with `a[tmErrorLink]`. The inline message stories style a native input until
   the text field exists.
+- `tm-container` offers only the gaps and alignment the catalog draws. `components.css` also has `.stack--sm` and
+  `--lg` and `.cluster--between` and `--end`; the round that needs one adds it.
 - Using the library in `web/src/app` is separate work. The app still has its own components and icon.
 
 ## Open questions
@@ -184,3 +186,8 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     `small`, so a "Name saved." or a new error is never heard unless focus reaches the control again (WCAG
     4.1.3). Reading: `small[tmInlineMessage]` is a polite status region, kept in place while its words change.
     Success keeps the guide's text colour; its words carry it.
+16. **The container guide asks for columns its grid does not have.** Its layout rule is four columns on phones,
+    eight on tablets and twelve on desktop, as the `--layout-columns` token has, but its Grid is `.mail-grid`,
+    which fits as many tiles of 160 px as there is room for. Reading: `variant="grid"` looks as drawn, and
+    `columns` gives it the page's 4, 8 or 12, where a child takes 4 unless the page says otherwise, so none is
+    squeezed into a single narrow column.

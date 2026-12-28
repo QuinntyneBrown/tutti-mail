@@ -1,0 +1,31 @@
+<div class="column">
+  @for (variant of variants; track variant) {
+    @if (shows(variant)) {
+      <tm-container [variant]="variant">
+        @for (mailbox of mailboxes; track mailbox) {
+          <span class="tag">{{ mailbox }}</span>
+        }
+      </tm-container>
+    }
+  }
+  @if (story() === 'columns' || story() === 'all') {
+    <ul tmContainer variant="grid" columns>
+      @for (mailbox of mailboxes; track mailbox) {
+        <li class="tile">{{ mailbox }}</li>
+      }
+    </ul>
+  }
+  @if (story() === 'wrapping') {
+    @for (variant of variants; track variant) {
+      <tm-container [variant]="variant">
+        <button type="button">Archive every read message from the thermostat</button>
+        <span>quinntyne.and.a.very.long.unbroken.address.for.another.computer&#64;home.arpa</span>
+        <button type="button">Move to Household</button>
+      </tm-container>
+    }
+    <tm-container variant="grid" columns>
+      <span class="tile">quinntyne.and.a.very.long.unbroken.address.for.another.computer&#64;home.arpa</span>
+      <span class="tile">Sent</span>
+    </tm-container>
+  }
+</div>

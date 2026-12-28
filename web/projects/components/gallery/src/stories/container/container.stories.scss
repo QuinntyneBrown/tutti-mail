@@ -1,0 +1,21 @@
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+// The guide's blue tag, until the chip is built.
+.tag {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--color-label-blue-bg);
+  color: var(--color-label-blue-fg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--icon-size);
+}
+.tile {
+  padding: var(--space-3);
+  border: var(--line) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+}

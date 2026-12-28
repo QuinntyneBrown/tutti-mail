@@ -1,0 +1,4 @@
+{
+  "variants": ["container", "grid", "stack", "cluster", "columns", "wrapping", "all"],
+  "states": ["default"]
+}

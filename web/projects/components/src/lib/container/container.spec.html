@@ -1,0 +1,12 @@
+@if (native()) {
+  <ul tmContainer [variant]="variant()" [columns]="columns()">
+    <li><button type="button">Archive</button></li>
+    <li><button type="button">Label</button></li>
+  </ul>
+} @else {
+  <tm-container [variant]="variant()" [columns]="columns()">
+    <button type="button">Inbox</button>
+    <button type="button">Starred</button>
+    <button type="button">Sent</button>
+  </tm-container>
+}

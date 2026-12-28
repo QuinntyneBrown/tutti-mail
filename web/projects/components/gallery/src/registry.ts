@@ -12,6 +12,7 @@ export const registry: Readonly<Record<string, () => Promise<StoryModule>>> = {
   'avatar': () => import('./stories/avatar/avatar.stories'),
   'badge': () => import('./stories/badge/badge.stories'),
   'button': () => import('./stories/button/button.stories'),
+  'container': () => import('./stories/container/container.stories'),
   'divider': () => import('./stories/divider/divider.stories'),
   'icon': () => import('./stories/icon/icon.stories'),
   'inline-message': () => import('./stories/inline-message/inline-message.stories'),
