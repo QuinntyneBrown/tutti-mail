@@ -93,7 +93,9 @@
       e.preventDefault();
       const form = e.target;
       if (form.matches('.search')) {
-        openPage('search', form.querySelector('input').value ? 'default' : 'empty');
+        // An empty search is a cleared one, which returns to the Inbox (L2-039).
+        if (form.querySelector('input').value.trim()) openPage('search');
+        else openPage('inbox');
         return;
       }
       go(form.action);
@@ -118,6 +120,18 @@
       cursor.classList.add('row--cursor'); cursor.querySelector('.row__link')?.focus(); cursor.scrollIntoView({ block: 'nearest' });
     };
     const isDraft = (row) => !!row?.querySelector('.row__draft');
+    // Marking the open conversation unread closes it and returns to the list (L2-040).
+    const closeReader = () => {
+      if ($('meta[name="mock:screen"]').content === 'conversation') return openPage('inbox', 'idle');
+      $('.row--open')?.classList.remove('row--open');
+      const pane = $('.pane');
+      pane.className = 'pane pane--idle';
+      pane.innerHTML = '<div class="idle"><p>Pick a conversation to read it here</p></div>';
+    };
+    const toggleRead = (row, unread) => {
+      if (!row) return;
+      if (row.classList.toggle('row--unread', unread) && row.classList.contains('row--open')) closeReader();
+    };
     // A discarded draft and a message deleted for good cannot be brought back, so neither offers Undo.
     const leave = (target, verb) => {
       if (!target || target.classList.contains('row--gone')) return;
@@ -179,11 +193,12 @@
       if (name === 'Delete for good') return leave(row, 'deleted');
       if (name === 'Not spam') return leave(row, 'moved to Inbox');
       if (/^Bin/.test(name)) return leave(row, 'moved to the bin');
-      if (/^Mark/.test(name)) return row?.classList.toggle('row--unread');
+      if (/^Mark unread/.test(name)) return toggleRead($('.row--open'), true);
+      if (/^Mark/.test(name)) return toggleRead(row);
       if (/^Label/.test(name)) return openDialog('apply-label');
       if (/^More/.test(name)) return openDialog('more');
       if (/^Manage /.test(name)) return openDialog('account-menu', name === 'Manage Quinntyne' ? 'owner' : name === 'Manage Priya Raman' ? 'disabled' : 'default');
-      if (/^Reply|^Forward/.test(name)) return openDialog('compose',name === 'Forward' ? 'forward' : 'reply');
+      if (/^Reply|^Forward/.test(name)) return openDialog('compose',{ Forward: 'forward', 'Reply all': 'reply-all' }[name] || 'reply');
       if (/^Edit /.test(name)) return openPage('labels','edit');
       if (/^Delete /.test(name)) return openPage('labels','confirm');
       if (/^Remove /.test(name)) return t.closest('.file,.person')?.remove();
@@ -251,7 +266,7 @@
         '!': () => unlessDraft('marked as spam'), a: () => openDialog('compose','reply-all'),
         Escape: () => $('.pane__back')?.click(),
         z: () => last ? undo() : $('.toast__action')?.click(),
-        s: () => cursor?.querySelector('.row__star').click(), x: () => cursor?.querySelector('.row__pick').click(), u: () => cursor?.classList.toggle('row--unread'),
+        s: () => cursor?.querySelector('.row__star').click(), x: () => cursor?.querySelector('.row__pick').click(), u: () => toggleRead(cursor || $('.row--open'), cursor ? undefined : true),
         c: () => openDialog('compose'), r: () => openDialog('compose','reply'), f: () => openDialog('compose','forward'),
         l: () => openDialog('apply-label'), '/': () => { e.preventDefault(); $('.search__input')?.focus(); },
         '?': () => openDialog('shortcuts'),

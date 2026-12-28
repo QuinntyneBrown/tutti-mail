@@ -45,6 +45,25 @@ await step('L2-038: Select all ticks every loaded row and needs a list', async (
   await page.getByRole('heading', { name: '12 selected' }).waitFor();
   assert.equal(await page.locator('.row__pick[aria-checked="true"]').count(), 12);
 });
+await step('L2-044: Reply all under a conversation opens a reply to everyone', async (page) => {
+  await page.goto(at('conversation'));
+  await page.getByRole('button', { name: 'Reply all', exact: true }).click();
+  await page.waitForURL(/\/compose\/reply-all\.html/);
+});
+await step('L2-040: marking the open conversation unread returns to the list', async (page) => {
+  await page.goto(at('conversation'));
+  assert.equal(await page.locator('.row--open.row--unread').count(), 0, 'an opened conversation is read');
+  await page.getByRole('button', { name: 'Mark unread (U)' }).click();
+  await page.waitForURL(/\/inbox\/idle\.html/);
+  await page.goto(at('search'));
+  await page.keyboard.press('u');
+  assert.equal(await page.locator('.row--open').count(), 0);
+});
+await step('L2-039: searching for nothing returns to the Inbox', async (page) => {
+  await page.goto(at('inbox'));
+  await page.getByRole('searchbox', { name: 'Search mail' }).press('Enter');
+  await page.waitForURL(/\/inbox\/default\.html\?/);
+});
 await step('L2-032: deleting for good offers no Undo', async (page) => {
   await page.goto(at('bin'));
   await page.locator('.row').first().hover();

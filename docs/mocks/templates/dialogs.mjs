@@ -50,7 +50,7 @@ Quinntyne
 From: Sam Okafor <sam@home.arpa>
 Date: 27 December 2026, 06:05
 Subject: Furnace filter and the thermostat schedule
-To: quinntyne@home.arpa
+To: quinntyne@home.arpa, avery@home.arpa
 
 I swapped the filter and attached the new schedule. Weekends start an hour later now.` : `Thank you for doing the filter.
 
