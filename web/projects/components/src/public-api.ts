@@ -1,6 +1,7 @@
 /** The public API of @tutti-mail/components. */
 export * from './lib/avatar/avatar';
 export * from './lib/avatar/avatar-group';
+export * from './lib/badge/badge';
 export * from './lib/button/button';
 export * from './lib/divider/divider';
 export * from './lib/icon/icon';

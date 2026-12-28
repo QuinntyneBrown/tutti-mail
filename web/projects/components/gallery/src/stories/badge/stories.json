@@ -1,0 +1,4 @@
+{
+  "variants": ["neutral", "info", "success", "warning", "danger", "solid", "count", "wrapping", "all"],
+  "states": ["default"]
+}

@@ -82,7 +82,7 @@ reached by hovering or tabbing.
 | list | Simple, Two lines, Avatar, Interactive, Dividers | selected | Tab visits actions. J and K move through messages when shortcuts are enabled. | – | – | open |
 | description-list | Horizontal, Vertical | – | Read each term before its value. Tab reaches copy actions only. | – | – | open |
 | avatar | Image, Initials, Icon, Group, Status | – | Keep decorative portraits outside the tab order. | `src/lib/avatar/avatar.spec.ts` (11), `avatar-group.spec.ts` (2) | [stories](gallery/src/stories/avatar/avatar.stories.html) | done |
-| badge | Neutral, Info, Success, Warning, Danger, Solid, Count | – | Expose the status as text without adding a tab stop. | – | – | open |
+| badge | Neutral, Info, Success, Warning, Danger, Solid, Count | – | Expose the status as text without adding a tab stop. | `src/lib/badge/badge.spec.ts` (4) | [stories](gallery/src/stories/badge/badge.stories.html) | done |
 | chip | Filter, Removable, Static | selected | Space toggles a filter. Enter on Remove deletes that recipient and returns focus. | – | – | open |
 | code-block | Inline, Block, Copy | copied | Tab reaches Copy. Enter copies exactly the visible value and announces success. | – | – | open |
 | timeline | Activity, Unread | read | Read events as an ordered list. Tab reaches linked events only. | – | – | open |
@@ -150,3 +150,6 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
    app picks among all nine. Reading: all nine, from the tokens.
 9. **The avatar guide ignores sizes for pictures**: its Image examples, including Md and Lg under Sizes, are
    all `avatar--sm`. Reading: every variant takes every size, and `md` is the default.
+10. **A long badge cannot fit a phone.** `.badge` is `white-space: nowrap`, so a label wider than its row
+    overflows, against the guide's "Do not clip the optional count at the phone edge". Reading: a badge is never
+    squeezed by its row, so short labels stay whole; only a label wider than its container wraps.

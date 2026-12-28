@@ -1,0 +1,18 @@
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.row--nowrap {
+  flex-wrap: nowrap;
+}
+.row--nowrap > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

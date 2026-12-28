@@ -1,0 +1,25 @@
+<div class="column">
+  @for (example of examples; track example[0]) {
+    @if (shows(example[0])) {
+      <div class="row">
+        <tm-badge [variant]="example[0]">{{ example[1] }}</tm-badge>
+      </div>
+    }
+  }
+  @if (story() === 'wrapping') {
+    <div class="row">
+      Thermostat schedule on another computer
+      @for (example of examples; track example[0]) {
+        <tm-badge [variant]="example[0]">{{ example[1] }}</tm-badge>
+      }
+    </div>
+    <div class="row row--nowrap">
+      <span>quinntyne.and.a.very.long.unbroken.address.for.another.computer@home.arpa</span>
+      <tm-badge variant="count">128 unread</tm-badge>
+    </div>
+    <tm-badge variant="warning">
+      Expires after the thermostat schedule has been checked from another computer at home
+    </tm-badge>
+    <tm-badge variant="info">quinntyne.and.a.very.long.unbroken.address.for.another.computer@home.arpa</tm-badge>
+  }
+</div>
