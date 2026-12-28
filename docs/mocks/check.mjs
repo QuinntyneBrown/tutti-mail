@@ -108,6 +108,22 @@ await step('L2-042: a refused or empty recipient list keeps the message open', a
     assert.ok(await page.locator('#to-help').isVisible());
   }
 });
+await step('L2-042: a corrected or typed address sends, and a wrong one is still refused', async (page) => {
+  const send = () => page.locator('.composer__foot button[type="submit"]').click();
+  for (const [state, remove] of [['invalid', 'friend@example.com'], ['unknown-recipient', 'casey@home.arpa'], ['forward'], ['missing-recipient']]) {
+    await page.goto(at('compose', state));
+    if (remove) await page.locator(`[aria-label="Remove ${remove}"]`).click();
+    for (const wrong of ['friend@example.com', 'casey']) {
+      await page.locator('#to').fill(wrong);
+      await send();
+      assert.match(page.url(), new RegExp(`/compose/${state}\\.html`), `${state} ${wrong}`);
+      assert.ok((await page.locator('#to-help').innerText()).includes(wrong), `${state} names ${wrong}`);
+    }
+    await page.locator('#to').fill('sam');
+    await send();
+    await page.waitForURL(/mail-toast\/with-action\.html/);
+  }
+});
 await step('L2-043: removing the file that did not upload frees Send', async (page) => {
   for (const state of ['attach', 'upload-failed']) {
     await page.goto(at('compose', state));

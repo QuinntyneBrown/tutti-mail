@@ -31,10 +31,10 @@ function compose(state) {
   const forwarding = state.startsWith('forward');
   const replying = state.startsWith('reply');
   const blank = state === 'new';
-  const person = (p, cls = '', name = p.name) => `<span class="person${cls}">${avatar(p, 'avatar--xs')}<span class="person__name">${name}</span>${btn('x', 'Remove ' + name.split(' ')[0])}</span>`;
+  const person = (p, cls = '', name = p.name, mark = '') => `<span class="person${cls}"${mark}>${avatar(p, 'avatar--xs')}<span class="person__name">${name}</span>${btn('x', 'Remove ' + name.split(' ')[0])}</span>`;
   const to = {
-    invalid: () => person({name:'friend@example.com', tone:'grey'}, ' person--outside'),
-    'unknown-recipient': () => person({name:'casey@home.arpa', tone:'grey'}),
+    invalid: () => person({name:'friend@example.com', tone:'grey'}, ' person--outside', 'friend@example.com', ' data-refused'),
+    'unknown-recipient': () => person({name:'casey@home.arpa', tone:'grey'}, '', 'casey@home.arpa', ' data-refused'),
     'reply-all': () => person(D.people.sam) + person(D.people.avery),
   }[state]?.() ?? (['forward','forward-failed','suggest','missing-recipient','new'].includes(state) ? '' : person(D.people.sam));
   const copies = state === 'copies';

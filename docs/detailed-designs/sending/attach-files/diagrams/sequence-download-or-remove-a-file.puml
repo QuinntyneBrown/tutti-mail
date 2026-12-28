@@ -18,8 +18,10 @@ skinparam maxMessageSize 225
 skinparam sequenceBoxPadding 8
 hide footbox
 actor "Mail user" as p
+actor "Script operator" as o
 box "Frontend — Web app" #E0F2FE
   participant "Composer" as f
+  participant "API client" as g
 end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "MailEndpoints" as a
@@ -33,14 +35,22 @@ box "Backend — Mail storage" #FFF4E5
   database "File store" as t
 end box
 
-p -> f : Choose a file action
-f -> a : Request attachment by ID
+alt Remove a file in the composer
+p -> f : Remove
+f -> f : Take it out of the draft
+note over f, t : No DELETE. The unused upload expires at\nmaintenance once older than 24 hours [L2-026]
+else Download, or delete an upload through the API
+p -> f : Download a file
+f -> a : GET attachment by ID
+o -> g : Delete an upload
+g -> a : DELETE attachment by ID
 a -> b : Resolve account and file
 b -> s : Check entry or upload ownership
 s --> b : Matching metadata or absent
 alt No access
 b --> a : Missing [L2-026]
 a --> f : 404
+a --> g : 404
 else Download delivered file
 b -> t : Read message
 b -> c : Decode part
@@ -53,11 +63,11 @@ b --> a : Name and content
 a --> f : Inert attachment download
 else Delete referenced upload
 b --> a : In use
-a --> f : 409 in_use
+a --> g : 409 in_use
 else Delete unused upload
 b -> s : Remove record
 b -> t : Delete file
-a --> f : 204
+a --> g : 204
 end
-f --> p : Show result
+end
 @enduml

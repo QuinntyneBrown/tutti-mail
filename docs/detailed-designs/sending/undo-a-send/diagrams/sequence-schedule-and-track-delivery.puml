@@ -37,14 +37,21 @@ end box
 p -> f : Send draft
 f -> g : Send saved revision
 g -> a : POST draft send with key
-a -> b : Choose delay [L2-027]
+a -> b : Look up the key, check the revision,\nchoose the delay [L2-027]
+alt Stale revision
+b --> a : Conflict [L2-025]
+a --> g : 409, nothing sent
+else Delay outside 0 to 30 seconds
+b --> a : Invalid
+a --> g : 400
+else Accepted
 b -> c : Accept for scheduled time
 c -> s : Store pending submission
 c -> t : Hide draft
 c --> b : Submission
 b --> a : Pending
 a --> g : 202 and ID
-g --> f : Show countdown
+g --> f : Show countdown with Undo\nif the delay is positive
 loop While pending
 g -> a : GET submission
 a -> c : Get by account and ID
@@ -59,5 +66,6 @@ f --> p : Confirm send
 else Failed (allowed by the API, not set today)
 g --> f : Error
 f --> p : Say it was not sent and is in Drafts
+end
 end
 @enduml

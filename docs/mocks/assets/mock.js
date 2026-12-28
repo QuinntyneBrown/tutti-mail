@@ -130,9 +130,17 @@
       // A refused or empty recipient list keeps the message open and names the problem (L2-016, L2-042).
       if (form.matches('.composer__sheet')) {
         const to = form.querySelector('#to'), help = form.querySelector('#to-help');
-        const empty = !form.querySelector('.person');
-        if (empty || to.getAttribute('aria-invalid')) {
-          if (empty) help.querySelector('span').textContent = 'Enter at least one recipient.';
+        // Typed words count as recipients, and taking off the refused address frees Send.
+        const typed = [...form.querySelectorAll('#to, #cc, #bcc')].flatMap((box) => box.value.split(/[,;\s]+/)).filter(Boolean)
+          .map((part) => (part.includes('@') ? part : `${part}@home.arpa`).toLowerCase());
+        const outside = typed.find((address) => !address.endsWith('@home.arpa'));
+        const unknown = typed.find((address) => !/^(quinntyne|sam|avery|priya|morgan|tutti)@/.test(address));
+        const empty = !typed.length && !form.querySelector('.person');
+        if (empty || outside || unknown || form.querySelector('.person[data-refused]')) {
+          const words = help.querySelector('span');
+          if (empty) words.textContent = 'Enter at least one recipient.';
+          else if (outside) words.textContent = `${outside} is outside your home. This server only sends to addresses ending in @home.arpa. Remove it to send.`;
+          else if (unknown) words.textContent = `No one on M5 uses ${unknown}. Check the spelling.`;
           help.hidden = false;
           to.setAttribute('aria-invalid', 'true');
           to.setAttribute('aria-describedby', 'to-help');

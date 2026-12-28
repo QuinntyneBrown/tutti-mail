@@ -55,12 +55,12 @@ a --> f : Refuse sign-in, or 421 and close on the tenth failure
 else Authenticated
 a --> f : Signed in
 f -> a : MAIL FROM
-a -> b : Recheck token [L2-018]
+a -> b : Check declared size, then recheck token [L2-018]
 b --> a : Current identity or none
-alt Token revoked
-a --> f : 530 and close
-else Declared size over the limit
+alt Declared size over the limit
 a --> f : 552 [L2-020]
+else Token revoked
+a --> f : 530 and close
 else Sender is not the account
 a --> f : 553 [L2-017]
 else Valid

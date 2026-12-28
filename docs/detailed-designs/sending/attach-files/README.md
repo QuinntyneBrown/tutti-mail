@@ -6,13 +6,13 @@ An upload is a file held for one writer before delivery. An inline picture is an
 
 ## Description
 
-`Composer` accepts selected and dropped files. It inserts PNG, JPEG, GIF and WebP pictures into the editor. `Compose.addFiles` limits the combined file bytes to 25 MiB. Pending or failed uploads block sending, and the composer says what to do. An addition that would pass the limit is named and skipped.
+`Composer` accepts selected and dropped files and lists them as attachments, pictures included. Only a pasted picture, or one chosen with Insert image, goes into the editor, and only as PNG, JPEG, GIF or WebP. `Compose.addFiles` limits the combined file bytes to 25 MiB. Pending or failed uploads block sending, and the composer says what to do. An addition that would pass the limit is named and skipped.
 
 `POST /api/v1/attachments` accepts a multipart `file` and returns 201 with its ID, name, media type, size and content ID. A request without a file returns 400; a file over the message limit returns 413. `Attachments.Upload` stores bytes under a generated name. `Mime.SafeName` strips path components and controls from the display name; a name of only dots becomes `attachment`. The inline flag requests a content ID.
 
 `Attachments.Read` checks ownership of an upload or the presence of the delivered message in the account. The endpoint sends bytes as an attachment with `nosniff` and a sandbox policy.
 
-`DeleteUpload` removes an unused upload at once. It returns 409 `in_use` for one held by a draft or pending submission. Maintenance removes unused uploads older than 24 hours. After delivery, readers retrieve parts from the stored message.
+Removing a file in the composer only takes it out of the draft: the web app does not call `DELETE`. `DeleteUpload`, at `DELETE /api/v1/attachments/{id}`, removes an unused upload at once. It returns 409 `in_use` for one held by a draft or pending submission. Maintenance removes unused uploads older than 24 hours. After delivery, readers retrieve parts from the stored message.
 
 **Implementation** · [Attachments.cs](../../../../server/src/TuttiMail.Server/Mail/Attachments.cs) · [MailEndpoints.cs](../../../../server/src/TuttiMail.Server/Api/MailEndpoints.cs) · [Mime.cs](../../../../server/src/TuttiMail.Server/Mail/Mime.cs) · [Housekeeping.cs](../../../../server/src/TuttiMail.Server/Mail/Housekeeping.cs) · [compose.ts](../../../../web/src/app/core/compose.ts) · [composer.ts](../../../../web/src/app/composer/composer.ts)
 
