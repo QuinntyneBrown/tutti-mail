@@ -13,11 +13,14 @@ skinparam classAttributeIconSize 0
 hide empty members
 title Class structure — Install and reconnect the web app
 
-class "LiveEvents" as type_Events {
-  +start(): void
-  +stop(): void
-  -schedule(): void
-  -apply(): void
+class "App" as type_App {
+  +unreachable: WritableSignal<boolean>
+  +retry(): void
+}
+
+class "Api" as type_Api {
+  +get<T>(url: string, query?: Query): Promise<T>
+  -send<T>(method: string, url: string, body?: unknown): Promise<T>
 }
 
 class "Connection" as type_Connection {
@@ -29,6 +32,13 @@ class "Connection" as type_Connection {
   +check(): Promise<void>
 }
 
+class "LiveEvents" as type_Events {
+  +start(): void
+  +stop(): void
+  -schedule(): void
+  -apply(): void
+}
+
 class "SessionStore" as type_Session {
   +account: WritableSignal<Account or null>
   +start(): Promise<void>
@@ -36,11 +46,27 @@ class "SessionStore" as type_Session {
   +signOut(): Promise<void>
 }
 
+class "LabelStore" as type_Labels {
+  +all: WritableSignal<Label[]>
+  +load(): Promise<void>
+}
+
 class "MailStore" as type_Mail {
   +rows: WritableSignal<Row[]>
   +open(view: View): Promise<void>
   +loadMore(): Promise<void>
-  +refresh(changed: ReadonlySet<string>): Promise<void>
+  +refresh(changed?: ReadonlySet<string>): Promise<void>
+}
+
+class "Threads" as type_Threads {
+  +openId: WritableSignal<string or null>
+  +forgetAll(): void
+  +reload(): Promise<void>
+}
+
+class "Compose" as type_Compose {
+  +save(force?: boolean): Promise<void>
+  +restore(): void
 }
 
 class "ServerApp" as type_Server {
@@ -56,8 +82,13 @@ class "ServerOptions" as type_Opts {
   +{static} From(configuration: IConfiguration): ServerOptions
 }
 
-type_Events --> type_Connection : observes availability
+type_App --> type_Session : starts on load
+type_Api --> type_Connection : marks lost or reached
+type_Events --> type_Connection : registers onBack
 type_Events --> type_Session : reloads
+type_Events --> type_Labels : reloads
 type_Events --> type_Mail : refreshes
+type_Events --> type_Threads : reloads open thread
+type_Compose --> type_Connection : retries dirty draft onBack
 type_Server ..> type_Opts : configures listener from
 @enduml

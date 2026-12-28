@@ -6,24 +6,20 @@ The installed web app opens Inbox in its own window. Its manifest describes the 
 
 ## Description
 
-The Angular production build bundles Tutti Mail assets locally. `angular.json` warns above 360 kB of initial output. It fails above 400 kB initially, 700 kB across scripts or 10 kB for a single component stylesheet. Repository checks cover the product name and artwork.
+The Angular production build bundles Tutti Mail assets locally. `angular.json` warns above 360 kB of initial output and fails above 400 kB initially, 700 kB across all scripts or 10 kB for any component stylesheet. Scripts, fonts, styles and images load from no external origin. Repository checks verify that the app uses the Tutti Mail name and current logo everywhere, keeps no earlier logo in the app, mocks or brand files, and never uses Google's or Gmail's name, icons, colours or artwork.
 
-`ServerApp` serves the built files under the app's own origin. The content policy limits default resources to that origin and blocks objects and embedding. The manifest selects standalone display, `/inbox` and icons at 192 and 512 pixels, with a maskable 512 and an SVG. The page also links `favicon.ico` (16 to 256 pixels) and `favicon.svg` for the browser tab; the worker keeps both. All are drawn from [the brand files](../../../design/brand/).
+`ServerApp` serves the built files under the app's own origin with `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store` on `/api`, and a `Content-Security-Policy` that restricts `default-src` to `'self'` and sets `object-src 'none'` and `frame-ancestors 'none'`. `manifest.webmanifest` names `Tutti Mail`, selects `standalone` display starting at `/inbox`, and lists reachable `icon-192.png` (192×192), `icon-512.png` (512×512), maskable `icon-maskable-512.png` (512×512) and `app-icon.svg`. `index.html` also links `favicon.svg` and `favicon.ico` (containing 16, 24, 32, 48, 64 and 256 pixel PNGs, satisfying the 16, 32 and 48 pixel tab sizes); the service worker prefetches both. All icons come from [the brand files](../../../design/brand/).
 
 The Service and access and About screens in the mocks and Magic Patterns are explorations. The app has no such
 routes: an unknown address opens Inbox.
 
-`ngsw-config.json` prefetches the interface and loads media on demand. Navigation fallback excludes API paths and `/mcp`. The worker caches no mail API responses. When the app cannot load the session, as on a reload with no server, `App` replaces the whole window with
-“Can’t reach your mail server” and a Try again button that reloads. An open list keeps its loaded rows.
+`ngsw-config.json` prefetches the application shell (`index.html`, `theme.js`, `manifest.webmanifest`, `favicon.ico`, `favicon.svg`, CSS and JS bundles) and loads media on demand. `navigationUrls` excludes `!/api/**` and `!/mcp`, and the worker caches no `/api/` mail responses in Cache Storage. When `App` cannot load the startup session through `SessionStore.start()`, as on an offline reload, it replaces the window with “Can’t reach your mail server” and a **Try again** button (`App.retry`) that reloads the page. An already open mailbox keeps its loaded rows on screen.
 
-A request that gets no answer, or the browser going offline, calls `Connection.lost`, which schedules a check
-after three seconds. `check` requests `GET /api/v1/health` without a cache and schedules another while it fails.
-`reached` clears the retry and calls the registered recovery handlers to reload the account, labels and counts,
-list and open conversation.
+A failed `Api` request or a browser `offline` event calls `Connection.lost`, marking the app offline and scheduling `Connection.check` after three seconds. `check` requests `GET /api/v1/health` with `cache: 'no-store'` (also triggered immediately on a browser `online` event) and reschedules after three seconds while it fails. When `health` or an `Api` response succeeds, `Connection.reached` clears the timer, records `lastSync` and runs registered `onBack` handlers: `LiveEvents` restarts any closed `EventSource` and queues `resync` to reload `SessionStore` (signing out to `/signin` on 401), `LabelStore` counts, `MailStore` rows and any open `Threads` conversation, while `Compose` retries saving any dirty local draft.
 
-**Implementation** · [app.html](../../../../web/src/app/app.html) · [ServerApp.cs](../../../../server/src/TuttiMail.Server/ServerApp.cs) · [manifest.webmanifest](../../../../web/public/manifest.webmanifest) · [ngsw-config.json](../../../../web/ngsw-config.json) · [connection.ts](../../../../web/src/app/core/connection.ts) · [angular.json](../../../../web/angular.json)
+**Implementation** · [app.ts](../../../../web/src/app/app.ts) · [app.html](../../../../web/src/app/app.html) · [ServerApp.cs](../../../../server/src/TuttiMail.Server/ServerApp.cs) · [manifest.webmanifest](../../../../web/public/manifest.webmanifest) · [ngsw-config.json](../../../../web/ngsw-config.json) · [connection.ts](../../../../web/src/app/core/connection.ts) · [angular.json](../../../../web/angular.json)
 
-**Related checks** · [repository.test.mjs](../../../../tests/repository.test.mjs) · [live-and-installed.spec.ts](../../../../e2e/tests/live-and-installed.spec.ts)
+**Related checks** · [repository.test.mjs](../../../../tests/repository.test.mjs) · [brand.test.mjs](../../../../tests/brand.test.mjs) · [live-and-installed.spec.ts](../../../../e2e/tests/live-and-installed.spec.ts)
 
 ## Requirements
 
@@ -55,7 +51,7 @@ The installable resources come from the same host as the mailbox API.
 
 ### Components
 
-The worker handles interface files. `Connection` tests the live service independently of the asset cache.
+The worker caches interface files while excluding `/api/` and `/mcp`. `App` handles offline startup and `Connection` probes the live service independently of the asset cache.
 
 ![Components for install and reconnect the web app](diagrams/c4-component.png)
 
@@ -63,7 +59,7 @@ The worker handles interface files. `Connection` tests the live service independ
 
 ### Class structure
 
-`LiveEvents` uses `Connection` and coordinates the account and list stores that reload after an outage.
+`App` guards initial startup, `Api` reports reachability to `Connection`, and `LiveEvents` and `Compose` recover account, mail and draft state when the server returns.
 
 ![Class structure for install and reconnect the web app](diagrams/class-structure.png)
 
@@ -71,7 +67,7 @@ The worker handles interface files. `Connection` tests the live service independ
 
 ### Behaviour — Install a production build
 
-Build budgets bound the shipped files. The worker caches the interface separately from mailbox requests.
+Build budgets bound the shipped files. The worker prefetches the same-origin interface and icons separately from mailbox API requests.
 
 ![Behaviour — Install a production build for install and reconnect the web app](diagrams/sequence-install-a-production-build.png)
 
@@ -79,7 +75,7 @@ Build budgets bound the shipped files. The worker caches the interface separatel
 
 ### Behaviour — Recover the current view
 
-An offline tab can retain its in-memory rows. Recovery fetches fresh server data.
+An offline reload shows the unreachable screen without cached mail, while an open offline tab retains its in-memory rows and refreshes on reconnection.
 
 ![Behaviour — Recover the current view for install and reconnect the web app](diagrams/sequence-recover-the-current-view.png)
 

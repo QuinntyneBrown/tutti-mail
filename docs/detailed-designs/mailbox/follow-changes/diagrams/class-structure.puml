@@ -14,10 +14,26 @@ hide empty members
 title Class structure — Follow mailbox changes
 
 class "LiveEvents" as type_Events {
+  +onSubmission(listener: (id: string) => void): void
   +start(): void
   +stop(): void
   -schedule(): void
   -apply(): void
+}
+
+class "Connection" as type_Conn {
+  +online: WritableSignal<boolean>
+  +onBack(run: () => void): void
+  +check(): Promise<void>
+}
+
+class "SessionStore" as type_Session {
+  +account: WritableSignal<Account or null>
+  +settings: Signal<Settings>
+  +me: Signal<string>
+  +onEnd(run: () => void): void
+  +update(change: AccountChange): Promise<void>
+  +reload(): Promise<void>
 }
 
 class "Notifications" as type_Notices {
@@ -33,9 +49,22 @@ class "SettingsNotifications" as type_Settings {
 
 class "MailStore" as type_Mail {
   +rows: WritableSignal<Row[]>
-  +open(view: View): Promise<void>
-  +loadMore(): Promise<void>
-  +refresh(changed: ReadonlySet<string>): Promise<void>
+  +loaded: WritableSignal<boolean>
+  +loading: WritableSignal<boolean>
+  +forgetOthers(): void
+  +refresh(changed?: ReadonlySet<string>): Promise<void>
+}
+
+class "LabelStore" as type_Labels {
+  +all: WritableSignal<Label[]>
+  +load(): Promise<void>
+}
+
+class "Threads" as type_Threads {
+  +openId: WritableSignal<string or null>
+  +changed(ids: Set<string>): Promise<void>
+  +forgetAll(): void
+  +reload(): Promise<void>
 }
 
 class "EventStream" as type_Stream {
@@ -48,15 +77,32 @@ class "EventHub" as type_Updates {
   +Changes(accountId: string): Task
 }
 
+class "AccountStore" as type_Accounts {
+  +FindSession(secret: string): Caller?
+  +FindToken(secret: string): Caller?
+}
+
+class "Housekeeping" as type_Clean {
+  +Run(fileAge: TimeSpan): void
+}
+
 class "MailEvent" as type_Change {
   +Seq: long
   +Type: string
   +Data: string
 }
 
+type_Events --> type_Conn : probes and recovers with
+type_Events --> type_Session : reloads and stops on end
 type_Events --> type_Notices : reports arrivals to
 type_Events --> type_Mail : refreshes
+type_Events --> type_Labels : reloads counts
+type_Events --> type_Threads : reloads open thread
 type_Settings --> type_Notices : asks permission through
+type_Settings --> type_Session : saves setting through
+type_Notices --> type_Session : reads setting and address
 type_Stream ..> type_Updates : waits on
+type_Stream ..> type_Accounts : verifies session or token
 type_Stream ..> type_Change : streams
+type_Clean ..> type_Change : deletes older than 24 h
 @enduml

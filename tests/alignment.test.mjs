@@ -369,3 +369,29 @@ test('the account and session classes name every field of the contract', () => {
   fails(accountDiagram('  +Id: string'), /Account is missing settings/);
   assert.doesNotMatch(run(accountDiagram('  +Id: string\n  +Settings: Settings')).errors.join('\n'), /is missing/);
 });
+
+test('notification switches, Undo toast markers and contract event types stay aligned', () => {
+  const unsupported = (attrs) => ({ 'docs/mocks/pages/notifications/unsupported.html': `<button type="button" role="switch" ${attrs}></button>` });
+  const unsupportedManifest = {
+    'docs/mocks/manifest.json': JSON.stringify({ screens: [
+      { id: 'inbox', kind: 'page', requirements: ['L2-001'] },
+      { id: 'about', kind: 'page', requirements: ['L2-002'] },
+      { id: 'notifications', kind: 'page', requirements: ['L2-001'], states: ['unsupported', 'blocked'] },
+      { id: 'mail-toast', kind: 'notification', requirements: ['L2-001'], states: ['info'] },
+    ] }),
+  };
+  fails({ ...unsupportedManifest, ...unsupported('aria-checked="false"') }, /unsupported notification switch must be off and disabled/);
+  assert.doesNotMatch(run({ ...unsupportedManifest, ...unsupported('aria-checked="false" disabled') }).errors.join('\n'), /unsupported notification switch/);
+
+  fails({ ...unsupportedManifest, 'docs/mocks/pages/notifications/blocked.html': '<button type="button" role="switch" aria-checked="false"></button>' }, /notification switch must stay off/);
+  assert.doesNotMatch(run({ ...unsupportedManifest, 'docs/mocks/pages/notifications/blocked.html': '<button type="button" role="switch" aria-checked="false" data-stays-off></button>' }).errors.join('\n'), /notification switch must stay off/);
+
+  fails({ ...unsupportedManifest, 'docs/mocks/notifications/mail-toast/info.html': '<a class="toast__action" href="x" data-undo>View</a><template></template>' }, /must not carry data-undo/);
+  fails({ ...unsupportedManifest, 'docs/mocks/notifications/mail-toast/info.html': '<a class="toast__action" href="x">Undo<kbd>Z</kbd></a><template></template>' }, /is missing data-undo/);
+
+  const eventsContract = 'components:\n  schemas:\n    Event:\n      type: object\n      properties:\n        type:\n          type: string\n          enum: [message.created, resync]\n';
+  fails({
+    'docs/api/openapi.yaml': eventsContract,
+    'docs/detailed-designs/mailbox/follow-changes/README.md': '# Follow\nOnly `message.created`.\n## Requirements\n| L2 ID | Requirement |\n| --- | --- |\n| `L2-001` | First |\n',
+  }, /missing event type resync/);
+});

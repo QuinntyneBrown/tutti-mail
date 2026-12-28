@@ -20,6 +20,8 @@ hide footbox
 actor "Signed-in reader" as p
 box "Frontend — Web app" #E0F2FE
   participant "LiveEvents" as f
+  participant "Connection" as k
+  participant "SessionStore" as u
 end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "EventStream" as a
@@ -29,46 +31,66 @@ box "Backend — Tutti Mail API" #D1FADF
 end box
 box "Backend — TuttiMail.Server logic" #ECFDF3
   participant "EventHub" as b
+  participant "AccountStore" as d
+  participant "Housekeeping" as m
 end box
 box "Backend — Mail database" #FFF4E5
   database "events" as s
 end box
 
 p -> f : Open or return to mailbox
-f -> a : GET /api/v1/events with optional Last-Event-ID
+f -> a : GET /api/v1/events (session or mail.read, optional Last-Event-ID)
 a -> s : Read sequence bounds [L2-037]
 s --> a : Oldest and newest
-alt New stream without a position
-a --> f : Open stream at newest sequence
-f -> h : Refresh mailbox and counts
-h --> f : Include deliveries during connection
-else Invalid or outside retention
-a --> f : resync with current position
-f -> h : Reload current mailbox
+alt New stream without Last-Event-ID
+a --> f : ": connected" at newest sequence
+f -> h : onopen: refresh mailbox and label counts [L2-037]
+h --> f : Deliveries during connection (older replies cannot overwrite newer)
+else Invalid, expired or future Last-Event-ID
+a --> f : ": connected" + resync at newest sequence
+f -> u : GET /api/v1/session
+u -> c : Reload account
+c --> u : Session
+f -> h : Reload label counts, mailbox and open thread
 h --> f : Current data
-else Valid position
-a -> s : Read later events for account
+else Retained Last-Event-ID
+a -> d : Verify active session or mail.read token
+d --> a : Valid caller
+a -> s : Read up to 500 later events for account
 s --> a : Ordered batch
-a --> f : Replay changes
+a --> f : Replay changes (clears onopen once lastEventId arrives)
 end
-a -> b : Wait for account signal
+a -> b : Wait for account signal (15 s heartbeat)
 alt Change committed
 b --> a : Wake reader
-a -> s : Read next events
+a -> d : Verify session or token still active
+d --> a : Valid
+a -> s : Read up to 500 next events
 s --> a : Batch
-a --> f : Send changes
+a --> f : Stream event (< 2 s on loopback) [L2-037]
 f -> f : Collect changes for 60 ms
-f -> h : Refresh rows, counts and open threads
+f -> h : Refresh affected rows, counts and open threads
 h --> f : Current view
-f --> p : Show changes
-else Idle for 15 seconds
-a --> f : Keep-alive comment
-else Session ended or token revoked
+f --> p : Update view without reload
+else Idle for 15 seconds / hourly maintenance
+a --> f : ": keep-alive" comment [L2-037]
+m -> s : Delete events older than 24 hours [L2-037]
+else Session ended, token revoked or network lost
+a -> d : Verify session or token
+d --> a : Null (or connection drops)
 a --> f : Close the stream
-f -> v : GET /api/v1/health
-v --> f : Healthy
-f -> c : GET /api/v1/session
-c --> f : 401
-f --> p : Sign in page
+f -> k : check()
+k -> v : GET /api/v1/health (no-store)
+alt Server healthy (session ended)
+v --> k : 200 ok
+f -> u : reload()
+u -> c : GET /api/v1/session
+c --> u : 401 unauthenticated
+u --> p : Navigate to /signin
+else Server unreachable
+v --> k : Network failure
+k -> k : Retry GET /api/v1/health every 3 s until 200 ok
+k -> f : onBack: restart closed EventSource and queue resync
+end
 end
 @enduml

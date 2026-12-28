@@ -29,14 +29,14 @@ box "Backend — App files" #FFF4E5
   database "Web output" as s
 end box
 
-p -> f : Install published web app
-f -> a : Request app and manifest
-a -> s : Read local production output within budgets [L2-070]
-s --> a : Manifest, bundles and icons
-a --> f : Same-origin assets and content policy [L2-045]
-f -> g : Install worker
-g -> a : Prefetch interface
-a --> g : Local assets
-g --> f : Ready for standalone launch [L2-050]
-f --> p : Open Inbox
+p -> f : Open and install Tutti Mail
+f -> a : Request app, manifest.webmanifest and tab icons
+a -> s : Read local build within budgets (<= 360/400 kB initial, 700 kB scripts, 10 kB style) [L2-070]
+s --> a :Tutti Mail manifest (standalone, /inbox, 192 & 512 px icons), bundles, favicon.svg & favicon.ico (16/32/48 px)
+a --> f : Same-origin assets + CSP (default-src 'self'; object-src 'none'; frame-ancestors 'none') [L2-045]
+f -> g : Register ngsw-config.json worker
+g -> a : Prefetch shell, theme.js, manifest and favicons (exclude /api/** and /mcp; cache no /api/)
+a --> g : Local interface assets
+g --> f : Ready for standalone launch at /inbox [L2-050]
+f --> p : Open Tutti Mail in standalone window
 @enduml

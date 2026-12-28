@@ -7,30 +7,46 @@ A server-sent event is a small update on an open web connection. Each event has 
 ## Description
 
 `EventHub.Add` records an event in the same transaction as its change. `Signal` wakes waiting readers.
-`GET /api/v1/events` needs a session or an app token with `mail.read`. `EventStream` reads up to 500 later events
-for the account at a time, and ends the stream when the session ends or the token is revoked. It sends an idle
-comment every 15 seconds. Maintenance retains events for 24 hours.
+`GET /api/v1/events` needs a session or an app token with `mail.read`. `EventStream` writes an initial
+`: connected` comment, reads up to 500 later events for the account at a time, and checks `AccountStore` on each
+wake so the stream closes at once when the session ends or the token is revoked. It sends a `: keep-alive`
+comment every 15 seconds while idle. `Housekeeping` retains events for 24 hours.
 
-A new stream starts at the latest sequence. A retained `Last-Event-ID` resumes after that number. A malformed, future or expired position triggers `resync` so the client can reload. `LiveEvents` collects changes for 60 ms and refreshes affected rows, counts and open threads. The loopback check expects a new message event within two seconds.
+The contract defines eight event types: `message.created`, `message.updated` and `message.deleted` (with
+`messageId` and `conversationId`), `labels.changed`, `drafts.changed` (with `draftId`), `submission.updated`
+(with `submissionId`), `account.updated` and `resync`. A new stream starts at the latest sequence. A retained
+`Last-Event-ID` resumes after that number. A malformed, future or expired position triggers `resync` at the
+current sequence so the client reloads its session, label counts, current mailbox and open thread. `LiveEvents`
+collects changes for 60 ms and refreshes affected `MailStore` rows, `LabelStore` counts, open `Threads`,
+`SessionStore` account state and `onSubmission` listeners. The loopback check expects a `message.created` event
+within two seconds.
 
 The inbox can load before the first stream opens. A delivery in that interval falls before the stream's
-starting sequence. Once the stream opens, the tab reads the current mailbox and counts again. An older
-response cannot overwrite a newer result already on screen. This catch-up does not generate a desktop alert.
+starting sequence. On initial `onopen`—cleared once an event supplies `lastEventId`—the tab refreshes an active
+or loading mailbox and reloads label counts. An older response cannot overwrite a newer result already on
+screen. This catch-up does not generate a desktop alert.
 
-`Notifications.ask` requests permission only when the person turns the switch on in `SettingsNotifications`.
-Denial leaves alerts off and saves nothing. When the browser grants it, `PATCH /api/v1/account` saves
-`settings.notifications`; turning the switch off saves `false` without asking. A save that fails leaves the switch
-as it was and reports “Not saved.” in a toast. `arrived` does nothing unless the setting is on and permission is
-granted, and skips a visible focused tab. It reads `GET /api/v1/messages/{id}` and suppresses missing, read and
-self-sent mail. The notification uses the sender, subject and a message ID tag shared by tabs. Clicking it focuses the app and opens the conversation.
+Visiting Inbox or notification settings while alerts are off makes no permission request. `Notifications.ask`
+requests browser permission only when the person turns the switch on in `SettingsNotifications`. Denial leaves
+alerts off and saves nothing. When the browser grants it, `SessionStore.update` sends `PATCH /api/v1/account` to
+save `settings.notifications` (recording `account.updated` through `EventHub`); turning the switch off saves
+`false` without asking. A save that fails leaves the switch as it was and reports “Not saved.” in a `Toasts`
+error toast. `Notifications.arrived` does nothing unless the setting is on and permission is granted, and skips
+a visible focused tab before making any request. Otherwise it reads `GET /api/v1/messages/{id}` and suppresses
+missing, already-read and self-sent mail (`from.address === session.me()`). The notification shows the sender
+name or address, the subject (or `(no subject)`), `/icon-192.png` and a `tag` equal to the message ID so
+multiple tabs share one alert. Clicking it focuses the window, closes the alert and navigates to
+`/inbox/c/{conversationId}`.
 
 The switch shows on only while the setting is saved and this browser still grants permission. A denied permission shows how to
 allow it in the site settings. A browser without notifications disables the switch and says so.
 
-A lost stream asks `Connection` whether the server answers. If it answers, `LiveEvents` reloads the session, so
-a session that has ended signs the tab out. If it does not, `Connection` keeps checking; when the server is back,
-`LiveEvents` restarts a closed stream and reloads as for `resync`. A list change that is refused restores the rows and reports the error in a
-toast, as [Organize and remove mail](../organize-mail/README.md) describes.
+A lost stream asks `Connection.check` (`GET /api/v1/health` without cache) whether the server answers. If it
+answers, `LiveEvents` calls `SessionStore.reload` (`GET /api/v1/session`), so a session that has ended returns
+401 and signs the tab out to `/signin`. If it does not, `Connection` retries every three seconds; when the
+server is back, `Connection.onBack` restarts a closed `EventSource` and queues `resync`. A list change that is
+refused restores the rows and reports the error in a toast, as
+[Organize and remove mail](../organize-mail/README.md) describes.
 
 **Implementation** · [EventStream.cs](../../../../server/src/TuttiMail.Server/Api/EventStream.cs) · [EventHub.cs](../../../../server/src/TuttiMail.Server/Mail/EventHub.cs) · [events.ts](../../../../web/src/app/core/events.ts) · [notifications.ts](../../../../web/src/app/core/notifications.ts) · [settings-notifications.ts](../../../../web/src/app/settings-notifications/settings-notifications.ts)
 
@@ -65,7 +81,7 @@ The event stream identifies affected data. The app reads the latest contents ove
 
 ### Components
 
-`EventHub` wakes the stream. `LiveEvents` coordinates refreshes and delegates alerts to `Notifications`.
+`EventHub` wakes the stream. `LiveEvents` coordinates refreshes and recovery with `Connection` and `SessionStore`, and delegates alerts to `Notifications`.
 
 ![Components for follow mailbox changes](diagrams/c4-component.png)
 
@@ -73,7 +89,7 @@ The event stream identifies affected data. The app reads the latest contents ove
 
 ### Class structure
 
-`EventStream` reads ordered `MailEvent` records. The browser handles mailbox refresh and alert eligibility separately.
+`EventStream` reads ordered `MailEvent` records while `Housekeeping` prunes expired history. The browser coordinates view stores, connection state and opt-in alerts.
 
 ![Class structure for follow mailbox changes](diagrams/class-structure.png)
 
@@ -81,7 +97,7 @@ The event stream identifies affected data. The app reads the latest contents ove
 
 ### Behaviour — Resume an event stream
 
-A retained position allows precise catch-up. A gap outside retention triggers a fresh read. An ended session closes the stream, and the app signs the tab out.
+A retained position allows precise catch-up. A gap outside retention triggers a full resync. An ended session closes the stream and signs the tab out, while an outage polls health until recovery.
 
 ![Behaviour — Resume an event stream for follow mailbox changes](diagrams/sequence-resume-an-event-stream.png)
 
@@ -89,7 +105,7 @@ A retained position allows precise catch-up. A gap outside retention triggers a 
 
 ### Behaviour — Notify on arrival
 
-Permission, focus and message state all influence whether an arrival produces a desktop alert.
+Permission is requested only on opt-in, and focus, read state and sender address govern whether an arrival produces a desktop alert.
 
 ![Behaviour — Notify on arrival for follow mailbox changes](diagrams/sequence-notify-on-arrival.png)
 

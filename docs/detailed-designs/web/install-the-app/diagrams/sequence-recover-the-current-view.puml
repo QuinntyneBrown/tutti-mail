@@ -20,6 +20,8 @@ hide footbox
 actor "Household member" as p
 box "Frontend — Installed app" #E0F2FE
   participant "Angular service worker" as w
+  participant "App" as r
+  participant "Api" as q
   participant "Connection" as f
   participant "LiveEvents" as l
 end box
@@ -33,27 +35,31 @@ box "Backend — App files" #FFF4E5
 end box
 
 alt Reload while the server is unreachable
-p -> w : Reload the app
-w --> p : Cached interface, no cached mail [L2-050]
-p -> a : Load the session
-a --> p : No answer
-p -> p : Show "Can’t reach your mail server" and Try again
+p -> w : Reload the app offline
+w --> r : Cached interface shell, zero cached /api/ responses [L2-050]
+r -> q : SessionStore.start() (GET /api/v1/setup)
+q -> a : Fetch /api/v1/setup (bypasses worker)
+a --> q : Network failure
+q -> f : lost()
+q --> r : Error
+r --> p : Show "Can’t reach your mail server" and Try again (reload) [L2-050]
 else Open mailbox loses contact
-f -> f : lost(): a request got no answer, or the browser went offline
-f --> p : Show offline state and keep loaded rows [L2-050]
-loop Until healthy
-f -> f : Wait three seconds
-f -> a : GET /api/v1/health without cache
-a --> f : Failure or healthy
+q -> f : lost(): request got no answer, or browser went offline
+f --> p : Show offline banner/sidebar and keep loaded rows visible [L2-050]
+loop Every 3 seconds (or immediately on browser online) until healthy
+f -> a : GET /api/v1/health (cache: no-store)
+a --> f : Network failure or 200 ok
 end
-f -> l : reached(): run recovery
-l -> l : Restart a closed event stream, queue resync
+f -> l : reached(): run onBack recovery (and retry any dirty Compose draft)
+l -> l : Restart closed EventSource, queue resync
 l -> b : GET /api/v1/session
-b -> t : Select account
-t --> b : Current data
+b -> t : Select session and account
+t --> b : Current data (or 401 -> /signin)
 b --> l : Session state
-l -> h : Reload labels, list and open thread
-h --> l : Current mail
+l -> h : Reload label counts, active list and open thread [L2-050]
+h -> t : Read labels and entries
+t --> h : Current mail
+h --> l : Updated counts, rows and conversation
 l --> p : Display synchronized view
 end
 @enduml

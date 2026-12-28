@@ -6,19 +6,26 @@ skinparam wrapWidth 180
 title Components — Install and reconnect the web app
 
 Container_Boundary(client, "Installed app") {
-  Component(f, "Browser", "Angular + worker", "Installs manifest and displays app")
-  Component(g, "Angular service worker", "Angular + worker", "Caches interface assets")
+  Component(r, "App", "Angular", "Starts session or shows unreachable screen")
+  Component(g, "Angular service worker", "Angular + worker", "Prefetches shell and icons; excludes /api and /mcp")
+  Component(k, "Connection", "Angular", "Tracks reachability and 3 s health retries")
+  Component(l, "LiveEvents", "Angular", "Restarts stream and resyncs stores on return")
 }
 Container_Boundary(service, "TuttiMail.Server") {
-  Component(a, "ServerApp", "C#", "Serves static files and health")
-  Component(b, "AccountEndpoints", "C#", "Returns current account")
+  Component(a, "ServerApp", "C#", "Serves same-origin assets, CSP and /api/v1/health")
+  Component(b, "AccountEndpoints", "C#", "Answers /api/v1/setup and /api/v1/session")
+  Component(h, "MailEndpoints", "C#", "Returns labels, lists and conversations")
 }
-ContainerDb(s, "Web output", "Local resources", "Local bundles and icons")
-ContainerDb(t, "mail.db", "SQLite", "Account and mailbox state")
-Rel(f, g, "Installs worker")
-Rel(f, a, "Checks health")
-Rel(g, a, "Loads interface")
+ContainerDb(s, "Web output", "Local resources", "Manifest, bundles, 192/512 icons and favicons")
+ContainerDb(t, "mail.db", "SQLite", "Accounts, sessions and mailbox state")
+Rel(r, g, "Registers worker")
+Rel(g, a, "Prefetches shell and icons")
+Rel(r, b, "Starts session", "GET /api/v1/setup, /session")
+Rel(k, a, "Probes without cache", "GET /api/v1/health")
+Rel(k, l, "Runs onBack recovery")
+Rel(l, b, "Reloads session", "GET /api/v1/session")
+Rel(l, h, "Refreshes labels, list and thread")
 Rel(a, s, "Reads local files")
-Rel(a, b, "Routes account request")
-Rel(b, t, "Reads account")
+Rel(b, t, "Reads accounts and sessions")
+Rel(h, t, "Reads mailbox entries")
 @enduml

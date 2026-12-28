@@ -20,6 +20,7 @@ hide footbox
 actor "Signed-in reader" as p
 box "Frontend — Web app" #E0F2FE
   participant "SettingsNotifications" as n
+  participant "SessionStore" as u
   participant "LiveEvents" as f
   participant "Notifications" as g
 end box
@@ -28,43 +29,67 @@ box "Backend — Tutti Mail API" #D1FADF
   participant "EventStream" as a
   participant "MailEndpoints" as h
 end box
+box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "EventHub" as b
+end box
 box "Backend — Mail database" #FFF4E5
   database "entries" as t
 end box
 
+p -> n : Visit Inbox or Notification settings while off
+n --> p : No permission request [L2-052]
 alt Browser cannot show notifications
-n --> p : Switch disabled, with the reason
+n --> p : Switch disabled, "This browser cannot show notifications."
 else Person turns the switch on
 p -> n : Turn on [L2-052]
 n -> g : ask()
-g -> g : Request browser permission
-alt Permission not granted
+g -> g : Notification.requestPermission()
+alt Denied or dismissed
 g --> n : false
-n --> p : Switch stays off; if blocked, explain site settings
+n --> p : Switch stays off, nothing saved; if denied, explain site settings
 else Granted
 g --> n : true
-n -> c : PATCH /api/v1/account (notifications true)
+n -> u : update({ settings: { notifications: true } })
+u -> c : PATCH /api/v1/account
 alt Saved
-c --> n : Account
+c -> b : Add account.updated and Signal
+c --> u : Account
+u --> n : Updated settings
 n --> p : Switch on
 else Refused or unreachable
-c --> n : Error
+c --> u : Error
 n --> p : Switch stays off, "Not saved." toast
 end
 end
+else Person turns the switch off
+p -> n : Turn off (no permission prompt)
+n -> u : update({ settings: { notifications: false } })
+u -> c : PATCH /api/v1/account
+alt Saved
+c -> b : Add account.updated and Signal
+c --> u : Account
+n --> p : Switch off
+else Refused or unreachable
+c --> u : Error
+n --> p : Switch stays on, "Not saved." toast
+end
 end
 ...
-a --> f : message.created [L2-037]
+a --> f : message.created (messageId, conversationId) [L2-037]
 f -> g : arrived(messageId)
-opt Setting on, permission granted, tab hidden or unfocused
+alt Setting off, permission not granted, or tab visible and focused
+g -> g : Suppress before fetching [L2-052]
+else Setting on, permission granted, tab hidden or unfocused
 g -> h : GET /api/v1/messages/{id}
 h -> t : Read current entry
-t --> h : Message
+t --> h : Message or 404
 h --> g : Sender, subject and read state
-opt Unread mail from someone else
-g --> p : Alert tagged with the message ID [L2-052]
+alt Missing, already read, or from session.me()
+g -> g : Suppress alert [L2-052]
+else Unread mail from another account
+g --> p : Notification(sender, subject or "(no subject)", tag=id, /icon-192.png) [L2-052]
 p -> g : Click the alert
-g -> g : Focus app and open the conversation
+g -> g : Focus window, close alert, navigate to /inbox/c/{conversationId}
 end
 end
 @enduml

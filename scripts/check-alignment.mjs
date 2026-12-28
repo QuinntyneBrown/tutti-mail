@@ -286,6 +286,40 @@ export function checkAlignment(root) {
     errors.push(`docs/mocks/pages/labels/edit.html: editing ${editedName} does not preselect its ${editedColour} colour`);
   }
 
+  // Notification switches keep opt-in, blocked and unsupported rules, and Z targets only Undo toast actions (L2-008, L2-028, L2-048, L2-052).
+  const unsupportedSwitch = read('docs/mocks/pages/notifications/unsupported.html').match(/<button[^>]*role="switch"[^>]*>/)?.[0];
+  if (unsupportedSwitch && (!unsupportedSwitch.includes('aria-checked="false"') || !/\sdisabled\b/.test(unsupportedSwitch))) {
+    errors.push('docs/mocks/pages/notifications/unsupported.html: unsupported notification switch must be off and disabled');
+  }
+  for (const blockedFile of [
+    'docs/mocks/pages/notifications/blocked.html',
+    'docs/mocks/notifications/permission/warning.html',
+    'docs/mocks/notifications/permission/danger.html',
+  ]) {
+    const sw = read(blockedFile).match(/<button[^>]*role="switch"[^>]*>/)?.[0];
+    if (sw && (!sw.includes('aria-checked="false"') || !/\bdata-stays-off\b/.test(sw))) {
+      errors.push(`${blockedFile}: blocked or failed notification switch must stay off`);
+    }
+  }
+  for (const file of list('docs/mocks/notifications/mail-toast').filter((name) => name.endsWith('.html')).sort()) {
+    const region = read(file).split('<template')[0] ?? '';
+    for (const [tag, body] of region.matchAll(/<a class="toast__action"[^>]*>([\s\S]*?)<\/a>/g)) {
+      const isUndo = /^Undo\b/.test(body.trim());
+      if (isUndo !== /\bdata-undo\b/.test(tag)) {
+        errors.push(`${file}: toast action "${body.replace(/<[^>]*>/g, '').trim()}" ${isUndo ? 'is missing' : 'must not carry'} data-undo`);
+      }
+    }
+  }
+
+  // Follow mailbox changes names every Event type in the contract (L2-037).
+  const followChanges = read('docs/detailed-designs/mailbox/follow-changes/README.md');
+  const eventTypes = schemaOf('Event').match(/enum:\s*\[([^\]]+)\]/s)?.[1]?.split(',').map((s) => s.trim()).filter(Boolean) ?? [];
+  if (followChanges && eventTypes.length) {
+    for (const type of eventTypes) {
+      if (!followChanges.includes(`\`${type}\``)) errors.push(`docs/detailed-designs/mailbox/follow-changes/README.md: missing event type ${type}`);
+    }
+  }
+
   // One row per detailed design, and every L2 covered or listed with a reason.
   const designRows = table('Detailed designs');
   const covered = new Set();
