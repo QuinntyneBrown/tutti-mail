@@ -122,6 +122,9 @@ reached by hovering or tabbing.
   the original action width". Leave the label off and put it in the spinner until the button is revisited.
 - `@angular/forms` is not yet a dependency. The first form control adds it (a peer in the library's
   `package.json`, a dependency in `web/package.json`).
+- GitHub CI on `main` fails in two app browser tests, outside the library, while `npm test` passes on the
+  development Mac. Windows: `e2e/tests/polish.spec.ts`, the HTML letter shown whole (since `9a26bf3`). macOS:
+  `e2e/tests/every-page.spec.ts`, colour contrast in the open conversation (since `af99c7b`).
 - Using the library in `web/src/app` is separate work. The app still has its own components and icon.
 
 ## Open questions
