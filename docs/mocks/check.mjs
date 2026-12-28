@@ -230,8 +230,60 @@ await step('L2-033: a refused label name stays on the page with its reason', asy
   // Typing again takes the reason away, and a label may change the case of its own name.
   await name.fill('house');
   assert.equal(await name.getAttribute('aria-invalid'), null);
+  assert.equal(await page.getByRole('radio', { name: 'green' }).getAttribute('aria-checked'), 'true');
   await page.getByRole('button', { name: 'Save label' }).click();
   await page.waitForURL(/labels\/success\.html/);
+  // On the invalid page, the summary banner clears on input and updates for another problem.
+  await page.goto(at('labels', 'invalid'));
+  await name.fill('  ');
+  await page.getByRole('button', { name: 'Create label' }).click();
+  await page.locator('a[href="#name"]').getByText('Give the label a name.').waitFor();
+  await name.fill('Pets');
+  assert.ok(await page.locator('a[href="#name"]').isHidden());
+});
+await step('L2-034, L2-038, L2-040: emptying disables list controls, More acts on the message, and drafts ignore mail keys', async (page) => {
+  await page.goto(at('spam'));
+  await page.locator('.row').first().hover();
+  await page.locator('.row').first().getByRole('button', { name: 'Not spam' }).click();
+  assert.ok(await page.getByRole('button', { name: 'Select all' }).isDisabled());
+  assert.ok(await page.getByRole('link', { name: 'Empty spam' }).isHidden());
+  await page.keyboard.press('z');
+  assert.ok(await page.getByRole('button', { name: 'Select all' }).isEnabled());
+  assert.ok(await page.getByRole('link', { name: 'Empty spam' }).isVisible());
+
+  await page.goto(at('bin', 'confirm'));
+  await page.getByRole('link', { name: 'Delete for good' }).click();
+  await page.waitForURL(/\/bin\/empty\.html/);
+  await page.getByRole('status').getByText('The bin is empty.').waitFor();
+  assert.equal(await page.locator('.toast__action').count(), 0);
+
+  await page.goto(at('apply-label', 'failed'));
+  await page.getByRole('checkbox', { name: 'Garden' }).click();
+  assert.equal(await page.locator('.dialog .banner--danger').count(), 0);
+
+  await page.goto(at('more'));
+  await page.getByRole('link', { name: 'Report spam' }).click();
+  await page.waitForURL(/\/inbox\/idle\.html/);
+  await page.getByRole('status').getByText('Conversation marked as spam.').waitFor();
+  assert.equal(await count(page), 11);
+  await page.keyboard.press('z');
+  assert.equal(await count(page), 12);
+
+  await page.goto(at('more'));
+  await page.getByRole('button', { name: 'Star' }).click();
+  await page.waitForURL(/\/conversation\/default\.html/);
+  assert.equal(await page.locator('.row--open .row__star').getAttribute('aria-pressed'), 'true');
+
+  await page.goto(at('more'));
+  await page.getByRole('button', { name: 'Download original' }).click();
+  await page.waitForURL(/\/conversation\/default\.html/);
+  await page.getByRole('status').getByText('Original message downloaded.').waitFor();
+
+  await page.goto(at('drafts'));
+  await page.keyboard.press('j');
+  for (const key of ['s', 'u', 'l']) await page.keyboard.press(key);
+  assert.match(page.url(), /\/drafts\/default\.html/);
+  assert.equal(await page.locator('.row--unread').count(), 0);
 });
 await step('L2-049: More actions on a selection opens the command palette', async (page) => {
   await page.setViewportSize({ width: 360, height: 800 });

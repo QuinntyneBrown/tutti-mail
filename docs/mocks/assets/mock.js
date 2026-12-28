@@ -121,8 +121,13 @@
     // A label name the server would refuse stays on the page with its reason (L2-033).
     const sayLabel = (box, reason) => {
       const field = box.closest('.field'), help = field.querySelector('.field__help');
+      const banner = $('a[href="#name"]')?.closest('.banner');
       field.classList.toggle('field--invalid', !!reason);
       help.replaceChildren(...(reason ? [box.form.querySelector('[data-alert-icon]').content.cloneNode(true), reason] : []));
+      if (banner) {
+        banner.hidden = !reason;
+        if (reason) banner.querySelector('a').textContent = reason.includes('already exists') ? 'Choose an unused name.' : reason;
+      }
       if (reason) box.setAttribute('aria-invalid', 'true');
       else box.removeAttribute('aria-invalid');
     };
@@ -182,7 +187,7 @@
 
     // Keyboard movement, undo and touch gestures from the interactive mail examples.
     const visible = () => [...document.querySelectorAll('.rows .row:not(.row--gone)')];
-    let cursor = null, last = null, pending = '', forget = 0;
+    let cursor = null, last = null, wasOpen = null, pending = '', forget = 0;
     const showToast = (text, action) => {
       const feedback = $('#feedback').content.firstElementChild.cloneNode(true);
       feedback.firstElementChild.textContent = text;
@@ -219,7 +224,7 @@
     const checked = () => visible().filter((row) => row.classList.contains('row--checked'));
     // The toolbar and the idle pane follow what is ticked (L2-038).
     const syncSelection = () => {
-      const count = checked().length, spare = $('template[data-toolbar]'), shown = $('.list > .toolbar');
+      const items = visible(), count = checked().length, spare = $('template[data-toolbar]'), shown = $('.list > .toolbar');
       if (spare && shown.classList.contains('toolbar--selection') !== count > 0) {
         const next = spare.content.firstElementChild.cloneNode(true);
         // Its title is no heading until it shows, so that a page has one.
@@ -229,6 +234,12 @@
         title.replaceWith(heading);
         spare.content.replaceChildren(shown);
         spare.before(next);
+      }
+      for (const scope of [document, spare?.content].filter(Boolean)) {
+        const selectAll = scope.querySelector('[aria-label="Select all"]');
+        if (selectAll) selectAll.disabled = !items.length;
+        const emptyFolder = scope.querySelector('.toolbar a[href$="/confirm.html"]');
+        if (emptyFolder) emptyFolder.hidden = !items.length;
       }
       const title = $('.list > .toolbar--selection .toolbar__title');
       if (title) title.textContent = `${count} selected`;
@@ -240,6 +251,13 @@
     // A row leaves the list, and the keyboard moves to its neighbour.
     const drop = (target) => {
       const items = visible(), at = items.indexOf(target);
+      if (target.classList.contains('row--open')) {
+        const pane = $('.pane');
+        wasOpen = { row: target, pane: pane?.cloneNode(true), reading: $('.app')?.classList.contains('app--reading') };
+        target.classList.remove('row--open');
+        $('.app')?.classList.remove('app--reading');
+        if (pane) { pane.className = 'pane pane--idle'; pane.innerHTML = '<div class="idle"><p>Pick a conversation to read it here</p></div>'; }
+      }
       target.style.height = target.offsetHeight + 'px'; void target.offsetHeight; target.classList.remove('row--cursor'); target.classList.add('row--gone');
       if (cursor === target) { cursor = null; const next = items[at + 1] || items[at - 1]; if (next) { cursor = next; next.classList.add('row--cursor'); next.querySelector('.row__link')?.focus(); } }
     };
@@ -269,7 +287,12 @@
         row.classList.remove('row--gone', 'row--swiping', 'row--swiping-left', 'row--checked'); row.style.height = '';
         row.querySelector('.row__pick')?.setAttribute('aria-checked', 'false');
       }
-      last = null; syncSelection(); $('.toast')?.remove();
+      if (wasOpen && last.includes(wasOpen.row)) {
+        wasOpen.row.classList.add('row--open');
+        if (wasOpen.reading) $('.app')?.classList.add('app--reading');
+        if (wasOpen.pane) $('.pane')?.replaceWith(wasOpen.pane);
+      }
+      wasOpen = null; last = null; syncSelection(); $('.toast')?.remove();
     };
     // The label picker's icons, kept from the page as built: every list has all three ticks (L2-033).
     const ticks = Object.fromEntries(['true', 'false'].map((on) => [on, $(`.label-dialog__item[aria-checked="${on}"] svg`)?.cloneNode(true)]));
@@ -280,6 +303,14 @@
       const notice = $('.banner--success span');
       if (notice) notice.textContent = `Label ${name} deleted. Its mail is kept.`;
     }
+    if (params.get('emptied')) showToast(screenId() === 'bin' ? 'The bin is empty.' : 'Spam is empty.');
+    if (params.get('starred')) {
+      const star = $('.row--open .row__star');
+      star?.classList.add('row__star--on');
+      star?.setAttribute('aria-pressed', 'true');
+    }
+    if (params.get('spam')) leave($('[data-id="m3"]'), 'marked as spam');
+    if (params.get('downloaded')) showToast('Original message downloaded.');
 
     if (location.hash === '#closed') closeReader();
 
@@ -290,10 +321,16 @@
       if (t.matches('[data-close]')) { e.preventDefault(); return close(); }
       if (t.matches('[data-dismiss]')) return t.closest('.toast').remove();
       if (t.dataset.action === 'undo') { e.preventDefault(); undo(); return; }
+      if (t.dataset.more) {
+        e.preventDefault();
+        if (t.dataset.more === 'spam') return go('../../pages/inbox/idle.html?spam=1');
+        return go(`../../pages/conversation/default.html?${t.dataset.more === 'star' ? 'starred' : 'downloaded'}=1`);
+      }
       if (t.textContent.trim() === 'Delete label') { e.preventDefault(); return go('../../pages/labels/success.html?deleted=1'); }
       if (t.matches('a[href]') && !t.getAttribute('href').startsWith('#')) {
         const url = new URL(destination(t.href));
         if (screenId() === 'search' && t.matches('.row__link') && !isDraft(t.closest('.row'))) url.searchParams.set('from', 'search');
+        if (['bin', 'spam'].includes(screenId()) && t.matches('.toolbar a[href$="/empty.html"]')) url.searchParams.set('emptied', '1');
         t.href = url.href;
         return;
       }
@@ -349,6 +386,7 @@
         const on = String(t.getAttribute('aria-checked') !== 'true');
         t.setAttribute('aria-checked', on);
         if (ticks[on]) t.querySelector('svg').replaceWith(ticks[on].cloneNode(true));
+        modal?.querySelector('.banner--danger')?.remove();
         return;
       }
       // A toolbar over a selection acts on every ticked row (L2-034).
@@ -463,9 +501,9 @@
         '!': acting(() => { if (screenId() !== 'spam') unlessDraft('marked as spam'); }), a: () => openDialog('compose','reply-all'),
         Escape: () => $('.pane__back')?.click(),
         z: () => last ? undo() : $('.toast__action')?.click(),
-        s: acting((rows) => rows.forEach((row) => row.querySelector('.row__star').click())), x: acting(() => cursor?.querySelector('.row__pick').click()), u: acting((rows) => rows.forEach((row) => toggleRead(row, cursor || checked().length ? undefined : true))),
+        s: acting((rows) => rows.forEach((row) => row.querySelector('.row__star')?.click())), x: acting(() => cursor?.querySelector('.row__pick').click()), u: acting((rows) => { if (!isDraft(rows[0])) rows.forEach((row) => toggleRead(row, cursor || checked().length ? undefined : true)); }),
         c: () => openDialog('compose'), r: () => openDialog('compose','reply'), f: () => openDialog('compose','forward'),
-        l: acting(() => openDialog('apply-label')), '/': () => { e.preventDefault(); $('.search__input')?.focus(); },
+        l: acting((rows) => { if (!isDraft(rows[0])) openDialog('apply-label'); }), '/': () => { e.preventDefault(); $('.search__input')?.focus(); },
         '?': () => openDialog('shortcuts'),
         g: () => { pending = 'g'; clearTimeout(forget); forget = setTimeout(() => (pending = ''), 1500); },
       }[key];

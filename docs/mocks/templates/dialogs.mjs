@@ -165,7 +165,7 @@ function panel(id,state) {
         <a class="suggest__item" href="${href('search')}">${I('search')}Search all mail for “arch”</a>`}`;
   }
   if (id === 'account-menu') return `<div class="menu__list">${menus[state][1].map((key) => item(...entries[key])).join('')}</div>`;
-  if (id === 'more') return `<div class="menu__list">${item('compose','reply','Reply','reply')}${item('compose','reply-all','Reply all','reply-all')}${item('compose','forward','Forward','forward')}${action('star','Star',' data-close')}${item('apply-label','tag','Label')}${item('spam','shield-alert','Report spam')}${action('download','Download original')}</div>`;
+  if (id === 'more') return `<div class="menu__list">${item('compose','reply','Reply','reply')}${item('compose','reply-all','Reply all','reply-all')}${item('compose','forward','Forward','forward')}${action('star','Star',' data-more="star"')}${item('apply-label','tag','Label')}<a class="suggest__item" data-more="spam" href="${href('inbox','idle')}">${I('shield-alert')}Report spam</a>${action('download','Download original',' data-more="download"')}</div>`;
 }
 
 export function dialog({ id, title, state, opens_from: parent }) {
