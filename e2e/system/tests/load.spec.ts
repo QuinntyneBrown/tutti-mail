@@ -16,6 +16,12 @@ const WORDS = ['boiler', 'garden', 'invoice', 'school', 'holiday', 'printer', 'b
 const size = (folder: string): number =>
   readdirSync(folder, { withFileTypes: true }).reduce((sum, e) => sum + (e.isDirectory() ? size(path.join(folder, e.name)) : statSync(path.join(folder, e.name)).size), 0);
 
+// Stopped however the test ends.
+const started: Server[] = [];
+test.afterAll(async () => {
+  for (const server of started) await server.stop();
+});
+
 test('a mailbox of 50,000 messages', async ({ browser }) => {
   const rows: [string, string][] = [];
   const note = (name: string, value: string) => {
@@ -23,6 +29,7 @@ test('a mailbox of 50,000 messages', async ({ browser }) => {
     console.log(`${name}: ${value}`);
   };
   const server = await Server.create(path.join(work, 'data'));
+  started.push(server);
   await server.start();
   const owner = { address: 'quinntyne@home.arpa', password: password() };
   const context = await browser.newContext({ baseURL: server.url, ignoreHTTPSErrors: true });
@@ -135,6 +142,7 @@ test('a mailbox of 50,000 messages', async ({ browser }) => {
   expect(restore.status, restore.stdout + restore.stderr).toBe(0);
   note('restore', `${Math.round((performance.now() - from) / 1000)} s`);
   const second = await Server.create(restored);
+  started.push(second);
   note('start the restored server', `${await second.start()} ms`);
   api = await Api.signIn(second, owner.address, owner.password);
   expect((await api.get('/api/v1/messages?limit=1&label=all')).total).toBe(COUNT + 1);
