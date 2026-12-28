@@ -346,6 +346,11 @@ test('the profile and change-password mocks keep the lengths the app and contrac
     'docs/mocks/dialogs/change-password/default.html':
       `<input autofocus id="current-password" type="password" ${currentMax}><input id="new-password" type="password" ${nextMax}>`,
   });
+  for (const dialog of ['add-person', 'reset-password']) {
+    fails({ ...password('maxlength="256"', 'maxlength="256"'),
+      [`docs/mocks/dialogs/${dialog}/default.html`]: '<input id="password" type="password">',
+    }, /password takes at most 256 characters/);
+  }
   fails(password('', 'maxlength="256"'), /current-password takes at most 256 characters/);
   fails(password('maxlength="256"', ''), /new-password takes at most 256 characters/);
   assert.doesNotMatch(run(password('maxlength="256"', 'maxlength="256"')).errors.join('\n'), /takes at most/);

@@ -120,17 +120,17 @@ const edits = {
 function fields(id, state, error) {
   const invalid = state === 'invalid';
   const password = field('New password','',{type:'password',max:256,help:'At least 10 characters.',error});
-  const told = (label) => field(label,'',{type:'password',help:'At least 10 characters. Tell them, and they can change it.',error: label === 'Password' && id === 'reset-password' ? error : ''});
+  const told = (label) => field(label,'',{type:'password',max:256,help:'At least 10 characters. Tell them, and they can change it.',error: label === 'Password' && id === 'reset-password' ? error : ''});
   switch (id) {
     case 'add-person':
-      return field('Name','Casey Park',{max:100}) + field('Address',invalid ? 'avery' : 'casey',{max:64,suffix:'@home.arpa',help:'Letters, digits, dot, dash, underscore.',error}) +
+      return field('Name','Casey Park',{max:100}) + field('Address',invalid ? 'avery' : 'casey',{max:64,suffix:'@home.arpa',help:'Start with a lowercase letter or digit. Then use a–z, 0–9, dot, dash or underscore.',error}) +
         told('Password');
     case 'rename': return field('Name',invalid ? '' : 'Morgan Lee',{max:100,error});
     case 'change-password': {
       const both = field('Current password','',{type:'password', max:256, error: state === 'wrong-password' ? WRONG_PASSWORD : ''}) + password;
       return state === 'busy' ? `<fieldset class="stack" disabled>${both}</fieldset>` : both;
     }
-    case 'reset-password': return told('Password');
+    case 'reset-password': return told('Password') + (invalid ? button('Use example password','secondary','','data-example-password') : '');
     case 'new-token':
       return field('Name',invalid ? '' : 'tutti-jobs',{max:60,error,help:'Shown on mail this program sends.'}) +
         `<fieldset class="checks"><legend>Access</legend>${[['Read','mail.read','List, search and read this account’s mail'],['Send','mail.send','Send mail as this account'],['Organise','mail.modify','Label, archive, mark read, manage drafts']].map(([name,scope,help],i) =>

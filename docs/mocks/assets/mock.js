@@ -176,6 +176,7 @@
     const openPage = (id, state = 'default') => go(`../../pages/${id}/${state}.html`);
     const openDialog = (id, state = 'default') => go(`../../dialogs/${id}/${state}.html`);
     const close = () => {
+      if (returnToPeople) return returnToPeople();
       const path = modal.querySelector('[data-close]').href;
       const previous = document.referrer;
       if (previous && new URL(previous).pathname === new URL(path).pathname) history.back();
@@ -321,6 +322,170 @@
       if (row.classList.toggle('row--unread', unread) && row.classList.contains('row--open')) closeReader();
     };
     const screenId = () => $('meta[name="mock:screen"]').content;
+    // Keep each People walkthrough in this tab. Only an opaque reference travels
+    // between files. The demo never saves a password (TM-011, TM-012, TM-015).
+    function peopleFlow() {
+      const id = screenId(), state = $('meta[name="mock:state"]').content;
+      if (!['people', 'account-menu', 'rename', 'add-person', 'reset-password', 'delete-account'].includes(id)) return;
+      const list = $('.page__body .table:not(.table--log)');
+      if (!list) return;
+      const rows = [...list.children];
+      const key = 'mock-people-' + params.get('people');
+      let demo;
+      try { demo = JSON.parse(sessionStorage.getItem(key)); } catch { /* use the page fixture */ }
+      demo ??= {
+        page: id === 'people' ? state : 'default',
+        selected: state === 'owner' ? 0 : state === 'disabled' ? 3 : 5,
+        accounts: rows.map(row => ({
+          name: row.querySelector('b').textContent, address: row.querySelector('small').textContent,
+          role: row.querySelector('.badge').textContent, avatar: row.querySelector('.avatar').className,
+        })),
+        actions: [],
+      };
+      const { accounts, actions, selected } = demo;
+      const person = accounts[selected];
+      const visit = path => {
+        const url = new URL(path, location.href);
+        try {
+          // Give each history entry its own selection, even after a deletion.
+          const ref = crypto.randomUUID();
+          sessionStorage.setItem('mock-people-' + ref, JSON.stringify(demo));
+          url.searchParams.set('people', ref);
+        } catch { /* storage unavailable */ }
+        go(url);
+      };
+      const back = () => visit('../../pages/people/' + demo.page + '.html');
+      const finish = (action, address) => {
+        actions.unshift([action, address]);
+        actions.length = Math.min(actions.length, 30);
+        back();
+      };
+      list.replaceChildren(...accounts.map((account, index) => {
+        const row = rows[0].cloneNode(true), badge = row.querySelector('.badge');
+        const avatar = row.querySelector('.avatar'), button = row.querySelector('button');
+        if (account.role === 'Owner' && savedName) account.name = savedName;
+        avatar.className = account.avatar;
+        avatar.textContent = initials(account.name).toUpperCase();
+        row.querySelector('b').textContent = account.name;
+        row.querySelector('small').textContent = account.address;
+        row.classList.toggle('table__row--off', account.role === 'Disabled');
+        badge.classList.toggle('badge--accent', account.role === 'Owner');
+        badge.textContent = account.role;
+        button.setAttribute('aria-label', button.title = 'Manage ' + account.name);
+        button.onclick = e => {
+          e.stopPropagation();
+          demo.selected = index;
+          const menu = account.role === 'Owner' ? 'owner' : account.role === 'Disabled' ? 'disabled' : 'default';
+          visit('../../dialogs/account-menu/' + menu + '.html');
+        };
+        return row;
+      }));
+      if (state === 'owner-only' && accounts.length > 1) $('.page__body .banner--info')?.remove();
+      const log = $('.table--log');
+      if (log) {
+        log.prepend(...actions.map(([action, address]) => {
+          const entry = log.firstElementChild.cloneNode(true);
+          entry.querySelector('code').textContent = '07:20';
+          entry.querySelector('b').textContent = action;
+          entry.querySelector('small').textContent = address;
+          return entry;
+        }));
+        while (log.children.length > 30) log.lastElementChild.remove();
+      }
+      const follow = (link, run) => {
+        link.onclick = e => { e.preventDefault(); e.stopPropagation(); run(); };
+      };
+      if (id === 'people') {
+        follow($('.card__actions a'), () => visit('../../dialogs/add-person/default.html'));
+        const retry = $('.page__body .banner--warning a');
+        if (retry) follow(retry, () => { demo.page = 'default'; back(); });
+        return;
+      }
+      modal.querySelectorAll('[data-close], .dialog__actions a').forEach(link => follow(link, back));
+      if (id !== 'add-person') {
+        if (!person || (person.role === 'Owner' && !['account-menu', 'rename'].includes(id))) return back();
+        for (const el of [$('#dialog-title'), $('#description')]) {
+          el.textContent = el.textContent.replace(/Morgan Lee|Priya Raman|Quinntyne|Morgan/, () => person.name);
+        }
+      }
+      if (id === 'account-menu') {
+        modal.querySelectorAll('.menu__list a').forEach(link => {
+          const action = link.textContent.trim();
+          if (person.role === 'Owner' && action !== 'Rename') return link.remove();
+          follow(link, () => {
+            if (!['Enable', 'Disable'].includes(action)) return visit(link.href);
+            person.role = action === 'Enable' ? 'Member' : 'Disabled';
+            finish(action === 'Enable' ? 'Account changed' : 'Account disabled', person.address);
+          });
+        });
+        return back;
+      }
+      const name = modal.querySelector('#name'), local = modal.querySelector('#address');
+      const password = modal.querySelector('#password'), submit = modal.querySelector('[type=submit]');
+      if (id === 'rename' && state !== 'invalid') name.value = person.name;
+      const example = modal.querySelector('[data-example-password]');
+      // The design starts with a masked fictional example except on the refused reset.
+      const sample = 'Example only';
+      if (password && !example) password.value = sample;
+      if (example) follow(example, () => {
+        password.value = sample;
+        password.dispatchEvent(new Event('input', { bubbles: true }));
+        password.focus();
+      });
+      const validate = () => {
+        if (state === 'busy') return false;
+        const validName = !name || (name.value.trim() && name.value.length <= 100 && !/[\x00-\x1f\x7f-\x9f]/.test(name.value));
+        const validAddress = !local || /^[a-z0-9][a-z0-9._-]{0,63}$/.test(local.value);
+        submit.disabled = !validName || !validAddress || (!!example && password.value.length < 10);
+        return !submit.disabled;
+      };
+      validate();
+      modal.oninput = e => {
+        const input = e.target;
+        if (example && password.value.length >= 10) example.remove();
+        if (input.matches('[aria-invalid]')) {
+          input.removeAttribute('aria-invalid');
+          input.closest('.field').classList.remove('field--invalid');
+          $('#' + input.id + '-help').textContent = input.dataset.hint || '';
+        }
+        modal.querySelector('.banner--danger')?.remove();
+        validate();
+      };
+      const refuse = (input, message) => {
+        input.dataset.hint ??= $('#' + input.id + '-help').textContent;
+        input.setAttribute('aria-invalid', 'true');
+        input.closest('.field').classList.add('field--invalid');
+        $('#' + input.id + '-help').textContent = message;
+        input.focus();
+      };
+      modal.onsubmit = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!validate()) return;
+        if (password && (password.value.length < 10 || password.value.length > 256))
+          return refuse(password, 'Use 10 to 256 characters.');
+        if (id === 'add-person') {
+          const address = local.value + '@home.arpa';
+          if (accounts.some(a => a.address.toLowerCase() === address))
+            return refuse(local, 'This address is in use. Choose another one.');
+          accounts.push({ name: name.value.trim(), address, role: 'Member', avatar: 'avatar avatar--blue' });
+          return finish('Account created', address);
+        }
+        if (id === 'rename') {
+          person.name = name.value.trim();
+          if (person.role === 'Owner') store('mock-name', person.name);
+          return finish('Account changed', person.address);
+        }
+        if (id === 'delete-account') {
+          accounts.splice(selected, 1);
+          return finish('Account deleted', person.address);
+        }
+        finish('Password reset', person.address);
+      };
+      return back;
+    }
+    const returnToPeople = peopleFlow();
+
     // Archiving takes mail out of the Inbox only; elsewhere the row stays (L2-032).
     const inInbox = () => ['inbox', 'conversation', 'mail-banner', 'mail-toast'].includes(screenId());
     const checked = () => visible().filter((row) => row.classList.contains('row--checked'));
@@ -531,7 +696,6 @@
       // A list's More actions opens the command palette; a message's More opens its menu (L2-049, L2-040).
       if (name === 'More actions') return openDialog('palette');
       if (name === 'More') return openDialog('more');
-      if (/^Manage /.test(name)) return openDialog('account-menu', name === 'Manage Quinntyne' ? 'owner' : name === 'Manage Priya Raman' ? 'disabled' : 'default');
       if (/^Reply|^Forward/.test(name)) return openDialog('compose',{ Forward: 'forward', 'Reply all': 'reply-all' }[name] || 'reply');
       if (/^Edit /.test(name)) return openPage('labels','edit');
       if (/^Delete /.test(name)) return openPage('labels','confirm');

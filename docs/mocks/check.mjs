@@ -22,6 +22,105 @@ const step = async (name, run, options = {}) => {
 };
 const count = (page) => page.locator('.rows .row:not(.row--gone)').count();
 
+await step('TM-012: the invalid reset can recover with an example, and busy stays blocked', async (page) => {
+  await page.goto(at('reset-password', 'invalid'));
+  const submit = page.locator('.dialog [type=submit]');
+  assert.ok(await submit.isDisabled());
+  await page.getByRole('button', { name: 'Use example password' }).click();
+  assert.ok(await submit.isEnabled());
+  await submit.click();
+  await page.waitForURL(/pages\/people\//);
+  assert.match(await page.locator('.table--log li').first().innerText(), /Password reset/);
+  await page.goto(at('add-person', 'busy'));
+  assert.ok(await page.locator('#name').isDisabled());
+  await page.locator('.dialog').evaluate(form => form.requestSubmit());
+  assert.ok(await page.locator('.dialog [aria-busy=true]').isDisabled());
+});
+
+await step('TM-011: the owner can only rename themselves and the first member survives dismissal', async (page) => {
+  await page.goto(at('people', 'owner-only'));
+  await page.getByRole('button', { name: 'Manage Quinntyne' }).click();
+  assert.deepEqual(await page.locator('.menu__list a').allTextContents(), ['Rename']);
+  await page.getByRole('link', { name: 'Rename' }).click();
+  assert.equal(await page.locator('#name').inputValue(), 'Quinntyne');
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Add a person' }).click();
+  await page.fill('#address', 'avery');
+  await page.fill('#password', 'x'.repeat(10));
+  await page.locator('.dialog [type=submit]').click();
+  await page.getByRole('button', { name: 'Manage Casey Park' }).click();
+  assert.equal(await page.locator('#dialog-title').innerText(), 'Manage Casey Park');
+  await page.keyboard.press('Escape');
+  await page.waitForURL(/people\/owner-only/);
+  assert.equal(await page.locator('.page__body .table:not(.table--log) li').count(), 2);
+  assert.equal(await page.getByText(/only person here/).count(), 0);
+});
+
+await step('TM-011, TM-015: manage the selected account and keep the latest 30 actions', async (page) => {
+  await page.goto(at('people', 'long'));
+  const manage = (name) => page.getByRole('button', { name: 'Manage ' + name, exact: true }).click();
+  const choose = (name) => page.getByRole('dialog').getByRole('link', { name, exact: true }).click();
+  const submit = () => page.locator('.dialog [type=submit]').click();
+  await manage('Sam Okafor');
+  assert.equal(await page.locator('#dialog-title').innerText(), 'Manage Sam Okafor');
+  await choose('Rename');
+  assert.equal(await page.locator('#name').inputValue(), 'Sam Okafor');
+  await page.fill('#name', '   ');
+  assert.ok(await page.locator('.dialog [type=submit]').isDisabled());
+  await page.fill('#name', 'Sam O');
+  await submit();
+  const row = page.locator('.table__row').filter({ has: page.locator('button[aria-label="Manage Sam O"]') });
+  assert.match(await row.innerText(), /sam@home.arpa/);
+  await manage('Sam O');
+  await choose('Disable');
+  assert.match(await row.innerText(), /Disabled/);
+  await manage('Sam O');
+  await choose('Enable');
+  assert.match(await row.innerText(), /Member/);
+  await manage('Sam O');
+  await choose('Delete account');
+  assert.equal(await page.locator('#dialog-title').innerText(), 'Delete Sam O?');
+  await submit();
+  await page.waitForURL(/pages\/people\//);
+  assert.equal(await row.count(), 0);
+  const log = page.locator('.table--log li');
+  assert.equal(await log.count(), 30);
+  assert.match(await log.first().innerText(), /Account deleted[\s\S]*sam@home.arpa/);
+});
+
+await step('TM-011, TM-012: refuse invalid and duplicate accounts, then recover without logging passwords', async (page) => {
+  await page.goto(at('add-person'));
+  const submit = page.locator('.dialog [type=submit]');
+  assert.equal((await page.inputValue('#password')).length, 12);
+  await page.fill('#address', '.casey');
+  assert.ok(await submit.isDisabled());
+  await page.fill('#address', 'avery');
+  await page.fill('#password', 'x'.repeat(9));
+  await submit.click();
+  assert.equal(await page.locator('#password').getAttribute('aria-invalid'), 'true');
+  await page.fill('#password', 'x'.repeat(10));
+  await submit.click();
+  assert.equal(await page.locator('#address').getAttribute('aria-invalid'), 'true');
+  await page.fill('#address', 'casey');
+  await submit.click();
+  await page.getByRole('button', { name: 'Manage Casey Park' }).click();
+  await page.getByRole('link', { name: 'Reset password' }).click();
+  assert.equal((await page.inputValue('#password')).length, 12);
+  await page.fill('#password', '');
+  await submit.click();
+  assert.equal(await page.locator('#password').getAttribute('aria-invalid'), 'true');
+  await page.fill('#password', 'x'.repeat(10));
+  assert.equal(await page.locator('#password').getAttribute('aria-invalid'), null);
+  await page.locator('#password').evaluate(input => { input.value = 'x'.repeat(257); });
+  await submit.click();
+  assert.equal(await page.locator('#password').getAttribute('aria-invalid'), 'true');
+  await page.fill('#password', 'x'.repeat(256));
+  await submit.click();
+  await page.waitForURL(/pages\/people\//);
+  assert.match(await page.locator('.table--log li').first().innerText(), /Password reset[\s\S]*casey@home.arpa/);
+  assert.doesNotMatch(await page.locator('.table--log').innerText(), /xxxxxxxxxx/);
+});
+
 await step('J, E and Z: move, archive, undo', async (page) => {
   await page.goto(at('inbox'));
   const before = await count(page);

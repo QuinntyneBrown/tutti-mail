@@ -273,10 +273,15 @@ export function checkAlignment(root) {
   }
   const maxPassword = openapi.match(/^    NewPassword:[^\n]*maxLength: (\d+)/m)?.[1];
   if (maxPassword) {
-    const dialog = read('docs/mocks/dialogs/change-password/default.html');
-    for (const id of ['current-password', 'new-password']) {
-      const input = dialog.match(new RegExp(`<input[^>]*\\bid="${id}"[^>]*>`))?.[0];
-      if (input && !input.includes(`maxlength="${maxPassword}"`)) errors.push(`docs/mocks/dialogs/change-password: ${id} takes at most ${maxPassword} characters in the contract`);
+    for (const [dialog, fields] of [
+      ['change-password', ['current-password', 'new-password']],
+      ['add-person', ['password']], ['reset-password', ['password']],
+    ]) {
+      const html = read(`docs/mocks/dialogs/${dialog}/default.html`);
+      for (const id of fields) {
+        const input = html.match(new RegExp(`<input[^>]*\\bid="${id}"[^>]*>`))?.[0];
+        if (input && !input.includes(`maxlength="${maxPassword}"`)) errors.push(`docs/mocks/dialogs/${dialog}: ${id} takes at most ${maxPassword} characters in the contract`);
+      }
     }
   }
 

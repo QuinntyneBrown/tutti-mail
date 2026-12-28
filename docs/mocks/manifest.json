@@ -286,7 +286,7 @@
       "requirements": ["L2-007", "TM-011"],
       "states": ["default", "owner", "disabled"],
       "not_applicable": {
-        "busy": "This panel only offers local navigation.",
+        "busy": "Enable and Disable apply immediately. The other actions open dialogs.",
         "invalid": "No editable fields."
       }
     },
@@ -311,7 +311,7 @@
       "kind": "dialog",
       "title": "Add a person",
       "opens_from": "people",
-      "requirements": ["L2-006", "L2-007", "TM-011", "TM-012"],
+      "requirements": ["L2-006", "L2-007", "L2-010", "TM-011", "TM-012"],
       "states": ["default", "busy", "invalid", "failed"]
     },
     {
@@ -327,7 +327,7 @@
       "kind": "dialog",
       "title": "Reset a password",
       "opens_from": "people",
-      "requirements": ["L2-007", "L2-012", "TM-011", "TM-012"],
+      "requirements": ["L2-007", "L2-010", "L2-012", "TM-011", "TM-012"],
       "states": ["default", "busy", "invalid", "failed"]
     },
     {
