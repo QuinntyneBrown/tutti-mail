@@ -1,3 +1,5 @@
+<!-- Before the box, so that Tab from the box goes on to the next field; drawn at the end. -->
+<ng-content />
 <label [attr.for]="id">{{ label() }}</label>
 <span class="recipients__list">
   @for (chip of chips(); track chip.address) {
@@ -24,7 +26,6 @@
     (blur)="blur()"
   />
 </span>
-<ng-content />
 <div class="suggest recipients__suggest" role="listbox" [id]="id + '-list'" [attr.aria-label]="'Suggestions for ' + label()" [hidden]="!showing()">
   @for (person of suggestions(); track person.address; let i = $index) {
     <div class="suggest__item" role="option" [id]="id + '-' + i" [class.suggest__item--active]="active() === i" [attr.aria-selected]="active() === i" (mousedown)="$event.preventDefault()" (click)="choose(person)">

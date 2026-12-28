@@ -18,6 +18,7 @@ export class Composer {
   readonly compose = inject(Compose);
   private readonly frame = viewChild<ElementRef<HTMLDialogElement>>('frame');
   private readonly editor = viewChild<ElementRef<HTMLElement>>('editor');
+  private readonly chooser = viewChild<ElementRef<HTMLInputElement>>('chooser');
   readonly copies = signal(false);
   readonly dragging = signal(false);
   private readonly narrow = signal(matchMedia('(max-width: 47.99rem)').matches);
@@ -199,6 +200,9 @@ export class Composer {
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
       event.preventDefault();
       void this.compose.send();
+    } else if (event.key.toLowerCase() === 'a' && event.shiftKey && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      this.chooser()?.nativeElement.click();
     } else if (event.key === 'Escape') {
       event.preventDefault();
       if (this.linking()) return this.linking.set(false);

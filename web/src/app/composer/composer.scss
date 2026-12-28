@@ -72,7 +72,34 @@
   min-width: 0;
   border: 0;
   background: none;
-  outline-offset: 0;
+}
+// Where you are typing is marked by the line under the field and the bar beside the words, not by a box.
+.composer__field input:focus-visible,
+.composer__body:focus-visible {
+  outline: 0;
+}
+.composer__field:focus-within {
+  border-bottom-color: var(--color-focus-ring);
+  box-shadow: 0 1px 0 var(--color-focus-ring);
+}
+.composer__body:focus-visible {
+  box-shadow: inset 3px 0 0 var(--color-focus-ring);
+}
+.composer__copies {
+  order: 1;
+  flex: none;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+.composer__copies:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-fg-default);
 }
 .composer__body {
   flex: 1;
@@ -105,6 +132,13 @@
   border: 2px dashed var(--color-accent);
   border-radius: var(--radius-lg);
   background: var(--color-bg-selected);
+}
+
+@media (forced-colors: active) {
+.composer__body:focus-visible {
+  outline: 2px solid Highlight;
+  outline-offset: -2px;
+}
 }
 
 @media (max-width: 47.99rem) {
@@ -206,6 +240,13 @@ dialog.composer {
   max-height: 9rem;
   overflow-y: auto;
   flex: none;
+}
+
+@media (forced-colors: active) {
+.composer__body:focus-visible {
+  outline: 2px solid Highlight;
+  outline-offset: -2px;
+}
 }
 
 @media (max-width: 47.99rem) {

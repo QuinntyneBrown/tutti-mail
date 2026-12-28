@@ -24,7 +24,7 @@
       <p class="banner banner--info message__blocked"><svg appIcon="eye-off"></svg><span>Images and other content from outside your home are not loaded.</span></p>
     }
     @if (message().hasHtml) {
-      <iframe class="message__frame" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" [title]="'Message from ' + name()" [src]="frame()" [style.height.px]="height()"></iframe>
+      <iframe #letter class="message__frame" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" [title]="'Message from ' + name()" [src]="frame()" [style.height.px]="height()"></iframe>
     } @else {
       @for (paragraph of paragraphs(); track $index) {
         <p class="message__text">

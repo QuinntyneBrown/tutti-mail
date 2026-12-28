@@ -42,7 +42,7 @@
       @for (session of [state.session]; track session) {
         <div appRecipients="To" [addresses]="state.to" [focused]="state.focus === 'to'" (changed)="compose.edit({ to: $event })">
           @if (!copies()) {
-            <button type="button" class="link" (click)="copies.set(true)">Cc Bcc</button>
+            <button type="button" class="composer__copies" (click)="copies.set(true)">Cc Bcc</button>
           }
         </div>
         @if (copies()) {
@@ -93,14 +93,14 @@
       <footer class="composer__foot">
         <button type="button" class="button button--primary" title="Send (⌘↵)" [disabled]="compose.sending()" (click)="compose.send()"><span>Send</span><svg appIcon="send"></svg></button>
         <span class="composer__tools">
+          <button type="button" class="icon-button" aria-label="Attach files" title="Attach files (⇧⌘A)" (click)="chooser.click()"><svg appIcon="paperclip"></svg></button>
+          <button type="button" class="icon-button" aria-label="Insert image" title="Insert image" (click)="pictures.click()"><svg appIcon="image"></svg></button>
+          <button type="button" class="icon-button" aria-label="Link" title="Link" (mousedown)="$event.preventDefault()" (click)="askLink()"><svg appIcon="link"></svg></button>
           <button type="button" class="icon-button composer__format" aria-label="Bold" title="Bold" (mousedown)="$event.preventDefault()" (click)="format('bold')"><svg appIcon="bold"></svg></button>
           <button type="button" class="icon-button composer__format" aria-label="Italic" title="Italic" (mousedown)="$event.preventDefault()" (click)="format('italic')"><svg appIcon="italic"></svg></button>
           <button type="button" class="icon-button composer__format" aria-label="Underline" title="Underline" (mousedown)="$event.preventDefault()" (click)="format('underline')"><svg appIcon="underline"></svg></button>
           <button type="button" class="icon-button composer__format" aria-label="List" title="List" (mousedown)="$event.preventDefault()" (click)="format('insertUnorderedList')"><svg appIcon="list"></svg></button>
           <button type="button" class="icon-button composer__format" aria-label="Numbered list" title="Numbered list" (mousedown)="$event.preventDefault()" (click)="format('insertOrderedList')"><svg appIcon="list-ordered"></svg></button>
-          <button type="button" class="icon-button" aria-label="Link" title="Link" (mousedown)="$event.preventDefault()" (click)="askLink()"><svg appIcon="link"></svg></button>
-          <button type="button" class="icon-button" aria-label="Insert image" title="Insert image" (click)="pictures.click()"><svg appIcon="image"></svg></button>
-          <button type="button" class="icon-button" aria-label="Attach files" title="Attach files" (click)="chooser.click()"><svg appIcon="paperclip"></svg></button>
         </span>
         <input #chooser type="file" multiple hidden data-testid="attach" (change)="attach(chooser)" />
         <input #pictures type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden data-testid="image" (change)="picked(pictures)" />
