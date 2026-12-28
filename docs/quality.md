@@ -18,8 +18,9 @@ Built from `7bfd1ad` and published on 27 December 2026.
 
 On neighbouring commits, macOS CI reported a missing row in a second tab and a recipient chip 30 px from
 its label on a phone. [Issue 002](issues/002-inbox-catch-up.md) reproduces two ways an inbox could miss a
-delivery and fixes them after 1.0.0. The original run did not record which happened. The phone failure
-remains unexplained.
+delivery and fixes them after 1.0.0. The original run did not record which happened.
+[Issue 003](issues/003-recipient-alignment.md) reproduces the phone failure by measuring across two
+animation frames. The test now compares both positions in the same frame.
 
 ## Earlier result
 

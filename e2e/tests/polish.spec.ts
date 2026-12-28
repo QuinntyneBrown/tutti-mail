@@ -184,16 +184,20 @@ test('a phone shows no key caps, and nothing found leaves no empty pane beside i
   await expect(phone.page.getByRole('button', { name: 'Write' }).first()).toBeVisible();
   await expect(phone.page.locator('kbd:visible')).toHaveCount(0);
 
-  // A person chosen stays on the line that says To.
+  // TM-042, L2-046: a person chosen stays on the line that says To.
   await phone.page.goto('/inbox');
   await phone.page.locator('.fab').click();
   const composer = phone.page.locator('dialog.composer');
   await composer.getByRole('combobox', { name: 'To' }).fill('someone.long@home.arpa'.slice(0, 7) + '@home.arpa');
   await composer.getByRole('combobox', { name: 'To' }).press('Enter');
   await expect(composer.locator('.person')).toBeVisible();
-  const label = (await composer.getByText('To', { exact: true }).boundingBox())!;
-  const chip = (await composer.locator('.person').boundingBox())!;
-  expect(Math.abs(chip.y + chip.height / 2 - (label.y + label.height / 2))).toBeLessThan(6);
+  // Both positions must come from the same frame while the composer slides up.
+  const offset = await composer.getByText('To', { exact: true }).evaluate((label) => {
+    const chip = label.closest('.recipients')!.querySelector('.person')!.getBoundingClientRect();
+    const to = label.getBoundingClientRect();
+    return Math.abs(chip.y + chip.height / 2 - (to.y + to.height / 2));
+  });
+  expect(offset).toBeLessThan(6);
   await phone.context.close();
 
   const desk = await signedIn(browser, person, { viewport: { width: 1280, height: 800 } });

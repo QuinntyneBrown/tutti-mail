@@ -16,3 +16,10 @@
 1. Open the inbox while its live connection is slow to start.
 2. Receive a message from another account before the connection opens.
 3. See the message and unread count appear together without refreshing the tab.
+
+## J03 Address a message on a phone
+
+[Issue 003](issues/003-recipient-alignment.md) · 30 minutes · 100% complete
+
+1. Open Write at 360 px and enter a recipient in To.
+2. Press Enter and see the recipient stay on the same line as To.

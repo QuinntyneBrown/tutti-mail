@@ -14,6 +14,9 @@ From 1200 pixels a populated Inbox can show navigation, list and reader together
 
 Browser checks cover breakpoint edges through 1920 pixels in both themes. Accessibility checks exercise the configured WCAG 2.2 A and AA rules at 360 and 1280 pixels. Contrast checks also cover the design colors.
 
+The phone composer slides up as a unit. The [recipient check](../../../../e2e/tests/polish.spec.ts)
+reads the centers of the To label and first chip in one frame so the slide cannot change their relative position.
+
 **Implementation** · [app-shell.scss](../../../../web/src/app/app-shell/app-shell.scss) · [sidebar.scss](../../../../web/src/app/sidebar/sidebar.scss) · [settings.scss](../../../../web/src/app/settings/settings.scss) · [composer.ts](../../../../web/src/app/composer/composer.ts) · [theme.ts](../../../../web/src/app/core/theme.ts) · [settings-appearance.html](../../../../web/src/app/settings-appearance/settings-appearance.html) · [_base.scss](../../../../web/src/styles/_base.scss)
 
 **Related checks** · [every-page.spec.ts](../../../../e2e/tests/every-page.spec.ts) · [design.test.mjs](../../../../tests/design.test.mjs)
