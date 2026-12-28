@@ -2,7 +2,7 @@
   <span class="gate__brand" appBrand="lockup"></span>
   <p class="gate__line">{{ line() }}</p>
   <svg class="gate__net" viewBox="0 0 320 240" aria-hidden="true">
-    <path d="M160 20 290 100V220H30V100Z M30 100 160 170 290 100" />
+    <path pathLength="100" d="M160 20 290 100V220H30V100Z M30 100 160 170 290 100" />
     @for (node of nodes; track $index) {
       <circle [attr.cx]="node[0]" [attr.cy]="node[1]" r="11" />
     }

@@ -919,6 +919,14 @@ select {
   --control-height-md: 2.75rem;
   --control-height-lg: 3rem;
 }
+// Key caps mean nothing to a finger.
+.palette__keys,
+.idle__keys,
+.suggest__foot,
+.compose-button .kbd,
+.toast__action .kbd {
+  display: none !important;
+}
 }
 
 @media (prefers-reduced-motion: reduce) {

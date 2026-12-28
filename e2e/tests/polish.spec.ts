@@ -175,3 +175,19 @@ test('finding, labelling and writing hand the keyboard back where it was', async
   await expect(link).toBeFocused();
   await context.close();
 });
+
+test('a phone shows no key caps, and nothing found leaves no empty pane beside it', async ({ browser }) => {
+  const person = await member(browser, 'Pocket');
+  const phone = await signedIn(browser, person, { viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
+  await phone.page.goto('/inbox');
+  await phone.page.getByRole('button', { name: 'Open mailboxes' }).click();
+  await expect(phone.page.getByRole('button', { name: 'Write' }).first()).toBeVisible();
+  await expect(phone.page.locator('kbd:visible')).toHaveCount(0);
+  await phone.context.close();
+
+  const desk = await signedIn(browser, person, { viewport: { width: 1280, height: 800 } });
+  await desk.page.goto('/search?q=nothingatall');
+  await expect(desk.page.getByRole('heading', { name: /No results/ })).toBeVisible();
+  await expect(desk.page.getByRole('region', { name: 'Conversation' })).toBeHidden();
+  await desk.context.close();
+});

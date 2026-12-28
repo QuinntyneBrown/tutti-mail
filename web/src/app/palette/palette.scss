@@ -41,3 +41,12 @@
 .palette__keys {
   flex: none;
 }
+// On a phone the whole command is read, not its first words.
+@media (max-width: 47.99rem) {
+.palette__input input {
+  font-size: var(--font-size-lg);
+}
+.palette .suggest__item > span:nth-child(2) {
+  white-space: normal;
+}
+}

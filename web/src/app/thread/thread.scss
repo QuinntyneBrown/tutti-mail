@@ -140,3 +140,11 @@
   padding-inline: var(--space-2);
 }
 }
+
+// A conversation settles in, so that the eye knows the pane changed. It is readable from the first frame.
+.thread__messages > .message {
+  animation: settle var(--duration-base) var(--ease-standard);
+}
+@keyframes settle {
+  from { opacity: 0.35; transform: translateY(0.25rem); }
+}

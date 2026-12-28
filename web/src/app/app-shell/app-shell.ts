@@ -53,8 +53,8 @@ export class AppShell {
   );
   readonly page = computed(() => /^\/(settings|labels|people|apps|connect)\b/.test(this.url()));
   readonly reading = computed(() => !this.page() && !!this.threads.openId());
-  /** An empty inbox needs no reading pane. */
-  readonly solo = computed(() => !this.page() && !this.reading() && this.mail.view().name === 'inbox' && this.mail.loaded() && !this.mail.rows().length);
+  /** With nothing in the list there is nothing to read, so the list has the room. */
+  readonly solo = computed(() => !this.page() && !this.reading() && this.mail.loaded() && !this.mail.rows().length);
   readonly compact = computed(() => this.session.settings().density === 'compact');
   readonly writing = computed(() => this.compose.isOpen());
   private leader = '';

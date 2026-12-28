@@ -191,7 +191,7 @@ and a row's actions sit beside the star, clear of the sender and time.
 | Loading | Skeleton rows in the shape of rows, after 150 ms; never a spinner over the list. Keep old mail while refreshing |
 | New account | "No mail yet" and Write |
 | Inbox zero (had mail, now none) | The mark draws itself and the five nodes gather. "All quiet at home". The pane is hidden |
-| Empty view | Its own title and sentence: see `EMPTY` in `../mocks/templates/mail.mjs` |
+| Empty view | Its own title and sentence: see `EMPTY` in `../mocks/templates/mail.mjs`. The reading pane is hidden, also when a search finds nothing |
 | Error | What happened, that mail is safe on M5, Try again |
 | Offline | Banner with the time of the mail shown; sidebar says "Can't reach M5". Reading what is loaded still works; a draft is kept in the browser and saved when M5 is back. Do not claim it was sent |
 | Undo | Toast with Undo and Z. Send waits for the person's delay; archive, bin, spam, label and bulk use the `changed` ids from the API to put back exactly those (TM-030) |

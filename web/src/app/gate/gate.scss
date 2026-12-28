@@ -34,11 +34,27 @@
   stroke-width: 3;
   stroke-linejoin: round;
   stroke-linecap: round;
+  stroke-dasharray: 100;
+  animation: gate-draw 1.1s var(--ease-standard) 0.2s both;
 }
 .gate__net circle {
   fill: var(--color-brand);
   stroke: var(--color-bg-canvas);
   stroke-width: 5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gate-node 0.5s var(--ease-spring) both;
+}
+// The house draws itself, and its five nodes arrive one after another.
+.gate__net circle:nth-of-type(2) { animation-delay: 0.12s; }
+.gate__net circle:nth-of-type(3) { animation-delay: 0.24s; }
+.gate__net circle:nth-of-type(4) { animation-delay: 0.36s; }
+.gate__net circle:nth-of-type(5) { animation-delay: 0.48s; }
+@keyframes gate-draw {
+  from { stroke-dashoffset: 100; }
+}
+@keyframes gate-node {
+  from { transform: scale(0); }
 }
 .gate__foot {
   display: flex;
