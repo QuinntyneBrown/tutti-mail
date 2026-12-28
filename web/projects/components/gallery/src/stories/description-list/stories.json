@@ -1,0 +1,4 @@
+{
+  "variants": ["horizontal", "vertical", "copy", "wrapping", "all"],
+  "states": []
+}

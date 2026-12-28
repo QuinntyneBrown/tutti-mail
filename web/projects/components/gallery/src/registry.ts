@@ -17,6 +17,7 @@ export const registry: Readonly<Record<string, () => Promise<StoryModule>>> = {
   'chip': () => import('./stories/chip/chip.stories'),
   'code-block': () => import('./stories/code-block/code-block.stories'),
   'container': () => import('./stories/container/container.stories'),
+  'description-list': () => import('./stories/description-list/description-list.stories'),
   'divider': () => import('./stories/divider/divider.stories'),
   'icon': () => import('./stories/icon/icon.stories'),
   'inline-message': () => import('./stories/inline-message/inline-message.stories'),

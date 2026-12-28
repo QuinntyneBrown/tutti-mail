@@ -1,0 +1,75 @@
+@use '../../styles/mixins';
+
+// The design system draws the horizontal list as a .cluster and the vertical one as a .stack. A div holds one
+// term and its value, so a pair is never split across a row.
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+:host(.description-list--vertical) {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--space-4);
+}
+:host([hidden]) {
+  display: none;
+}
+
+// `:where` leaves little specificity, so the page’s own rules win.
+:where(:host) ::ng-deep :where(dt, dd) {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+// The quieter colour tells a term from its value.
+:where(:host) ::ng-deep :where(dt) {
+  color: var(--color-fg-muted);
+}
+:where(:host) ::ng-deep > :where(div) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+}
+:where(:host.description-list--vertical) ::ng-deep > :where(div) {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+// A value with a copy action: the action goes to the end of the row, and below a value that fills it.
+:where(:host) ::ng-deep :where(dd:has(> button, > a[tmButton])) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+:where(:host) ::ng-deep :where(dd) > :where(button, a[tmButton]) {
+  margin-inline-start: auto;
+}
+
+// Under 768 px a term goes over its value, so a long host name has the whole width.
+@include mixins.phone {
+  :host(.description-list--horizontal) {
+    align-items: flex-start;
+  }
+  :where(:host.description-list--horizontal) ::ng-deep > :where(div) {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  // Without groups, each term and value takes its own line.
+  :where(:host.description-list--horizontal) ::ng-deep > :where(dt, dd) {
+    width: 100%;
+  }
+}

@@ -80,7 +80,7 @@ reached by hovering or tabbing.
 | container | Container, Grid, Stack, Cluster | – | Preserve DOM order through every grid change. | `src/lib/container/container.spec.ts` (8) | [stories](gallery/src/stories/container/container.stories.html) | done |
 | table | Default, Dense, Sortable, Selectable, Actions, Sticky, Expandable, Responsive | loading, empty, error, selected | Tab reaches sort and row controls. Arrows scroll the labelled region. | – | – | open |
 | list | Simple, Two lines, Avatar, Interactive, Dividers | selected | Tab visits actions. J and K move through messages when shortcuts are enabled. | – | – | open |
-| description-list | Horizontal, Vertical | – | Read each term before its value. Tab reaches copy actions only. | – | – | open |
+| description-list | Horizontal, Vertical | – | Read each term before its value. Tab reaches copy actions only. | `src/lib/description-list/description-list.spec.ts` (7) | [stories](gallery/src/stories/description-list/description-list.stories.html) | done |
 | avatar | Image, Initials, Icon, Group, Status | – | Keep decorative portraits outside the tab order. | `src/lib/avatar/avatar.spec.ts` (11), `avatar-group.spec.ts` (2) | [stories](gallery/src/stories/avatar/avatar.stories.html) | done |
 | badge | Neutral, Info, Success, Warning, Danger, Solid, Count | – | Expose the status as text without adding a tab stop. | `src/lib/badge/badge.spec.ts` (4) | [stories](gallery/src/stories/badge/badge.stories.html) | done |
 | chip | Filter, Removable, Static | selected | Space toggles a filter. Enter on Remove deletes that recipient and returns focus. | `src/lib/chip/chip.spec.ts` (8) | [stories](gallery/src/stories/chip/chip.stories.html) | done |
@@ -256,3 +256,10 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
 32. **An unknown total must not look like an amount.** The guide leaves the indeterminate look to the browser.
     Reading: a moving segment; with reduced motion, and for a failed transfer of unknown size, still stripes over
     the whole track.
+33. **The description list guide draws terms and values alike**, in one run ("Server M5 Host home.arpa"), and a
+    row may break between a term and its value. Its phone rule, "Stack terms over values", is not drawn either.
+    Reading: a `<div>` holds each pair, the term takes the muted text colour, and under 768 px the horizontal
+    list sets each term over its value, with the pairs still side by side where they fit.
+34. **"Values that can be copied" has no copy part** in the guide's anatomy or specimens. Reading: the list only
+    places what a value holds; a native button (the mocks' icon button) goes to the end of the row, and
+    `tm-code-block` with `copy` may sit in a value. The page does the copying and says how it went.

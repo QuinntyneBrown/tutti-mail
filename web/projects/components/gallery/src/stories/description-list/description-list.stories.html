@@ -1,0 +1,67 @@
+<!-- The list has no states. A copy action shows its own hover, focus and active. -->
+<div class="column">
+  @if (shows('horizontal')) {
+    <dl tmDescriptionList>
+      <div>
+        <dt>Server</dt>
+        <dd>M5</dd>
+      </div>
+      <div>
+        <dt>Host</dt>
+        <dd>home.arpa</dd>
+      </div>
+    </dl>
+  }
+  @if (shows('vertical')) {
+    <dl tmDescriptionList="vertical">
+      <div>
+        <dt>Server</dt>
+        <dd>M5</dd>
+      </div>
+      <div>
+        <dt>Host</dt>
+        <dd>home.arpa</dd>
+      </div>
+    </dl>
+  }
+  @if (shows('copy')) {
+    <dl tmDescriptionList="vertical">
+      <div>
+        <dt>Address</dt>
+        <dd>
+          <code tmCode>M5.local:8443</code>
+          <button tmButton="ghost" type="button" aria-label="Copy address" (click)="copy('M5.local:8443')">
+            <svg tmIcon="copy"></svg>
+          </button>
+        </dd>
+      </div>
+      <div>
+        <dt>Outgoing mail (SMTP)</dt>
+        <dd><code tmCode>M5.local · 587, STARTTLS</code></dd>
+      </div>
+      <div>
+        <dt>Host</dt>
+        <dd><tm-code-block value="mail.home.arpa" copy label="Host" /></dd>
+      </div>
+    </dl>
+    <span role="status">{{ said() }}</span>
+  }
+  @if (story() === 'wrapping') {
+    <dl tmDescriptionList>
+      <div>
+        <dt>Server</dt>
+        <dd>M5</dd>
+      </div>
+      <div>
+        <dt>Host name of the computer that keeps the household’s mail</dt>
+        <dd>
+          the-computer-in-the-hall-cupboard-that-keeps-everyone-in-the-house-their-mail.home.arpa
+          <button tmButton="ghost" type="button" aria-label="Copy host" (click)="copy('the-computer-in-the-hall-cupboard.home.arpa')">
+            <svg tmIcon="copy"></svg>
+          </button>
+        </dd>
+      </div>
+    </dl>
+    <span role="status">{{ said() }}</span>
+  }
+</div>
