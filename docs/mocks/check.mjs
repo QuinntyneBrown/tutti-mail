@@ -214,6 +214,25 @@ await step('L2-033: deleting a label takes it off the list', async (page) => {
   await page.getByText('Label House deleted. Its mail is kept.').waitFor();
   assert.equal(await page.getByRole('button', { name: 'Edit House' }).count(), 0);
 });
+await step('L2-033: a refused label name stays on the page with its reason', async (page) => {
+  const name = page.getByRole('textbox', { name: 'Name' });
+  const refused = async (state, button, value, reason) => {
+    await page.goto(at('labels', state));
+    await name.fill(value);
+    await page.getByRole('button', { name: button }).click();
+    await page.locator('#name-help').getByText(reason).waitFor();
+    assert.equal(await name.getAttribute('aria-invalid'), 'true', value);
+    assert.ok(page.url().includes(`/labels/${state}.html`), value);
+  };
+  for (const [value, reason] of [['  ', 'Give the label a name.'], ['Bin', 'Bin already exists.'], ['ALL', 'ALL already exists.'],
+    ['house', 'house already exists.'], ['The "attic"', 'without quotes']]) await refused('default', 'Create label', value, reason);
+  await refused('edit', 'Save label', 'Garden', 'Garden already exists.');
+  // Typing again takes the reason away, and a label may change the case of its own name.
+  await name.fill('house');
+  assert.equal(await name.getAttribute('aria-invalid'), null);
+  await page.getByRole('button', { name: 'Save label' }).click();
+  await page.waitForURL(/labels\/success\.html/);
+});
 await step('L2-049: More actions on a selection opens the command palette', async (page) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(at('inbox', 'selected'));

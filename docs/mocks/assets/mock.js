@@ -118,6 +118,28 @@
       trigger?.focus();
     }
 
+    // A label name the server would refuse stays on the page with its reason (L2-033).
+    const sayLabel = (box, reason) => {
+      const field = box.closest('.field'), help = field.querySelector('.field__help');
+      field.classList.toggle('field--invalid', !!reason);
+      help.replaceChildren(...(reason ? [box.form.querySelector('[data-alert-icon]').content.cloneNode(true), reason] : []));
+      if (reason) box.setAttribute('aria-invalid', 'true');
+      else box.removeAttribute('aria-invalid');
+    };
+    const refuseLabel = (form) => {
+      const box = form.querySelector('#name'), name = box.value.trim(), lower = name.toLowerCase();
+      // The label being edited may keep its own name; the server's folder names are never free.
+      const own = $('.card__actions button[type="submit"]')?.textContent.trim() === 'Save label' ? box.defaultValue.toLowerCase() : '';
+      const taken = ['inbox', 'starred', 'sent', 'drafts', 'spam', 'bin', 'all',
+        ...[...document.querySelectorAll('.table__row .tag')].map((tag) => tag.textContent.toLowerCase()).filter((other) => other !== own)];
+      const reason = !name ? 'Give the label a name.'
+        : /["\u0000-\u001f\u007f]/.test(name) ? 'A label name has 1 to 60 characters on one line, without quotes.'
+          : taken.includes(lower) ? `${name} already exists. Choose another name.` : '';
+      if (reason) { sayLabel(box, reason); box.focus(); }
+      return !!reason;
+    };
+    $('[data-alert-icon]')?.closest('form').querySelector('#name').addEventListener('input', (e) => sayLabel(e.target, ''));
+
     document.addEventListener('submit', (e) => {
       e.preventDefault();
       const form = e.target;
@@ -148,6 +170,7 @@
           return;
         }
       }
+      if (form.querySelector('[data-alert-icon]') && refuseLabel(form)) return;
       // A short new password is refused first, then a missing current one (L2-010, L2-012).
       const next = form.querySelector('#new-password'), current = form.querySelector('#current-password');
       if (next && current) {
