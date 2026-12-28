@@ -170,6 +170,14 @@ test('TM-012: a password change reports the wrong current password, and ends the
   assert.match(dialog('wrong-password'), /id="current-password"[^>]*aria-invalid="true"/);
 });
 
+// Traces to: L2-013
+test('TM-013: a password change that has been blocked says how long to wait and cannot be sent', () => {
+  const dialog = read('dialogs/change-password/limited.html').match(/role="dialog"[\s\S]*?<\/form>/)[0];
+  assert.match(dialog, /Too many tries\. Wait 60 seconds, then try again\./);
+  assert.match(dialog, /<button[^>]*disabled[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span>Wait 60 seconds<\/span>/);
+  assert.doesNotMatch(dialog, /type="submit"/);
+});
+
 // Traces to: L2-008
 test('TM-011: settings keep the name and signature limits, and mail preferences save as they change', () => {
   const profile = read('pages/profile/default.html');

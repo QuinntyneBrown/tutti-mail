@@ -89,6 +89,17 @@ test('a mailbox list traces paging, bulk actions and layout', () => {
   assert.doesNotMatch(errors.join('\n'), /about: a mailbox list/);
 });
 
+test('the shared sign-in limit is traced where it applies, and shown where a password is typed', () => {
+  const design = good['docs/detailed-designs/mailbox/browse/README.md']
+    .replace('## Requirements', 'The check goes through `RateLimiter`.\n## Requirements');
+  fails({ 'docs/detailed-designs/mailbox/browse/README.md': design }, /RateLimiter.*L2-013/);
+  const screens = [
+    { id: 'inbox', kind: 'page', requirements: ['L2-001', 'L2-013'], states: ['default'] },
+    { id: 'about', kind: 'page', requirements: ['L2-002'] },
+  ];
+  fails({ 'docs/mocks/manifest.json': JSON.stringify({ screens }) }, /inbox: .*limited/);
+});
+
 test('a mock page that the manifest does not list is an orphan', () => {
   fails({ 'docs/mocks/pages/gone/default.html': '<h1>Gone</h1>' }, /pages\/gone\/default\.html.*not in the mock manifest/);
   fails({ 'docs/mocks/dialogs/inbox/default.html': '<h1>Inbox</h1>' }, /dialogs\/inbox.*not in the mock manifest/);

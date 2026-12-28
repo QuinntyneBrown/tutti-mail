@@ -158,6 +158,11 @@ export function checkAlignment(root) {
     }
   }
 
+  // A screen limited like sign-in shows the block (L2-013).
+  for (const screen of manifest.screens) {
+    if (screen.requirements.includes('L2-013') && screen.states && !screen.states.includes('limited')) errors.push(`${screen.id}: traces L2-013 and has no limited state`);
+  }
+
   // No mock page is left behind after its screen or state leaves the manifest.
   for (const file of list('docs/mocks').sort()) {
     const [, kind, id, state] = file.match(/^docs\/mocks\/(page|dialog|notification)s\/([^/]+)\/([^/]+)\.html$/) ?? [];
@@ -194,6 +199,8 @@ export function checkAlignment(root) {
       errors.push(`${file}: ${found.length ? 'more than one row' : 'no row'} in docs/alignment.md`);
       continue;
     }
+    // A design that goes through the shared limit traces it. Local sign-in states the block in L2-071.
+    if (read(file).includes('RateLimiter') && !own.includes('L2-013') && !own.includes('L2-071')) errors.push(`${file}: uses RateLimiter and does not list L2-013`);
     checkRow(found[0], file);
     sameL2(found[0], own, file);
   }

@@ -200,8 +200,8 @@ export function dialog({ id, title, state, opens_from: parent }) {
     const [action, hint, fieldId, error] = edits[id];
     description = hint;
     const invalid = state === 'invalid';
-    content = (state === 'no-access' ? summary('access-0','Choose at least one permission.') : invalid ? summary(fieldId,error) : state === 'wrong-password' ? summary('current-password', WRONG_PASSWORD) : '') + fields(id,state,invalid ? error : '');
-    actions = link(parent, 'Cancel','default','ghost') + (busy ? busyButton('Saving…') : submit(action));
+    content = (state === 'limited' ? notice('warning','Too many tries. Wait 60 seconds, then try again.') : '') + (state === 'no-access' ? summary('access-0','Choose at least one permission.') : invalid ? summary(fieldId,error) : state === 'wrong-password' ? summary('current-password', WRONG_PASSWORD) : '') + fields(id,state,invalid ? error : '');
+    actions = link(parent, 'Cancel','default','ghost') + (busy ? busyButton('Saving…') : state === 'limited' ? button('Wait 60 seconds','secondary','clock','disabled') : submit(action));
     if (id === 'new-token') destination = href('new-token','success');
     if (id === 'change-password') destination = href('profile','password-changed');
   } else if (id === 'apply-label') {
