@@ -1,0 +1,15 @@
+<span class="shortcut__action"><ng-content /></span>
+<span class="shortcut__keys">
+  @for (cap of caps(); track $index) {
+    @if (!$first) {
+      <span class="shortcut__join">{{ kind() === 'chord' ? 'plus' : 'then' }}</span>
+    }
+    <kbd class="shortcut__key">
+      @if (cap.name) {
+        <span aria-hidden="true">{{ cap.key }}</span><span class="shortcut__name">{{ cap.name }}</span>
+      } @else {
+        {{ cap.key }}
+      }
+    </kbd>
+  }
+</span>

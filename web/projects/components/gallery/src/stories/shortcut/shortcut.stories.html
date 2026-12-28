@@ -1,0 +1,25 @@
+<div class="column">
+  @if (shows('single')) {
+    <tm-shortcut [keys]="['E']">Archive</tm-shortcut>
+  }
+  @if (shows('sequence')) {
+    <tm-shortcut [keys]="['G', 'I']">Inbox</tm-shortcut>
+  }
+  @if (shows('chord')) {
+    <tm-shortcut [keys]="['Ctrl', 'K']">Commands</tm-shortcut>
+  }
+  @if (shows('symbols')) {
+    <tm-shortcut [keys]="['⌘', 'K']">Commands</tm-shortcut>
+    <tm-shortcut [keys]="['?']">All shortcuts</tm-shortcut>
+    <tm-shortcut [keys]="['↵']">Open</tm-shortcut>
+  }
+  @if (shows('keys-only')) {
+    <tm-shortcut [keys]="['Ctrl', 'K']" />
+  }
+  @if (story() === 'wrapping') {
+    <tm-shortcut [keys]="['Ctrl', 'Shift', '↵']">
+      Send this reply from quinntyne@home.arpa to everyone in the conversation and archive it afterwards
+    </tm-shortcut>
+    <tm-shortcut [keys]="['G', 'D']">quinntyne.and.a.very.long.unbroken.address.for.another.computer@home.arpa</tm-shortcut>
+  }
+</div>

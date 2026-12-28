@@ -1,0 +1,4 @@
+{
+  "variants": ["single", "sequence", "chord", "symbols", "keys-only", "wrapping", "all"],
+  "states": ["default"]
+}

@@ -6,6 +6,7 @@ export * from './lib/button/button';
 export * from './lib/divider/divider';
 export * from './lib/icon/icon';
 export * from './lib/link/link';
+export * from './lib/shortcut/shortcut';
 export * from './lib/skeleton/skeleton';
 export * from './lib/spinner/spinner';
 export type { IconName } from './lib/icon/icons';

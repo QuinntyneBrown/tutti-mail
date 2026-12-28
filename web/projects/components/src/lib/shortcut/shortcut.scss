@@ -1,0 +1,45 @@
+@use '../../styles/mixins';
+
+// The guide's .cluster: the action, then its keys, which move below a long action as one piece.
+:host {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  min-width: 0;
+}
+.shortcut__action {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  &:empty {
+    display: none;
+  }
+}
+.shortcut__keys {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-3);
+}
+
+// .kbd
+.shortcut__key {
+  display: inline-flex;
+  min-width: var(--space-5);
+  height: var(--space-5);
+  padding: 0 var(--space-1);
+  align-items: center;
+  justify-content: center;
+  border: var(--line) solid var(--color-border-default);
+  border-bottom-width: var(--focus-ring-width);
+  border-radius: var(--radius-xs);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-xs);
+  margin-inline-start: var(--focus-ring-width);
+}
+.shortcut__join,
+.shortcut__name {
+  @include mixins.visually-hidden;
+}

@@ -100,7 +100,7 @@ reached by hovering or tabbing.
 | attachment | Document, Image, Spreadsheet | uploading, failed | Tab reaches the named file. Enter opens it when available. | – | – | open |
 | search | Query, Filter, Suggestions | open, loading, no results | Slash focuses the field. Enter runs a search. Escape closes suggestions. | – | – | open |
 | setting | Switch, Select, Action | changed | Tab reaches the control after its explanation. Preserve focus after saving. | – | – | open |
-| shortcut | Single, Sequence, Chord | – | Question mark shows shortcuts. Escape closes the sheet. | – | – | open |
+| shortcut | Single, Sequence, Chord | – | Question mark shows shortcuts. Escape closes the sheet. The keys and the sheet are the host's (open question 12). | `src/lib/shortcut/shortcut.spec.ts` (7) | [stories](gallery/src/stories/shortcut/shortcut.stories.html) | done |
 
 ## Shared
 
@@ -125,6 +125,10 @@ reached by hovering or tabbing.
 - GitHub CI on `main` fails in two app browser tests, outside the library, while `npm test` passes on the
   development Mac. Windows: `e2e/tests/polish.spec.ts`, the HTML letter shown whole (since `9a26bf3`). macOS:
   `e2e/tests/every-page.spec.ts`, colour contrast in the open conversation (since `af99c7b`).
+- `tm-shortcut` draws the caps on the surface colour. The menu, tooltip, toast and compose button put caps on
+  other surfaces; the round that builds each decides whether the cap needs an inherited-colour form.
+- The shortcut sheet is a dialog listing `tm-shortcut` rows (`.keys` in `components.css`). Story it, and test
+  that Escape closes it, when the dialog is built.
 - Using the library in `web/src/app` is separate work. The app still has its own components and icon.
 
 ## Open questions
@@ -163,3 +167,11 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     nothing while the mailbox loads, though WCAG 4.1.3 asks that a shown status can be heard. Reading: an
     optional `label`, said once from a status region beside the busy one (inside it, the words may be held
     back), as the app's loading rows do with "Loading mail".
+12. **The shortcut guide's keyboard rule is not the key caps'.** "Question mark shows shortcuts. Escape closes
+    the sheet." describes the app's shortcut sheet (L2-049), while the component is passive text and the guide's
+    own "don't" is to intercept single keys while the reader types. Reading: `tm-shortcut` listens for nothing;
+    the host opens the sheet on `?` (not while typing, and not when single keys are off) and a native dialog
+    closes it on Escape.
+13. **Keys that are only drawn are not read well.** The guide sets a sequence and a chord the same way and the
+    mocks use symbols such as ⌘ and ↵. Reading: same look, with hidden words for assistive technology ("G then
+    I", "Ctrl plus K", "Command").
