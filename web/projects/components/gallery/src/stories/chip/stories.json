@@ -1,0 +1,4 @@
+{
+  "variants": ["filter", "removable", "static", "sizes", "recipients", "long", "all"],
+  "states": ["selected", "disabled"]
+}

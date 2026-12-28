@@ -1,0 +1,12 @@
+<button tmChip id="unread" [(selected)]="unread">Unread</button>
+<button tmChip id="attached" size="sm" [disabled]="disabled()">Has attachment</button>
+<form (submit)="$event.preventDefault(); sent = sent + 1">
+  <button tmChip id="starred">Starred</button>
+  @for (person of people(); track person) {
+    <button [tmChipRemove]="person" [focusTo]="box" [disabled]="disabled()" [selected]="selected()" (removed)="remove(person)"></button>
+  }
+  <label for="to">To</label>
+  <input #box id="to" />
+</form>
+<tm-chip id="garden" [tone]="tone()">Garden</tm-chip>
+<tm-chip id="plain">Household</tm-chip>

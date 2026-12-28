@@ -83,7 +83,7 @@ reached by hovering or tabbing.
 | description-list | Horizontal, Vertical | – | Read each term before its value. Tab reaches copy actions only. | – | – | open |
 | avatar | Image, Initials, Icon, Group, Status | – | Keep decorative portraits outside the tab order. | `src/lib/avatar/avatar.spec.ts` (11), `avatar-group.spec.ts` (2) | [stories](gallery/src/stories/avatar/avatar.stories.html) | done |
 | badge | Neutral, Info, Success, Warning, Danger, Solid, Count | – | Expose the status as text without adding a tab stop. | `src/lib/badge/badge.spec.ts` (4) | [stories](gallery/src/stories/badge/badge.stories.html) | done |
-| chip | Filter, Removable, Static | selected | Space toggles a filter. Enter on Remove deletes that recipient and returns focus. | – | – | open |
+| chip | Filter, Removable, Static | selected | Space toggles a filter. Enter on Remove deletes that recipient and returns focus. | `src/lib/chip/chip.spec.ts` (8) | [stories](gallery/src/stories/chip/chip.stories.html) | done |
 | code-block | Inline, Block, Copy | copied | Tab reaches Copy. Enter copies exactly the visible value and announces success. | – | – | open |
 | timeline | Activity, Unread | read | Read events as an ordered list. Tab reaches linked events only. | – | – | open |
 | toast | Info, Success, Warning, Danger, Action, Stacked | leaving | Keep focus on the original task. Tab reaches Undo. Z reverses an archive. | – | – | open |
@@ -132,6 +132,9 @@ reached by hovering or tabbing.
   the text field exists.
 - `tm-container` offers only the gaps and alignment the catalog draws. `components.css` also has `.stack--sm` and
   `--lg` and `.cluster--between` and `--end`; the round that needs one adds it.
+- The composer's recipients in the app (`.person`, with a portrait and an outside-address warning) and the
+  search terms in the mocks that are links (`a.chip`) are not chip variants in the catalog. The composer and
+  search rounds decide whether `tmChipRemove` covers them.
 - Using the library in `web/src/app` is separate work. The app still has its own components and icon.
 
 ## Open questions
@@ -210,3 +213,14 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
 21. **The button group's label is named but never drawn.** Its anatomy has a group label and its tablet rule
     says to keep it visible, but every specimen has only an `aria-label`. Reading: `label` always names the group,
     and `showLabel` draws it too.
+22. **The chip guide sets no fill.** `.chip` in `components.css` has no background, so every specimen shows the
+    browser's own grey button face, which is no token and differs between browsers, against the guide's "The
+    label uses the surrounding surface". Reading: no fill, as the app has it, and `--color-bg-hover` on hover.
+    A selected chip also gets the pressed button's 2 px accent edge (question 4).
+23. **A disabled chip looks almost the same as a working one** in the guide, like the disabled link (question 6).
+    Reading: dimmed, with the default cursor (grey in forced colours).
+24. **The chip's keyboard rule does not say where focus returns.** Reading: `button[tmChipRemove]` requires
+    `focusTo`, normally the recipient or search field, and moves focus there after `removed`. A selected
+    removable chip, which the guide draws but does not explain, is a look with the description "Selected".
+25. **The small chip has larger text than the medium one** (13 px against 12 px), because `.control--sm` sets a
+    font size after `.chip`. Reading: as drawn.

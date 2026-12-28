@@ -1,0 +1,74 @@
+// .chip and .chip--on in the design system's components.css, shared by the filter and the removable chip.
+@mixin pill {
+  display: inline-flex;
+  // Never squeezed by a row, so the row wraps instead. Only a chip wider than its container breaks.
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: max-content;
+  max-width: 100%;
+  min-height: var(--control-height-md);
+  padding: var(--space-1) var(--space-3);
+  border: var(--line) solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  // The guide leaves the browser's grey button face; the chip takes the surface it is on.
+  background: none;
+  font: var(--font-size-xs) var(--font-family-mono);
+  overflow-wrap: anywhere;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    transform var(--duration-instant);
+
+  &:where(.chip--sm) {
+    min-height: var(--control-height-sm);
+    font-size: var(--font-size-sm);
+  }
+
+  &:where(:not(:disabled)):hover {
+    background: var(--color-bg-hover);
+  }
+  &:where(:not(:disabled)):active {
+    transform: scale(0.98);
+  }
+
+  // The inset line thickens the edge, so a selected chip does not differ by colour alone.
+  &.chip--on,
+  &.chip--on:not(:disabled):hover {
+    border-color: var(--color-accent);
+    background: var(--color-bg-selected);
+    box-shadow: inset 0 0 0 var(--line) var(--color-accent);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  // As the design system has it for every control under a finger.
+  @media (pointer: coarse) {
+    min-height: var(--target-comfortable);
+  }
+
+  @media (forced-colors: active) {
+    &.chip--on {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+    &.chip--on:focus-visible {
+      outline-offset: var(--focus-ring-offset);
+    }
+    &:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}

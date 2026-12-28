@@ -1,0 +1,65 @@
+<!-- Hover, focus and active are each chip's own: use the pointer and the keyboard. -->
+<div class="column">
+  @if (shows('filter')) {
+    <tm-container variant="cluster">
+      <button tmChip>Unread</button>
+      <button tmChip>Has attachment</button>
+    </tm-container>
+  }
+  @if (shows('removable')) {
+    <div>
+      <button tmChipRemove="Sam" [focusTo]="search"></button>
+    </div>
+    <label class="field">Search <input #search /></label>
+  }
+  @if (shows('static')) {
+    <tm-container variant="cluster">
+      @for (tone of tones; track tone) {
+        <tm-chip [tone]="tone">{{ tone === 'green' ? 'Garden' : tone }}</tm-chip>
+      }
+    </tm-container>
+  }
+  @if (shows('sizes')) {
+    <tm-container variant="cluster">
+      @for (size of sizes; track size) {
+        <button tmChip [size]="size">Unread</button>
+        <button tmChipRemove="Sam" [size]="size" [focusTo]="sized"></button>
+      }
+    </tm-container>
+    <label class="field">Search <input #sized /></label>
+  }
+  @if (shows('recipients')) {
+    <!-- The chips wrap to new lines before the input is squeezed. -->
+    <form (submit)="$event.preventDefault()">
+      <label for="to">To</label>
+      <div class="recipients">
+        @for (person of people(); track person) {
+          <button [tmChipRemove]="person" [focusTo]="to" (removed)="remove(person)"></button>
+        }
+        <input #to id="to" class="recipients__input" />
+      </div>
+    </form>
+  }
+  @if (shows('long')) {
+    <button tmChip>A very long filter name that cannot fit on one line of a narrow phone screen at all</button>
+    <button tmChipRemove="quinntyne.and-the-whole-household-mailing-list@home.arpa" [focusTo]="far"></button>
+    <tm-chip tone="blue">A very long label name that cannot fit on one line of a narrow phone screen at all</tm-chip>
+    <label class="field">Search <input #far /></label>
+  }
+  @if (story() === 'state-selected') {
+    <tm-container variant="cluster">
+      <button tmChip>Unread</button>
+      <button tmChip [selected]="true">Has attachment</button>
+      <button tmChipRemove="from:sam" selected [focusTo]="chosen"></button>
+    </tm-container>
+    <label class="field">Search <input #chosen /></label>
+  }
+  @if (story() === 'state-disabled') {
+    <tm-container variant="cluster">
+      <button tmChip disabled>Unread</button>
+      <button tmChip disabled [selected]="true">Has attachment</button>
+      <button tmChipRemove="Sam" disabled [focusTo]="off"></button>
+    </tm-container>
+    <label class="field">To <input #off /></label>
+  }
+</div>

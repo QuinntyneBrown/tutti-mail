@@ -1,0 +1,10 @@
+@use './pill';
+
+:host {
+  @include pill.pill;
+  // The guide sets the cross a character's width after the words.
+  gap: 1ch;
+}
+.chip__label {
+  min-width: 0;
+}
