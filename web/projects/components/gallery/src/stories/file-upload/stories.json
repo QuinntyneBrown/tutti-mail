@@ -1,0 +1,4 @@
+{
+  "variants": ["button", "drop-zone", "file-list", "all"],
+  "states": ["default", "dragging", "uploading", "failed", "disabled"]
+}

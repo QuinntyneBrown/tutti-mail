@@ -59,7 +59,7 @@ reached by hovering or tabbing.
 | checkbox | Single, Group, Description | checked, indeterminate, invalid | Space changes one permission. Tab reaches the next one. | `src/lib/checkbox/checkbox.spec.ts` (12) | [stories](gallery/src/stories/checkbox/checkbox.stories.html) | done |
 | radio-group | Vertical, Horizontal, Cards | checked, invalid | Tab enters the checked option. Arrows move and select within the group. | `src/lib/radio-group/radio-group.spec.ts` (10) | [stories](gallery/src/stories/radio-group/radio-group.stories.html) | done |
 | switch | Label left, Label right, Description | on, off | Space changes the checked state. The accessible name stays constant. | `src/lib/switch/switch.spec.ts` (10) | [stories](gallery/src/stories/switch/switch.stories.html) | done |
-| file-upload | Button, Drop zone, File list | dragging, uploading, failed | Tab reaches the chooser. Enter opens the native picker. Remove acts on one file. | – | – | open |
+| file-upload | Button, Drop zone, File list | dragging, uploading, failed | Tab reaches the chooser. Enter opens the native picker. Remove acts on one file (open question 47). | `src/lib/file-upload/file-upload.spec.ts` (6) | [stories](gallery/src/stories/file-upload/file-upload.stories.html) | done |
 | form-field | Help, Error, Counter | invalid, required | The label focuses its input. Tab skips the description. | `src/lib/form-field/form-field.spec.ts` (11) | [stories](gallery/src/stories/form-field/form-field.stories.html) | done |
 | form-layout | Single, Two columns, Inline, Actions, Error summary | submitting, invalid | Tab follows the reading order. Enter submits. Focus the error summary on failure. | – | – | open |
 | top-bar | Search, Actions, Tabs, Compact | expanded | Tab goes from menu to search to account. Slash focuses search outside text fields. | – | – | open |
@@ -352,3 +352,9 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     button or link keeps its own accessible name while receiving the setting's name and explanation through
     `aria-describedby`, and `.setting__text` keeps `flex: 1 1 var(--size-144)` so controls move below the description on a
     narrow card instead of clipping at the phone edge.
+47. **The file upload specimen omits Remove and progress, and clips names.** The catalog requires a wrapping
+    filename above progress and room for Remove. The specimen offers Open even during upload, uses a single
+    file input labelled “Attach files” even under “Drop files or choose”, and truncates names in `components.css`.
+    `tm-file-upload` uses the visible label and a multiple picker, wraps names, shows a named `tm-progress-bar`,
+    limits Open to attached files, retains failures for Retry and keeps Remove available per file (L2-043).
+    Pending and failed transfers invalidate the Angular control. The host supplies transfer states and guards Send.

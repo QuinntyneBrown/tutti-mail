@@ -1,0 +1,11 @@
+@if (story() === 'button' || story() === 'state-default' || story() === 'all') {
+  <tm-file-upload (openFile)="opened.set($event.name)" />
+}
+@if (story() === 'drop-zone' || story() === 'state-dragging' || story() === 'all') {
+  <tm-file-upload variant="drop-zone" [dragging]="story() === 'state-dragging'" (openFile)="opened.set($event.name)" />
+}
+@if (story() === 'file-list' || story() === 'all' || story() === 'state-disabled' || states().size) {
+  <tm-file-upload variant="file-list" [formControl]="list()" [states]="states()"
+    (retry)="retried.set(true)" (openFile)="opened.set($event.name)" />
+}
+<span role="status">{{ opened() }}</span>

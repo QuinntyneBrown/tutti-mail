@@ -1,0 +1,40 @@
+<label class="upload" [class.upload--drop-zone]="variant() === 'drop-zone'"
+  [class.upload--dragging]="highlighted()" [class.upload--disabled]="inactive()"
+  (dragenter)="drag($event)" (dragover)="drag($event)" (dragleave)="drag($event)" (drop)="drag($event)">
+  {{ label() || (variant() === 'drop-zone' ? 'Drop files or choose' : 'Attach files') }}
+  <input #picker type="file" multiple [disabled]="inactive()" (change)="choose(picker)" (blur)="touch()">
+</label>
+<small tmInlineMessage="error" [class.upload__empty]="!error()">{{ error() }}</small>
+@if (files().length) {
+  <ul class="upload__files" aria-label="Attachments">
+    @for (file of files(); track file) {
+      @let state = states().get(file);
+      <li class="file">
+        <svg tmIcon="paperclip"></svg>
+        <div class="file__text">
+          <b>{{ file.name }}</b>
+          @if (state?.status === 'uploading') {
+            <tm-progress-bar variant="label" [label]="'Uploading ' + file.name" [value]="state?.percent" />
+          }
+          <small [class.file__size]="!state" [tmInlineMessage]="state?.status === 'failed' ? 'error' : 'hint'">
+            @switch (state?.status) {
+              @case ('failed') { Upload failed. Retry or remove before sending. }
+              @case ('uploading') { Wait or remove before sending. }
+              @default { {{ size(file.size) }} }
+            }
+          </small>
+        </div>
+        <div class="file__actions">
+          @if (state?.status !== 'uploading') {
+            @let failed = state?.status === 'failed';
+            <button tmButton="ghost" size="sm" [disabled]="inactive()"
+              [attr.aria-label]="(failed ? 'Retry ' : 'Open ') + file.name"
+              (click)="failed ? retryFile(file, picker) : openFile.emit(file)">{{ failed ? 'Retry' : 'Open' }}</button>
+          }
+          <button tmButton="ghost" size="sm" [disabled]="inactive()" [attr.aria-label]="'Remove ' + file.name"
+            (click)="remove($index, picker)"><svg tmIcon="x"></svg></button>
+        </div>
+      </li>
+    }
+  </ul>
+}
