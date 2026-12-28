@@ -6,7 +6,7 @@ Simple Mail Transfer Protocol (SMTP) lets a program or appliance submit a messag
 
 ## Description
 
-`SmtpService` uses SmtpServer to run the listeners. The submission port defaults to 587. STARTTLS upgrades the connection to encrypted transport before the server advertises authentication. `AuthenticateAsync` accepts an account address and a matching app token with `mail.send` through PLAIN or LOGIN.
+`SmtpService` uses SmtpServer to run the listeners. The submission port defaults to 587. STARTTLS upgrades the connection to encrypted transport before the server advertises authentication. `AuthenticateAsync` accepts an account address and a matching app token with `mail.send` through PLAIN or LOGIN. A failed sign-in is written to the audit history and counted by `RateLimiter`; a blocked address is answered with 421 and disconnected.
 
 `Current` checks the token again during submission. The envelope sender and the From, Sender and resent sender fields have to agree with the account. `CanDeliverToAsync` rejects invalid recipients. A refusal marks the transaction so that DATA cannot deliver to a subset.
 
@@ -22,13 +22,14 @@ The device listener defaults to off. It rejects a registered envelope sender or 
 
 | L2 ID | Refines (L1) | Requirement |
 | --- | --- | --- |
+| `L2-013` | `L1-003` | The service must slow repeated guesses for one account and block excessive failures from one client address. |
 | `L2-016` | `L1-004` | A send must target at least one local account and respect the configurable recipient limit. |
 | `L2-017` | `L1-004` | Authenticated submissions must use the authenticated account as sender and reject invalid headers. |
 | `L2-018` | `L1-004` | Programs must be able to submit mail with STARTTLS and a matching send token. |
 | `L2-019` | `L1-004` | An explicitly enabled device listener must accept local delivery without permitting devices to impersonate accounts. |
 | `L2-020` | `L1-004` | The service must bound encoded message size and MIME processing. |
 
-**Acceptance criteria** · [L2-016](../../../specs/L2.md#l2-016-validate-the-entire-recipient-list) · [L2-017](../../../specs/L2.md#l2-017-sender-and-header-validation) · [L2-018](../../../specs/L2.md#l2-018-authenticated-smtp-submission) · [L2-019](../../../specs/L2.md#l2-019-optional-device-mail) · [L2-020](../../../specs/L2.md#l2-020-message-and-mime-limits) · [Design index](../../README.md)
+**Acceptance criteria** · [L2-013](../../../specs/L2.md#l2-013-shared-sign-in-limits) · [L2-016](../../../specs/L2.md#l2-016-validate-the-entire-recipient-list) · [L2-017](../../../specs/L2.md#l2-017-sender-and-header-validation) · [L2-018](../../../specs/L2.md#l2-018-authenticated-smtp-submission) · [L2-019](../../../specs/L2.md#l2-019-optional-device-mail) · [L2-020](../../../specs/L2.md#l2-020-message-and-mime-limits) · [Design index](../../README.md)
 
 ## Diagrams
 

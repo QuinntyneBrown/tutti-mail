@@ -1,0 +1,45 @@
+@startuml
+title UML sequence behaviour — Read mail with a tool
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+participant "Tutti job" as job
+box "Mail tools" #D1FADF
+  participant "MailTools" as t
+  participant "Untrusted" as u
+end box
+box "Backend — Tutti Mail API" #ECFDF3
+  participant "Mail API" as api
+end box
+
+job -> t : list_mail, search_mail or read_mail
+alt Unknown tool or argument against the schema
+t --> job : Error naming the tool or argument [L2-055]
+else Valid call
+t -> api : GET with the app token
+alt Refused
+api --> t : Problem code
+t --> job : Error saying what to do next [L2-055]
+else Allowed
+api --> t : Summaries, or one message left unread
+t -> t : Page the list or long text [L2-056]
+t -> u : Wrap sender data
+u --> t : Warning and marked JSON [L2-058]
+t --> job : Result
+end
+end
+@enduml

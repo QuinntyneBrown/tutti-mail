@@ -44,7 +44,10 @@ a -> b : Check address and scope [L2-018]
 b -> s : Find live token
 s --> b : Identity or none
 b --> a : Authentication result
-alt Invalid
+alt Too many failures from this address
+a --> f : 421 and close [L2-013]
+else Invalid
+a -> b : Audit signin_failed
 a --> f : Reject sign-in
 else Authenticated
 a --> f : Signed in

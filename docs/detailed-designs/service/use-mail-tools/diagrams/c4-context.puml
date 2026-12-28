@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title System context — Use mail from a program
+
+Person(user, "Account holder")
+System_Ext(program, "Program on the home network", "Tutti job or script")
+System(mail, "Tutti Mail", "Holds the account's mail")
+Person(sender, "Sender", "Writes what the program reads")
+Rel(user, program, "Says what to do")
+Rel(program, mail, "Reads, sends and changes mail", "Verified HTTPS")
+Rel(sender, mail, "Sends mail")
+@enduml

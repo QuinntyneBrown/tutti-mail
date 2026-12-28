@@ -32,7 +32,9 @@ class "AccountEndpoints" as type_Endpoints {
 
 class "AccountStore" as type_Tokens {
   +FindToken(secret: string): Identity?
+  +CreateToken(accountId: string, name: string, scopes: string[])
   +RevokeToken(accountId: string, id: string): string
+  +Audit(action: string, address: string, remote: IPAddress, detail: string)
   +Tokens(accountId: string): List<AppToken>
 }
 

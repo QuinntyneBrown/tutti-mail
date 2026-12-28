@@ -1,0 +1,49 @@
+@startuml
+title UML sequence behaviour — Wait for mail from a script
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 225
+skinparam sequenceBoxPadding 8
+hide footbox
+participant "Script" as s
+box "tutti-mail" #D1FADF
+  participant "Commands" as c
+  participant "MailApi" as m
+end box
+box "Backend — Tutti Mail API" #ECFDF3
+  participant "Mail API" as api
+end box
+
+s -> c : wait-for with filters and timeout
+alt Wrong option or timeout
+c --> s : Usage on standard error, exit 2 [L2-059]
+else Valid
+opt Without --include-unread
+c -> m : Note what already matches
+m -> api : GET messages
+api --> c : IDs and newest date
+end
+loop Each second until the timeout
+c -> m : Search
+m -> api : GET messages
+api --> c : Matches
+end
+alt New match
+c --> s : Warned, printed matches, exit 0 [L2-060]
+else Timed out
+c --> s : Explanation, exit 3 [L2-060]
+end
+end
+@enduml

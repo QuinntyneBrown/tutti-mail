@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam classAttributeIconSize 0
+hide empty members
+title Class structure — Use mail from a program
+
+class "MailTools" as tools {
+  +{static} TextPage: int
+  +{static} Instructions: string
+  +{static} All: IReadOnlyList<Tool>
+  +{static} CallAsync(connect, request, ct): Task<CallToolResult>
+}
+
+class "Arguments" as args {
+  +{static} Problem(schema, value, name): string?
+}
+
+class "Untrusted" as untrusted {
+  +{static} Warning: string
+  +{static} Wrap(data: object): string
+}
+
+class "Commands" as commands {
+  +{static} RunAsync(command: string, args: string[]): Task<int>
+  +{static} Plain(text: string): string
+}
+
+class "Options" as options {
+  +{static} Parse(args, valued, flags): Options
+  +Number(name, otherwise, min, max): int
+}
+
+class "MailApi" as api {
+  +GetAsync(path: string): Task<JsonElement>
+  +PostAsync(path: string, body: object): Task<JsonElement>
+  +UploadAsync(file: string): Task<JsonElement>
+  +SendMailAsync(message: object): Task<JsonElement>
+}
+
+tools ..> args : checks with
+tools ..> untrusted : wraps with
+tools ..> api : uses
+commands ..> options : parses with
+commands ..> untrusted : warns with
+commands ..> api : uses
+@enduml

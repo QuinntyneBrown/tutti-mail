@@ -41,6 +41,8 @@ b -> s : Record revocation time [L2-014]
 s --> b : Commit
 b -> c : Signal active streams
 b --> a : Token name for audit
+a -> b : Audit token_revoked
+b -> s : Insert audit record
 a --> f : 204
 f --> p : Remove from active list
 g -> h : Retry with old credential

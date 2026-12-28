@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Containers — Use mail from a program
+
+System_Ext(job, "Tutti job")
+System_Ext(script, "Script")
+System_Boundary(system, "Tutti Mail") {
+  Container(cli, "tutti-mail", ".NET", "Commands and stdio MCP")
+  Container(server, "TuttiMail.Server", "ASP.NET Core", "/mcp and the public API")
+}
+Rel(job, cli, "Calls tools", "stdio")
+Rel(job, server, "Calls tools", "MCP over HTTPS")
+Rel(script, cli, "Runs commands")
+Rel(cli, server, "Uses the API with an app token", "HTTPS")
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+skinparam defaultFontName Arial
+skinparam wrapWidth 180
+title Components — Use mail from a program
+
+Container_Boundary(tools, "Mail tools, in tutti-mail and the server") {
+  Component(mail, "MailTools", "C#", "Publishes schemas and runs tools")
+  Component(args, "Arguments", "C#", "Checks a call against its schema")
+  Component(untrusted, "Untrusted", "C#", "Marks sender data")
+}
+Container_Boundary(cli, "tutti-mail commands") {
+  Component(commands, "Commands", "C#", "Sends, lists, reads and waits")
+  Component(options, "Options", "C#", "Parses options and ranges")
+}
+Container_Boundary(shared, "Shared client") {
+  Component(api, "MailApi", "C#", "Calls the public API")
+}
+Container_Boundary(service, "TuttiMail.Server") {
+  Component(http, "Mail API", "C#", "Enforces token scopes")
+}
+Rel(mail, args, "Checks")
+Rel(mail, untrusted, "Wraps reads")
+Rel(commands, options, "Parses")
+Rel(commands, untrusted, "Takes the warning")
+Rel(mail, api, "Uses")
+Rel(commands, api, "Uses")
+Rel(api, http, "Sends bearer requests", "HTTPS")
+@enduml
