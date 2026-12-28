@@ -142,7 +142,7 @@ public sealed class Mailbox(Database db, TimeProvider time, EventHub events, Ser
             ?? $"<pre style=\"white-space: pre-wrap; font: inherit\">{System.Net.WebUtility.HtmlEncode(text)}</pre>";
         var colours = dark ? "color-scheme: dark; color: #e6e6e6; background: #16181c" : "color-scheme: light; color: #1a1a1a; background: #ffffff";
         return "<!doctype html><html><head><meta charset=\"utf-8\"><style>body{" + colours +
-            ";font-family:system-ui,sans-serif;margin:0;padding:8px;overflow-wrap:anywhere}img,table{max-width:100%}</style></head><body>" +
+            ";font-family:system-ui,sans-serif;line-height:1.45;margin:0;padding:8px;overflow-wrap:anywhere}img,table{max-width:100%}</style></head><body>" +
             body + "</body></html>";
     }
 

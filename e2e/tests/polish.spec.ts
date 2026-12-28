@@ -29,7 +29,7 @@ test('a letter written in HTML is shown whole, however short its plain version i
   }
 });
 
-test('a reply with a file needs no pointer, and Tab goes from who to what about', async ({ browser }) => {
+test('a reply with a file needs no pointer, and Tab goes from who to what about', async ({ browser, browserName }) => {
   const person = await member(browser, 'Hands');
   const sender = await Client.signIn(browser, owner());
   await sender.send([person.address], 'Send me the list', 'The shopping list, when you can.');
@@ -49,8 +49,8 @@ test('a reply with a file needs no pointer, and Tab goes from who to what about'
   await expect(composer.getByLabel('Subject')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(composer.getByRole('textbox', { name: 'Message' })).toBeFocused();
-  // Send is the next stop after the words.
-  await page.keyboard.press('Tab');
+  // Send is the next stop after the words. Safari reaches buttons with Option and Tab.
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
   await expect(composer.getByRole('button', { name: 'Send' })).toBeFocused();
   await composer.getByRole('button', { name: 'Discard draft' }).press('Enter');
   await expect(composer).toBeHidden();

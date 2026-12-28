@@ -150,5 +150,5 @@
   animation: settle var(--duration-base) var(--ease-standard);
 }
 @keyframes settle {
-  from { opacity: 0.35; transform: translateY(0.25rem); }
+  from { transform: translateY(0.25rem); }
 }

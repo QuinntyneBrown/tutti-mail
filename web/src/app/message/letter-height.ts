@@ -36,11 +36,13 @@ function fontOf(element: HTMLElement, outer: Font): Font {
   return { size, bold: outer.bold || BOLD.test(element.tagName), line: element.style.lineHeight || outer.line };
 }
 
+// The server's page sets 1.45; `normal` differs from one system font to the next.
 function lineOf({ size, line }: Font): number {
-  if (!line || line === 'normal') return Math.round(size * 1.2);
+  if (!line) return size * 1.45;
+  if (line === 'normal') return size * 1.35;
   if (/^[\d.]+$/.test(line)) return Number(line) * size;
   if (line.endsWith('%')) return (parseFloat(line) / 100) * size;
-  return length(line, size) ?? Math.round(size * 1.2);
+  return length(line, size) ?? size * 1.45;
 }
 
 /** The height of what is inside a node laid out in `width`, and the margin it leaves below. */
@@ -151,5 +153,6 @@ function table(element: HTMLTableElement, width: number, font: Font): number {
 /** `width` is the frame's; the server's page gives its body 8 px of padding. */
 export function letterHeight(html: string, width: number): number {
   const page = new DOMParser().parseFromString(html, 'text/html');
-  return Math.ceil(contents(page.body, Math.max(80, width - 18), { size: 16, bold: false }, false)) + 24;
+  // A little narrower and taller than measured: a clipped line is worse than a little space.
+  return Math.ceil(contents(page.body, Math.max(80, width - 24), { size: 16, bold: false }, false) * 1.04) + 28;
 }
