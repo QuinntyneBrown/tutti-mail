@@ -13,10 +13,13 @@ ticked when every selected conversation has the label, mixed when only some have
 a box applies `addLabel` or `removeLabel` at once, so there is nothing to submit. Manage labels opens the Labels
 page, which creates, renames, recolours and deletes labels and asks before deleting one.
 
-`MailStore.act` updates visible rows immediately. The browser fixture allows 150 ms for archive feedback. `Mailbox.Apply` checks the action, label and targets in one write transaction. Each ID array allows up to 1,000 entries. Overlapping targets produce a single list of changed message IDs. Undo waits for that list before sending the inverse action. Rejection restores the active view.
+`MailStore.act` updates visible rows immediately. The browser fixture allows 150 ms for archive feedback. `Mailbox.Apply` checks the action, label and targets in one write transaction. Each ID array allows up to 1,000 entries. An unknown action or a longer
+array returns 400, and an unknown target or label ID returns 404; a refused request changes nothing. Overlapping targets produce a single list of changed message IDs. Undo waits for that list before sending the inverse action. Rejection restores the active view.
 
-Star and read state survive archiving. Restoring a binned spam entry exposes it in Spam again. Moving to Inbox clears both states. Permanent deletion requires a session and an entry in Spam or Bin. Each list offers only the actions that fit it: Bin offers Restore and Delete for
-good, Spam offers Not spam, and Drafts offers only Discard. In Bin and Spam, `MessageList` asks the person to confirm
+Star and read state survive archiving. Restoring a binned spam entry exposes it in Spam again. Moving to Inbox clears both states. Permanent deletion requires a session, else 403, and an entry in Spam or Bin, else 400. It offers no Undo.
+Some actions change with the list. Bin has Restore and Delete for good where other lists have Archive and Bin.
+Spam has Not spam where other lists have Report spam, and its rows offer it in place of Archive. Drafts offers
+only Discard, which deletes the draft and offers no Undo. In Bin and Spam, `MessageList` asks the person to confirm
 Empty in the toolbar. Empty processes up to 200 messages per request and stops on error, which a message reports.
 
 `Housekeeping` removes copies that have spent more than 30 days in Spam or Bin. Deletion removes the account's search result and leaves other accounts' entries intact. Draft counts come from the draft collection.

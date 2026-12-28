@@ -263,3 +263,9 @@ test('the mock shortcut sheet lists the same keys as the app', () => {
   assert.deepEqual(run(sheets("['Open', ['↵']], ['Go to all mail', ['G', 'A']]")).errors, []);
   fails(sheets("['Open', ['↵']]"), /missing Go to all mail/);
 });
+
+test('a list with nothing loaded cannot select all', () => {
+  const page = (attribute) => ({ 'docs/mocks/pages/inbox/empty.html': `<button type="button" aria-label="Select all" ${attribute}></button>` });
+  fails(page(''), /Select all is enabled/);
+  assert.doesNotMatch(run(page('disabled')).errors.join('\n'), /Select all/);
+});

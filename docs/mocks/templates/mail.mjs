@@ -210,7 +210,8 @@ function toolbar(id, state, title, count) {
   const emptying = !['bin', 'spam'].includes(id) || !number ? ''
     : state === 'confirm' ? link(id, 'Delete for good', 'empty', 'danger') + link(id, 'Keep', 'default', 'ghost')
     : link(id, `Empty ${id}`, 'confirm', 'ghost');
-  return `<div class="toolbar">${btn('square', 'Select all')}<${heading} class="toolbar__title">${title}</${heading}>
+  const nothing = ['loading', 'error', 'empty', 'no-results', 'zero'].includes(state);
+  return `<div class="toolbar">${btn('square', 'Select all', nothing ? 'disabled' : '')}<${heading} class="toolbar__title">${title}</${heading}>
     <span class="toolbar__sub">${state === 'confirm' ? '' : number}</span><span class="toolbar__spacer"></span>
     ${emptying}
     ${state === 'confirm' ? '' : `${btn('refresh-cw', 'Check for new mail')}<span class="topbar__wide">${btn('rows-3', 'Change density')}</span>`}</div>`;

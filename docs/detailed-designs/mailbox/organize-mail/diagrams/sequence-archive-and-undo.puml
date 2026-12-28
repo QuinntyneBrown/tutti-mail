@@ -39,8 +39,14 @@ p -> f : Choose Undo
 f -> f : Wait for response
 end
 a -> b : Apply for caller [L2-034]
+alt Unknown action or more than 1,000 IDs
+b --> a : Invalid
+a --> f : 400
+f -> f : Restore previous rows
+f --> p : Report failure
+else Accepted request
 b -> s : Resolve and deduplicate all targets
-alt Unknown target
+alt Unknown target or label
 s --> b : Missing
 b --> a : Abort transaction
 a --> f : 404
@@ -56,5 +62,6 @@ f -> a : Move changed messages to Inbox
 a --> f : Restored
 end
 f --> p : Show resulting list
+end
 end
 @enduml

@@ -36,11 +36,16 @@ p -> f : Scroll toward end
 f -> f : Locate range from offsets [L2-069]
 f -> g : Load more
 g -> a : Request next cursor
-alt Invalid cursor or limit
+alt Limit outside 1 to 200
 a --> g : 400 [L2-031]
-g --> f : Show request error
-else Valid cursor
+g -> g : Keep loaded rows
+else Limit accepted
 a -> b : Continue after last sort key
+alt Cursor the service did not give
+b --> a : Invalid
+a --> g : 400 [L2-031]
+g -> g : Keep loaded rows
+else Valid cursor
 b -> s : Select next slice
 s --> b : Matching entries
 b --> a : Next page
@@ -48,6 +53,7 @@ a --> g : Items and cursor or null
 g -> g : Discard stale results and duplicates
 g --> f : Append rows
 f -> f : Render nearby items only
+end
 end
 f --> p : Keep scroll position
 @enduml

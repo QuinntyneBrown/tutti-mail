@@ -46,9 +46,9 @@ alt Success
 a --> g : Items, total and cursor [L2-031]
 g --> f : Replace current view if still active
 f --> p : Show rows or empty view
-else Failure
+else Failure with no rows to keep
 a --> g : Request failed
 g --> f : Mark failed view
-f --> p : Offer Retry
+f --> p : Offer Try again
 end
 @enduml

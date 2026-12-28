@@ -69,6 +69,16 @@
     const current = $('.mock-bar [aria-current]');
     if (!embedded) current?.scrollIntoView({ block: 'nearest', inline: 'center' });
 
+    // Select all ticks every row in the list, not only the few the selected state shows (L2-038).
+    if (params.get('all')) {
+      const all = document.querySelectorAll('.rows .row:not(.row--skeleton)');
+      all.forEach((row) => {
+        row.classList.add('row--checked');
+        row.querySelector('.row__pick')?.setAttribute('aria-checked', 'true');
+      });
+      for (const text of document.querySelectorAll('.toolbar--selection .toolbar__title, .idle > p:first-of-type')) text.textContent = `${all.length} selected`;
+    }
+
     // The page is inert in the HTML itself, including when scripts are off.
     // Tab cycles within the dialog. F6 switches between the dialog and review tools.
     const focusables = (container) => [...container.querySelectorAll('a[href], button, input, textarea, select, summary, [tabindex="0"]')]
@@ -107,13 +117,20 @@
       cursor = items[at < 0 ? 0 : Math.max(0, Math.min(items.length - 1, at + step))];
       cursor.classList.add('row--cursor'); cursor.querySelector('.row__link')?.focus(); cursor.scrollIntoView({ block: 'nearest' });
     };
+    const isDraft = (row) => !!row?.querySelector('.row__draft');
+    // A discarded draft and a message deleted for good cannot be brought back, so neither offers Undo.
     const leave = (target, verb) => {
       if (!target || target.classList.contains('row--gone')) return;
       const items = visible(), at = items.indexOf(target);
       last = target; target.style.height = target.offsetHeight + 'px'; void target.offsetHeight; target.classList.remove('row--cursor'); target.classList.add('row--gone');
       if (cursor === target) { cursor = null; const next = items[at + 1] || items[at - 1]; if (next) { cursor = next; next.classList.add('row--cursor'); next.querySelector('.row__link')?.focus(); } }
-      showToast(`Conversation ${verb}.`, 'Undo');
+      if (isDraft(target) || verb === 'deleted') {
+        last = null;
+        showToast(isDraft(target) ? 'Draft discarded.' : 'Conversation deleted.');
+      } else showToast(`Conversation ${verb}.`, 'Undo');
     };
+    // A draft can only be discarded (L2-024).
+    const unlessDraft = (verb) => { if (!isDraft(cursor)) leave(cursor, verb); };
     const undo = () => { if (!last) return; last.classList.remove('row--gone', 'row--swiping', 'row--swiping-left'); last.style.height = ''; last = null; $('.toast')?.remove(); };
 
     document.addEventListener('click', (e) => {
@@ -172,13 +189,14 @@
       if (/^Remove /.test(name)) return t.closest('.file,.person')?.remove();
       if (name === 'Minimise') return openDialog('compose','minimised');
       if (name === 'Link' && modal) return openDialog('compose','link');
-      if (/^Discard draft/.test(name)) return openPage('drafts','empty');
+      if (/^Discard draft/.test(name)) return t.closest('.row') ? leave(row, 'discarded') : openPage('drafts','empty');
       if (name === 'Insert image') return openDialog('compose','inline-image');
       if (name === 'Attach files') return openDialog('compose','attach');
       if (name === 'Change density') return $('.app').classList.toggle('app--compact');
       if (name === 'Select all' || name === 'Clear selection') {
         const id = $('meta[name="mock:screen"]').content;
-        openPage(['conversation','mail-banner','mail-toast'].includes(id) ? 'inbox' : id,name === 'Select all' ? 'selected' : 'default');
+        const screen = ['conversation','mail-banner','mail-toast'].includes(id) ? 'inbox' : id;
+        go(`../../pages/${screen}/${name === 'Select all' ? 'selected.html?all=1' : 'default.html'}`);
       }
       if (name === 'Check for new mail') showToast('Mail is up to date.');
     });
@@ -229,8 +247,8 @@
         return;
       }
       const act = {
-        j: () => move(1), k: () => move(-1), ArrowDown: () => { e.preventDefault(); move(1); }, ArrowUp: () => { e.preventDefault(); move(-1); }, e: () => leave(cursor,'archived'), '#': () => leave(cursor,'moved to the bin'),
-        '!': () => leave(cursor,'marked as spam'), a: () => openDialog('compose','reply-all'),
+        j: () => move(1), k: () => move(-1), ArrowDown: () => { e.preventDefault(); move(1); }, ArrowUp: () => { e.preventDefault(); move(-1); }, e: () => unlessDraft('archived'), '#': () => leave(cursor,'moved to the bin'),
+        '!': () => unlessDraft('marked as spam'), a: () => openDialog('compose','reply-all'),
         Escape: () => $('.pane__back')?.click(),
         z: () => last ? undo() : $('.toast__action')?.click(),
         s: () => cursor?.querySelector('.row__star').click(), x: () => cursor?.querySelector('.row__pick').click(), u: () => cursor?.classList.toggle('row--unread'),
@@ -255,7 +273,7 @@
       if (!swipe) return;
       const { r, dx } = swipe; swipe = null;
       r.querySelector('.row__body').style.transform = ''; r.classList.remove('row--swiping', 'row--swiping-left');
-      if (e.type === 'pointerup' && Math.abs(dx) > r.offsetWidth * 0.35) leave(r, dx > 0 ? 'archived' : 'moved to the bin');
+      if (e.type === 'pointerup' && Math.abs(dx) > r.offsetWidth * 0.35) leave(r, dx > 0 && !isDraft(r) ? 'archived' : 'moved to the bin');
     };
     document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   }

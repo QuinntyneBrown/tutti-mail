@@ -193,6 +193,14 @@ export function checkAlignment(root) {
     if (!screen || (screen.states && !screen.states.includes(state))) errors.push(`${file}: not in the mock manifest`);
   }
 
+  // A list with nothing loaded has nothing to select (L2-038).
+  for (const file of list('docs/mocks/pages').filter((name) => name.endsWith('.html')).sort()) {
+    const page = read(file);
+    if (page.includes('class="row__pick"')) continue;
+    const select = page.match(/<button[^>]*aria-label="Select all"[^>]*>/)?.[0];
+    if (select && !/\sdisabled\b/.test(select)) errors.push(`${file}: Select all is enabled with nothing to select`);
+  }
+
   // The composer's notices sit by Send, under the message, as Magic Patterns draws them.
   for (const file of list('docs/mocks/dialogs/compose').filter((name) => name.endsWith('.html')).sort()) {
     const page = read(file);

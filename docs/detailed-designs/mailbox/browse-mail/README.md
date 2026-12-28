@@ -8,11 +8,15 @@ A mailbox view selects a folder, a personal label or search results. A row can r
 
 `MailStore.open` selects the view and reuses cached rows while it refreshes. Sent always shows individual messages. Other mail can group by conversation. A draft opens in the composer. Select all targets the loaded rows.
 
-`MailEndpoints` accepts page sizes from 1 to 200 with a default of 50. `Mailbox.Messages` orders by date and entry number, newest first. `Mailbox.Conversations` uses the latest match and conversation ID. Each response carries a full count and a cursor, which becomes null at the end.
+`MailEndpoints` accepts page sizes from 1 to 200 with a default of 50. `Mailbox.Messages` orders by date and entry number, newest first. `Mailbox.Conversations` uses the latest match and conversation ID. A message or conversation page carries the full count of matches and a cursor, which
+becomes null at the end. A limit outside that range, or a cursor the service did not give, returns 400.
+Drafts come from `GET /api/v1/drafts`, newest change first, with a cursor and no count, so the toolbar shows
+the number loaded.
 
 `MailStore` requests 100 rows at a time. It ignores stale responses and removes duplicates. `MessageList` calculates row offsets and uses `indexAt` to find the visible range by binary search. It renders nearby items while preserving the scroll extent of the full list.
 
-An uncached request shows placeholders after 150 ms. An empty response shows a view-specific message. A failed request offers Retry. The 50,000-message checks measure API latency, first paint, cursor and archive feedback, switching and scrolling. They allow at most 80 rendered rows.
+An uncached request shows placeholders after 150 ms. An empty response shows a view-specific message. A failed request with no rows to show offers Try again; rows already on screen stay. A further page that
+fails leaves the loaded rows, and a later scroll asks for it again. The 50,000-message checks measure API latency, first paint, cursor and archive feedback, switching and scrolling. They allow at most 80 rendered rows.
 
 **Implementation** · [Mailbox.cs](../../../../server/src/TuttiMail.Server/Mail/Mailbox.cs) · [AccountEndpoints.cs](../../../../server/src/TuttiMail.Server/Api/AccountEndpoints.cs) · [app.routes.ts](../../../../web/src/app/app.routes.ts) · [view.ts](../../../../web/src/app/core/view.ts) · [message-list.html](../../../../web/src/app/message-list/message-list.html) · [virtual.ts](../../../../web/src/app/message-list/virtual.ts) · [mail.ts](../../../../web/src/app/core/mail.ts)
 

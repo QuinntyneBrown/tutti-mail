@@ -35,6 +35,38 @@ await step('J, E and Z: move, archive, undo', async (page) => {
   await page.keyboard.press('z');
   assert.equal(await count(page), before);
 });
+await step('L2-038: Select all ticks every loaded row and needs a list', async (page) => {
+  for (const state of ['loading', 'empty', 'error']) {
+    await page.goto(at('inbox', state));
+    assert.ok(await page.getByRole('button', { name: 'Select all' }).isDisabled(), state);
+  }
+  await page.goto(at('inbox'));
+  await page.getByRole('button', { name: 'Select all' }).click();
+  await page.getByRole('heading', { name: '12 selected' }).waitFor();
+  assert.equal(await page.locator('.row__pick[aria-checked="true"]').count(), 12);
+});
+await step('L2-032: deleting for good offers no Undo', async (page) => {
+  await page.goto(at('bin'));
+  await page.locator('.row').first().hover();
+  await page.locator('.row').first().getByRole('button', { name: 'Delete for good' }).click();
+  await page.getByRole('status').getByText('Conversation deleted.').waitFor();
+  assert.equal(await page.locator('.toast__action').count(), 0);
+  await page.keyboard.press('z');
+  assert.equal(await count(page), 1);
+});
+await step('L2-024: a draft is only discarded, not archived or undone', async (page) => {
+  await page.goto(at('drafts'));
+  await page.keyboard.press('j');
+  await page.keyboard.press('e');
+  assert.equal(await count(page), 2);
+  await page.keyboard.press('#');
+  await page.getByRole('status').getByText('Draft discarded.').waitFor();
+  assert.equal(await page.locator('.toast__action').count(), 0);
+  assert.equal(await count(page), 1);
+  await page.locator('.row:not(.row--gone)').hover();
+  await page.locator('.row:not(.row--gone)').getByRole('button', { name: 'Discard draft' }).click();
+  assert.equal(await count(page), 0);
+});
 await step('? opens the shortcut sheet and Esc closes it', async (page) => {
   await page.goto(at('inbox'));
   await page.keyboard.press('?');

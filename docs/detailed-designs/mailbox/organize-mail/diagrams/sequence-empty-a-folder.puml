@@ -45,7 +45,7 @@ b --> a : Changed IDs
 a --> f : Batch complete
 else Refused
 b --> a : Reject batch
-a --> f : Error
+a --> f : 403 for an app token, 400 outside Spam and Bin
 f -> f : Stop requesting batches
 end
 end

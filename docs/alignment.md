@@ -180,7 +180,9 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
 - **O-19** The shipped app's mailbox lists differ in small ways from the mocks and Magic Patterns: it shows a “New
   mail” button when mail arrives while the list is scrolled, which neither design has, and it shows nothing when
   label counts fail to load (the `partial` state). Its Empty confirmation keeps the refresh button, which in the
-  mocks did not fit beside it at 360 px; the app has not been measured. No product code changes in this loop.
+  mocks did not fit beside it at 360 px; the app has not been measured. A further page that fails to load shows
+  nothing in the app, which no design shows either. Swiping right in Spam or Bin moves the row to the Inbox in the
+  app under an “Archive” strip, where the design guide says Archive. No product code changes in this loop.
 - **O-20** The shipped reader differs from both designs. Its More actions menu has Reply all, Forward, Download
   original and “Move conversation to the bin”, where Magic Patterns and the mock have Reply, Reply all, Forward,
   Star, Label, Report spam and Download original. It has no archived or removed-thread view, reports a failed
