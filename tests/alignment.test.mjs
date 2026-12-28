@@ -280,3 +280,15 @@ test('the preference classes name every setting of the contract', () => {
   fails(diagram('  +Theme: string'), /Settings is missing density/);
   assert.doesNotMatch(run(diagram('  +Theme: string\n  +Density: string')).errors.join('\n'), /is missing/);
 });
+
+test('a design draws the Angular classes its Implementation line links', () => {
+  const design = (diagram) => ({
+    'docs/detailed-designs/mailbox/browse/README.md': good['docs/detailed-designs/mailbox/browse/README.md']
+      + '\n**Implementation** · [view.ts](../../../../web/src/app/view.ts)\n',
+    'web/src/app/view.ts': 'export class MailView {}\n',
+    'docs/detailed-designs/mailbox/browse/diagrams/class-structure.puml': diagram,
+    'docs/detailed-designs/mailbox/browse/diagrams/class-structure.png': '',
+  });
+  fails(design('class "Other" as o\n'), /no diagram draws MailView/);
+  assert.doesNotMatch(run(design('class "MailView" as v\n')).errors.join('\n'), /no diagram draws/);
+});

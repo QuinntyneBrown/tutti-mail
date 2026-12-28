@@ -6,7 +6,10 @@ A server-sent event is a small update on an open web connection. Each event has 
 
 ## Description
 
-`EventHub.Add` records an event in the same transaction as its change. `Signal` wakes waiting readers. `EventStream` checks access and reads up to 500 later events for the account at a time. It sends an idle comment every 15 seconds. Maintenance retains events for 24 hours.
+`EventHub.Add` records an event in the same transaction as its change. `Signal` wakes waiting readers.
+`GET /api/v1/events` needs a session or an app token with `mail.read`. `EventStream` reads up to 500 later events
+for the account at a time, and ends the stream when the session ends or the token is revoked. It sends an idle
+comment every 15 seconds. Maintenance retains events for 24 hours.
 
 A new stream starts at the latest sequence. A retained `Last-Event-ID` resumes after that number. A malformed, future or expired position triggers `resync` so the client can reload. `LiveEvents` collects changes for 60 ms and refreshes affected rows, counts and open threads. The loopback check expects a new message event within two seconds.
 
@@ -14,13 +17,19 @@ The inbox can load before the first stream opens. A delivery in that interval fa
 starting sequence. Once the stream opens, the tab reads the current mailbox and counts again. The latest
 request takes precedence if responses arrive out of order. This catch-up does not generate a desktop alert.
 
-`Notifications.ask` requests permission only when the person opts in. Denial leaves alerts off. `arrived` skips a visible focused tab. It fetches the message and suppresses missing, read and self-sent mail. The notification uses the sender, subject and a message ID tag shared by tabs. Clicking it focuses the app and opens the conversation.
+`Notifications.ask` requests permission only when the person turns the switch on in `SettingsNotifications`.
+Denial leaves alerts off and saves nothing. When the browser grants it, `PATCH /api/v1/account` saves
+`settings.notifications`; turning the switch off saves `false` without asking. A save that fails leaves the switch
+as it was and reports “Not saved.” in a toast. `arrived` does nothing unless the setting is on and permission is
+granted, and skips a visible focused tab. It reads `GET /api/v1/messages/{id}` and suppresses missing, read and
+self-sent mail. The notification uses the sender, subject and a message ID tag shared by tabs. Clicking it focuses the app and opens the conversation.
 
-Notification settings keep the switch off until the browser grants permission. A denied permission shows how to
+The switch shows on only while the setting is saved and this browser still grants permission. A denied permission shows how to
 allow it in the site settings. A browser without notifications disables the switch and says so.
 
-A lost stream asks `Connection` whether the server answers. When it does again, `LiveEvents` restarts a closed
-stream and reloads as for `resync`. A list change that is refused restores the rows and reports the error in a
+A lost stream asks `Connection` whether the server answers. If it answers, `LiveEvents` reloads the session, so
+a session that has ended signs the tab out. If it does not, `Connection` keeps checking; when the server is back,
+`LiveEvents` restarts a closed stream and reloads as for `resync`. A list change that is refused restores the rows and reports the error in a
 toast, as [Organize and remove mail](../organize-mail/README.md) describes.
 
 **Implementation** · [EventStream.cs](../../../../server/src/TuttiMail.Server/Api/EventStream.cs) · [EventHub.cs](../../../../server/src/TuttiMail.Server/Mail/EventHub.cs) · [events.ts](../../../../web/src/app/core/events.ts) · [notifications.ts](../../../../web/src/app/core/notifications.ts) · [settings-notifications.ts](../../../../web/src/app/settings-notifications/settings-notifications.ts)
@@ -72,7 +81,7 @@ The event stream identifies affected data. The app reads the latest contents ove
 
 ### Behaviour — Resume an event stream
 
-A retained position allows precise catch-up. A gap outside retention triggers a fresh read.
+A retained position allows precise catch-up. A gap outside retention triggers a fresh read. An ended session closes the stream, and the app signs the tab out.
 
 ![Behaviour — Resume an event stream for follow mailbox changes](diagrams/sequence-resume-an-event-stream.png)
 

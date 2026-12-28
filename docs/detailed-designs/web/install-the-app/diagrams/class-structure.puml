@@ -23,6 +23,7 @@ class "LiveEvents" as type_Events {
 class "Connection" as type_Connection {
   +online: WritableSignal<boolean>
   +lastSync: WritableSignal<Date or null>
+  +onBack(run: () => void): void
   +lost(): void
   +reached(): void
   +check(): Promise<void>

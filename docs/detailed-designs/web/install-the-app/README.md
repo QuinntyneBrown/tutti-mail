@@ -16,7 +16,10 @@ routes: an unknown address opens Inbox.
 `ngsw-config.json` prefetches the interface and loads media on demand. Navigation fallback excludes API paths and `/mcp`. The worker caches no mail API responses. When the app cannot load the session, as on a reload with no server, `App` replaces the whole window with
 “Can’t reach your mail server” and a Try again button that reloads. An open list keeps its loaded rows.
 
-`Connection.lost` schedules a check after three seconds. `check` requests health without a cache. `reached` clears the retry and calls the registered recovery handlers to reload account, counts, list and open conversation.
+A request that gets no answer, or the browser going offline, calls `Connection.lost`, which schedules a check
+after three seconds. `check` requests `GET /api/v1/health` without a cache and schedules another while it fails.
+`reached` clears the retry and calls the registered recovery handlers to reload the account, labels and counts,
+list and open conversation.
 
 **Implementation** · [app.html](../../../../web/src/app/app.html) · [ServerApp.cs](../../../../server/src/TuttiMail.Server/ServerApp.cs) · [manifest.webmanifest](../../../../web/public/manifest.webmanifest) · [ngsw-config.json](../../../../web/ngsw-config.json) · [connection.ts](../../../../web/src/app/core/connection.ts) · [angular.json](../../../../web/angular.json)
 

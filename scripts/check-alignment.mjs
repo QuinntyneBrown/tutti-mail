@@ -246,6 +246,22 @@ export function checkAlignment(root) {
     checkRow(found[0], file);
     sameL2(found[0], own, file);
   }
+  // A design's diagrams draw every Angular class its Implementation line links. The pairs named here are
+  // known to be missing (O-37); remove each as it is drawn.
+  const undrawn = new Set(['organize-mail:LabelsPage', 'organize-mail:LabelDialog', 'respond-to-mail:SettingsMail',
+    'save-a-draft:RecipientField', 'save-a-draft:Connection', 'adapt-the-layout:Composer', 'use-the-keyboard:Composer']);
+  for (const file of designFiles.filter((name) => /^docs\/detailed-designs\/[^/]+\/[^/]+\/README\.md$/.test(name))) {
+    const folder = path.posix.dirname(file);
+    const diagrams = designFiles.filter((name) => name.startsWith(`${folder}/diagrams/`) && name.endsWith('.puml')).map(read).join('\n');
+    const linked = read(file).split('**Implementation**')[1]?.split('\n\n')[0] ?? '';
+    for (const [, link] of linked.matchAll(/\]\(([^)]*web\/src\/app\/[^)]*\.ts)\)/g)) {
+      for (const [, name] of read(path.posix.join(folder, link)).matchAll(/^export class (\w+)/gm)) {
+        if (!new RegExp(`\\b${name}\\b`).test(diagrams) && !undrawn.has(`${path.posix.basename(folder)}:${name}`))
+          errors.push(`${file}: no diagram draws ${name}`);
+      }
+    }
+  }
+
   // A design that a screen row links lists that screen's mock in its own row.
   for (const row of table('Screens')) {
     const id = row.Screen?.match(/`([^`]+)`/)?.[1];

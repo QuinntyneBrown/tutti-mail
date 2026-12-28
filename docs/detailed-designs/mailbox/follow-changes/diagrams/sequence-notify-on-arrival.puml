@@ -19,10 +19,12 @@ skinparam sequenceBoxPadding 8
 hide footbox
 actor "Signed-in reader" as p
 box "Frontend — Web app" #E0F2FE
+  participant "SettingsNotifications" as n
   participant "LiveEvents" as f
   participant "Notifications" as g
 end box
 box "Backend — Tutti Mail API" #D1FADF
+  participant "AccountEndpoints" as c
   participant "EventStream" as a
   participant "MailEndpoints" as h
 end box
@@ -30,23 +32,39 @@ box "Backend — Mail database" #FFF4E5
   database "entries" as t
 end box
 
-p -> g : Enable notifications
-g -> g : Request permission [L2-052]
-alt Denied
-g --> p : Keep switch off
-else Granted and enabled
+alt Browser cannot show notifications
+n --> p : Switch disabled, with the reason
+else Person turns the switch on
+p -> n : Turn on [L2-052]
+n -> g : ask()
+g -> g : Request browser permission
+alt Permission not granted
+g --> n : false
+n --> p : Switch stays off; if blocked, explain site settings
+else Granted
+g --> n : true
+n -> c : PATCH /api/v1/account (notifications true)
+alt Saved
+c --> n : Account
+n --> p : Switch on
+else Refused or unreachable
+c --> n : Error
+n --> p : Switch stays off, "Not saved." toast
+end
+end
+end
+...
 a --> f : message.created [L2-037]
-f -> g : Check arrival
-opt Tab outside foreground
-g -> h : GET message
+f -> g : arrived(messageId)
+opt Setting on, permission granted, tab hidden or unfocused
+g -> h : GET /api/v1/messages/{id}
 h -> t : Read current entry
 t --> h : Message
 h --> g : Sender, subject and read state
-opt Unread from another account
-g --> p : Tagged notification [L2-052]
-p -> g : Open alert
-g -> g : Focus app and open thread
-end
+opt Unread mail from someone else
+g --> p : Alert tagged with the message ID [L2-052]
+p -> g : Click the alert
+g -> g : Focus app and open the conversation
 end
 end
 @enduml

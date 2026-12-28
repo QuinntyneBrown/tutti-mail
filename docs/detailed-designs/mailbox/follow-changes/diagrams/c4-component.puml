@@ -8,11 +8,13 @@ title Components — Follow mailbox changes
 Container_Boundary(client, "Web app") {
   Component(f, "LiveEvents", "Angular", "Collects changes")
   Component(g, "Notifications", "Angular", "Checks alert eligibility")
+  Component(n, "SettingsNotifications", "Angular", "Turns alerts on and off")
 }
 Container_Boundary(service, "TuttiMail.Server") {
   Component(a, "EventStream", "C#", "Replays and streams events")
   Component(h, "MailEndpoints", "C#", "Returns refreshed mail")
   Component(b, "EventHub", "C#", "Wakes account streams")
+  Component(c, "AccountEndpoints", "C#", "Saves the preference")
 }
 ContainerDb(s, "events", "SQLite", "Ordered changes")
 ContainerDb(t, "entries", "SQLite", "Current account mail")
@@ -24,4 +26,6 @@ Rel(f, g, "Reports arrival")
 Rel(g, h, "Checks message")
 Rel(f, h, "Refreshes views")
 Rel(h, t, "Reads entries")
+Rel(n, g, "Asks permission")
+Rel(n, c, "Saves the setting", "PATCH /api/v1/account")
 @enduml

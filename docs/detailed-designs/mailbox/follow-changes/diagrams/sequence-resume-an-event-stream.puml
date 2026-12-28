@@ -24,6 +24,8 @@ end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "EventStream" as a
   participant "MailEndpoints" as h
+  participant "ServerApp" as v
+  participant "AccountEndpoints" as c
 end box
 box "Backend — TuttiMail.Server logic" #ECFDF3
   participant "EventHub" as b
@@ -33,7 +35,7 @@ box "Backend — Mail database" #FFF4E5
 end box
 
 p -> f : Open or return to mailbox
-f -> a : GET events with optional Last-Event-ID
+f -> a : GET /api/v1/events with optional Last-Event-ID
 a -> s : Read sequence bounds [L2-037]
 s --> a : Oldest and newest
 alt New stream without a position
@@ -56,10 +58,17 @@ a -> s : Read next events
 s --> a : Batch
 a --> f : Send changes
 f -> f : Collect changes for 60 ms
-f -> h : Refresh rows and counts
+f -> h : Refresh rows, counts and open threads
 h --> f : Current view
 f --> p : Show changes
 else Idle for 15 seconds
 a --> f : Keep-alive comment
+else Session ended or token revoked
+a --> f : Close the stream
+f -> v : GET /api/v1/health
+v --> f : Healthy
+f -> c : GET /api/v1/session
+c --> f : 401
+f --> p : Sign in page
 end
 @enduml

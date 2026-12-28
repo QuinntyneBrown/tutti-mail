@@ -21,8 +21,14 @@ class "LiveEvents" as type_Events {
 }
 
 class "Notifications" as type_Notices {
+  +permission: WritableSignal<NotificationPermission or unsupported>
   +ask(): Promise<boolean>
   +arrived(messageId: string): Promise<void>
+}
+
+class "SettingsNotifications" as type_Settings {
+  +on: Signal<boolean>
+  +toggle(): Promise<void>
 }
 
 class "MailStore" as type_Mail {
@@ -50,6 +56,7 @@ class "MailEvent" as type_Change {
 
 type_Events --> type_Notices : reports arrivals to
 type_Events --> type_Mail : refreshes
+type_Settings --> type_Notices : asks permission through
 type_Stream ..> type_Updates : waits on
 type_Stream ..> type_Change : streams
 @enduml

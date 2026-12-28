@@ -19,38 +19,41 @@ skinparam sequenceBoxPadding 8
 hide footbox
 actor "Household member" as p
 box "Frontend — Installed app" #E0F2FE
-  participant "Browser" as f
+  participant "Angular service worker" as w
+  participant "Connection" as f
+  participant "LiveEvents" as l
 end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "ServerApp" as a
-end box
-box "Backend — TuttiMail.Server logic" #ECFDF3
   participant "AccountEndpoints" as b
+  participant "MailEndpoints" as h
 end box
 box "Backend — App files" #FFF4E5
   database "mail.db" as t
 end box
 
-p -> f : Open mailbox
-f -> a : Check health without cache
-alt Unreachable
-a --> f : Network failure
+alt Reload while the server is unreachable
+p -> w : Reload the app
+w --> p : Cached interface, no cached mail [L2-050]
+p -> a : Load the session
+a --> p : No answer
+p -> p : Show "Can’t reach your mail server" and Try again
+else Open mailbox loses contact
+f -> f : lost(): a request got no answer, or the browser went offline
 f --> p : Show offline state and keep loaded rows [L2-050]
-loop While unreachable
+loop Until healthy
 f -> f : Wait three seconds
-f -> a : Retry health
-a --> f : Health result
+f -> a : GET /api/v1/health without cache
+a --> f : Failure or healthy
 end
-else Reachable
-a --> f : Healthy
-end
-f -> a : Reload session
-a -> b : Get current account
+f -> l : reached(): run recovery
+l -> l : Restart a closed event stream, queue resync
+l -> b : GET /api/v1/session
 b -> t : Select account
 t --> b : Current data
-b --> a : Account
-a --> f : Session state
-f -> a : Refresh labels, list and thread
-a --> f : Current mail
-f --> p : Display synchronized view
+b --> l : Session state
+l -> h : Reload labels, list and open thread
+h --> l : Current mail
+l --> p : Display synchronized view
+end
 @enduml
