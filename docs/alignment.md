@@ -234,3 +234,6 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
   button and becomes a bottom sheet on a phone; Magic Patterns shows the sidebar alone and a menu beside its
   button. The mock labels error summary is a link to the field; Magic Patterns’ is plain text. These are about
   look, not which screens and states exist, so the coverage round changed none of them.
+- **O-31** With the long display name of the Profile `edge` state, Magic Patterns and (from its code) the app take
+  the dash as a second initial and draw “Q—” in the avatar; the mock draws “Q”. No L2 criterion settles initials,
+  and no product code changes in this loop.
