@@ -38,7 +38,7 @@ f -> g : Pass selected message
 g -> g : Remove self and duplicates [L2-044]
 g --> f : Focus reply body
 p -> g : Send edited reply
-g -> a : Save and send draft
+g -> a : Save draft, send with chosen delay [L2-044]
 a -> b : Resolve original entry
 b -> s : Check account
 s --> b : Original entry
@@ -46,5 +46,6 @@ b -> t : Read message headers
 b -> b : Append reply reference [L2-023]
 b --> a : Submission
 a --> g : 202
-g --> p : Show delivery progress
+g --> p : Undo countdown if delayed
+g --> p : Report success once delivered
 @enduml

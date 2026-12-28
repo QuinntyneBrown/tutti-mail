@@ -12,9 +12,9 @@ The web composer prepares an editable draft. A program can ask the direct send e
 
 `Compose.forward` quotes the original text and visible headers. It downloads and uploads each file so the writer can remove individual copies. A failed copy produces a warning.
 
-`Sending.Send` requires both read and send grants for a token referencing an original. It defaults an omitted subject to `Re:` or `Fwd:` without repeating the prefix. A direct forward copies original parts and uses the caller's new body.
+`Sending.Send` requires both read and send grants for a token referencing an original. When a reply names no To, Cc or Bcc, it addresses the original sender, or the original To list for a Sent copy. With `replyAll` it adds the visible To and Cc, removes duplicates and the caller, never uses Bcc, and falls back to the caller. It defaults an omitted subject to `Re:` or `Fwd:` without repeating the prefix. A direct forward copies original parts and uses the caller's new body.
 
-`Sending.Queue` writes `In-Reply-To` and carries up to 50 prior references plus the original message ID. `Compose` tracks the returned submission until delivery.
+`Sending.Queue` writes `In-Reply-To` and carries up to 50 prior references plus the original message ID. The web composer sends the saved draft with the delay chosen in Mail settings: 0, 5, 10, 20 or 30 seconds. A positive delay offers an Undo countdown. `Compose` tracks the returned submission and reports success only when it is delivered; see [Delay or undo a send](../undo-a-send/README.md).
 
 **Implementation** · [Sending.cs](../../../../server/src/TuttiMail.Server/Mail/Sending.cs) · [compose.ts](../../../../web/src/app/core/compose.ts) · [settings-mail.ts](../../../../web/src/app/settings-mail/settings-mail.ts)
 

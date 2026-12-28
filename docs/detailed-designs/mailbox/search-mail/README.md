@@ -6,7 +6,7 @@ Search narrows the current account's mail by words, phrases, dates and message p
 
 ## Description
 
-`Topbar.type` waits 80 ms and ignores replies for superseded input. `Mailbox.Suggestions` offers operators and up to five matches each for people, personal labels and distinct subjects. An empty last word yields none. The top bar shows at most twelve choices.
+`Topbar.type` waits 80 ms and ignores replies for superseded input. `Mailbox.Suggestions` completes the last word with operators, up to five people as `from:` and up to five personal labels as `label:`, keeping the words before it. It also offers up to five distinct subjects from the caller's mail outside Spam and Bin. A subject must contain the whole typed text and replaces it. An empty last word yields none. The top bar shows at most twelve choices.
 
 Arrow keys and Enter select a suggestion. A trailing colon leaves the field ready for a value. `Ui.search` puts a complete query in the route. Returning from a thread restores that query. Clear returns to Inbox.
 

@@ -37,9 +37,16 @@ g -> a : GET conversation
 a -> b : Load for account [L2-040]
 b -> s : Read entries oldest first
 s --> b : Messages
+alt Loaded
 b --> a : Conversation
 a --> g : Thread
-g --> f : Display latest and earlier snippets
+g --> f : Latest open, earlier read collapsed past two
+else Missing or failed
+b --> a : 404 or error
+a --> g : Reason
+g --> p : Show reason and Try again
+end
+note over g : Placeholders after 150 ms of waiting
 opt Unread entries
 g -> a : Request markRead via Ui
 a -> b : Apply changes
@@ -49,4 +56,9 @@ a --> g : Confirm
 end
 p -> f : Expand earlier message
 f --> p : Show header, program mark if present and files
+opt Mark unread on the open row
+p -> g : Mark unread
+g -> a : POST markUnread
+g --> p : Return to the list
+end
 @enduml

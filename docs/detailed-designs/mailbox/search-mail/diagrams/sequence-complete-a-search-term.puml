@@ -36,9 +36,11 @@ p -> f : Type a partial term
 f -> f : Wait 80 ms [L2-039]
 f -> a : Request suggestions
 a -> b : Suggestions for account [L2-036]
-b -> s : Find people, labels and subjects
+b -> b : Match operators to the last word
+b -> s : People and labels for the last word
+b -> s : Subjects with the whole text, not in Spam or Bin
 s --> b : Candidates
-b --> a : Completions with preceding terms
+b --> a : Completions, earlier words kept except for subjects
 a --> f : Suggestions
 alt Text still current
 f --> p : Show up to twelve choices
