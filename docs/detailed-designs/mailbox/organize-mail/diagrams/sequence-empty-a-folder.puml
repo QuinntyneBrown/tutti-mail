@@ -31,9 +31,9 @@ box "Backend — Mail database" #FFF4E5
   database "mail.db" as s
 end box
 
-p -> f : Confirm Empty Bin
+p -> f : Confirm Empty Bin or Spam
 loop Until no remaining messages
-f -> a : GET up to 200 Bin messages
+f -> a : GET up to 200 messages in that folder
 a --> f : Remaining IDs
 opt Nonempty batch
 f -> a : POST deleteForever [L2-034]

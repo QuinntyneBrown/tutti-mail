@@ -90,6 +90,43 @@ await step('L2-032: deleting for good offers no Undo', async (page) => {
   await page.keyboard.press('z');
   assert.equal(await count(page), 1);
 });
+await step('L2-034: a selection toolbar acts on every ticked row, and Undo brings them back', async (page) => {
+  await page.goto(at('inbox', 'selected'));
+  const before = await count(page);
+  await page.locator('.toolbar--selection').getByRole('button', { name: 'Archive' }).click();
+  await page.getByRole('status').getByText('3 conversations archived.').waitFor();
+  assert.equal(await count(page), before - 3);
+  await page.locator('.toast__action').click();
+  assert.equal(await count(page), before);
+});
+await step('L2-032: archiving outside the Inbox keeps the row', async (page) => {
+  await page.goto(at('starred'));
+  const before = await count(page);
+  await page.keyboard.press('j');
+  await page.keyboard.press('e');
+  await page.getByRole('status').getByText('Conversation archived.').waitFor();
+  assert.equal(await count(page), before);
+});
+await step('L2-033: a mixed label box adds to all, then removes from all', async (page) => {
+  await page.goto(new URL('dialogs/apply-label/default.html?chrome=0', import.meta.url).href);
+  const garden = page.getByRole('checkbox', { name: 'Garden' });
+  await garden.click();
+  assert.equal(await garden.getAttribute('aria-checked'), 'true');
+  await garden.click();
+  assert.equal(await garden.getAttribute('aria-checked'), 'false');
+});
+await step('L2-033: deleting a label takes it off the list', async (page) => {
+  await page.goto(at('labels', 'confirm'));
+  await page.getByRole('link', { name: 'Delete label' }).click();
+  await page.getByText('Label House deleted. Its mail is kept.').waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Edit House' }).count(), 0);
+});
+await step('L2-049: More actions on a selection opens the command palette', async (page) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(at('inbox', 'selected'));
+  await page.getByRole('button', { name: 'More actions' }).click();
+  await page.getByRole('dialog', { name: 'Command palette' }).waitFor();
+});
 await step('L2-024: a draft is only discarded, not archived or undone', async (page) => {
   await page.goto(at('drafts'));
   await page.keyboard.press('j');

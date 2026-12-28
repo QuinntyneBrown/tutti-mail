@@ -37,6 +37,9 @@ a -> b : SaveLabel [L2-033]
 alt Invalid name or colour
 b --> a : Invalid
 a --> g : 400
+else Unknown label ID on edit
+b --> a : Missing
+a --> g : 404
 else Valid format
 b -> s : Check account namespace
 alt Reserved or duplicate

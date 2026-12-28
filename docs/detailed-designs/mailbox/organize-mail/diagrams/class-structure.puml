@@ -16,6 +16,8 @@ title Class structure — Organize and remove mail
 class "MailStore" as type_Act {
   +rows: WritableSignal<Row[]>
   +act(action: Action, rows: Row[], labelId?: string, quiet?: boolean): Promise<boolean>
+  +discardDrafts(rows: Row[]): Promise<void>
+  +emptyFolder(label: "bin" | "spam"): Promise<void>
 }
 
 class "LabelStore" as type_Labels {
@@ -60,5 +62,5 @@ type_Act --> type_Labels : uses names from
 type_MailApiRoutes ..> type_Organize : calls
 type_Organize ..> type_Action : resolves
 type_Organize ..> type_Label : returns
-type_HK ..> type_Organize : deletes entries through
+note bottom of type_HK : Deletes expired entries\nfrom mail.db itself
 @enduml

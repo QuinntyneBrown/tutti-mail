@@ -44,6 +44,6 @@ f -> f : Focus main content
 opt Narrow screen
 p -> f : Open drawer
 f -> f : Make covered controls inert
-f --> p : Focus navigation
+f --> p : Show the drawer over the page
 end
 @enduml

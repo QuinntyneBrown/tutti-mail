@@ -145,20 +145,48 @@
       if (!row) return;
       if (row.classList.toggle('row--unread', unread) && row.classList.contains('row--open')) closeReader();
     };
+    const screenId = () => $('meta[name="mock:screen"]').content;
+    // Archiving takes mail out of the Inbox only; elsewhere the row stays (L2-032).
+    const inInbox = () => ['inbox', 'conversation', 'mail-banner', 'mail-toast'].includes(screenId());
+    const checked = () => visible().filter((row) => row.classList.contains('row--checked'));
+    const countChecked = () => {
+      const title = $('.toolbar--selection .toolbar__title');
+      if (title) title.textContent = `${checked().length} selected`;
+    };
     // A discarded draft and a message deleted for good cannot be brought back, so neither offers Undo.
-    const leave = (target, verb) => {
-      if (!target || target.classList.contains('row--gone')) return;
-      const items = visible(), at = items.indexOf(target);
-      last = target; target.style.height = target.offsetHeight + 'px'; void target.offsetHeight; target.classList.remove('row--cursor'); target.classList.add('row--gone');
-      if (cursor === target) { cursor = null; const next = items[at + 1] || items[at - 1]; if (next) { cursor = next; next.classList.add('row--cursor'); next.querySelector('.row__link')?.focus(); } }
-      if (isDraft(target) || verb === 'deleted') {
+    const leave = (targets, verb) => {
+      targets = [targets].flat().filter((target) => target && !target.classList.contains('row--gone'));
+      if (!targets.length || (screenId() === 'bin' && verb === 'moved to the bin')) return;
+      const draft = isDraft(targets[0]), many = targets.length > 1;
+      const subject = many ? `${targets.length} ${draft ? 'drafts' : 'conversations'}` : draft ? 'Draft' : 'Conversation';
+      if (verb === 'archived' && !inInbox()) { last = null; return showToast(`${subject} archived.`, 'Undo'); }
+      for (const target of targets) {
+        const items = visible(), at = items.indexOf(target);
+        target.style.height = target.offsetHeight + 'px'; void target.offsetHeight; target.classList.remove('row--cursor'); target.classList.add('row--gone');
+        if (cursor === target) { cursor = null; const next = items[at + 1] || items[at - 1]; if (next) { cursor = next; next.classList.add('row--cursor'); next.querySelector('.row__link')?.focus(); } }
+      }
+      countChecked();
+      if (draft || verb === 'deleted') {
         last = null;
-        showToast(isDraft(target) ? 'Draft discarded.' : 'Conversation deleted.');
-      } else showToast(`Conversation ${verb}.`, 'Undo');
+        showToast(`${subject} ${draft ? 'discarded' : 'deleted'}.`);
+      } else { last = targets; showToast(`${subject} ${verb}.`, 'Undo'); }
     };
     // A draft can only be discarded (L2-024).
     const unlessDraft = (verb) => { if (!isDraft(cursor)) leave(cursor, verb); };
-    const undo = () => { if (!last) return; last.classList.remove('row--gone', 'row--swiping', 'row--swiping-left'); last.style.height = ''; last = null; $('.toast')?.remove(); };
+    const undo = () => {
+      if (!last) return $('.toast')?.remove();
+      for (const row of last) { row.classList.remove('row--gone', 'row--swiping', 'row--swiping-left'); row.style.height = ''; }
+      last = null; countChecked(); $('.toast')?.remove();
+    };
+    // The label picker's icons, kept from the page as built: every list has all three ticks (L2-033).
+    const ticks = Object.fromEntries(['true', 'false'].map((on) => [on, $(`.label-dialog__item[aria-checked="${on}"] svg`)?.cloneNode(true)]));
+    // A deleted label leaves the list, and its mail is kept (L2-033).
+    if (params.get('deleted')) {
+      const row = $('.table__row'), name = row?.querySelector('.tag')?.textContent;
+      row?.remove();
+      const notice = $('.banner--success span');
+      if (notice) notice.textContent = `Label ${name} deleted. Its mail is kept.`;
+    }
 
     document.addEventListener('click', (e) => {
       const t = e.target.closest('button, a, [role="option"]');
@@ -167,6 +195,7 @@
       if (t.matches('[data-close]')) { e.preventDefault(); return close(); }
       if (t.matches('[data-dismiss]')) return t.closest('.toast').remove();
       if (t.dataset.action === 'undo') { e.preventDefault(); undo(); return; }
+      if (t.textContent.trim() === 'Delete label') { e.preventDefault(); return go('../../pages/labels/success.html?deleted=1'); }
       if (t.matches('a[href]') && !t.getAttribute('href').startsWith('#')) {
         t.href = destination(t.href);
         return;
@@ -195,6 +224,23 @@
       }
       if (t.dataset.action && ['drawer','shortcuts','palette'].includes(t.dataset.action)) return openDialog(t.dataset.action);
       const name = t.getAttribute('aria-label') || t.textContent.trim();
+      // Ticked on all of the selection: take it off. Mixed or empty: put it on all of it (L2-033).
+      if (t.matches('.label-dialog__item')) {
+        const on = String(t.getAttribute('aria-checked') !== 'true');
+        t.setAttribute('aria-checked', on);
+        if (ticks[on]) t.querySelector('svg').replaceWith(ticks[on].cloneNode(true));
+        return;
+      }
+      // A toolbar over a selection acts on every ticked row (L2-034).
+      if (t.closest('.toolbar--selection')) {
+        const verb = { Archive: 'archived', Bin: 'moved to the bin', Restore: 'restored', 'Delete for good': 'deleted',
+          'Not spam': 'moved to Inbox', 'Report spam': 'marked as spam', 'Discard drafts': 'discarded' }[name];
+        if (verb) return leave(checked(), verb);
+        if (name === 'Mark as read or unread') {
+          const rows = checked(), unread = !rows.some((row) => row.classList.contains('row--unread'));
+          return rows.forEach((row) => toggleRead(row, unread));
+        }
+      }
       if (/^(Show|Hide) password/.test(name)) {
         const input = t.parentElement.querySelector('input');
         input.type = input.type === 'text' ? 'password' : 'text';
@@ -209,7 +255,9 @@
       if (/^Mark unread/.test(name)) return toggleRead($('.row--open'), true);
       if (/^Mark/.test(name)) return toggleRead(row);
       if (/^Label/.test(name)) return openDialog('apply-label');
-      if (/^More/.test(name)) return openDialog('more');
+      // A list's More actions opens the command palette; a message's More opens its menu (L2-049, L2-040).
+      if (name === 'More actions') return openDialog('palette');
+      if (name === 'More') return openDialog('more');
       if (/^Manage /.test(name)) return openDialog('account-menu', name === 'Manage Quinntyne' ? 'owner' : name === 'Manage Priya Raman' ? 'disabled' : 'default');
       if (/^Reply|^Forward/.test(name)) return openDialog('compose',{ Forward: 'forward', 'Reply all': 'reply-all' }[name] || 'reply');
       if (/^Edit /.test(name)) return openPage('labels','edit');
@@ -286,7 +334,7 @@
       }
       const act = {
         j: () => move(1), k: () => move(-1), ArrowDown: () => { e.preventDefault(); move(1); }, ArrowUp: () => { e.preventDefault(); move(-1); }, e: () => unlessDraft('archived'), '#': () => leave(cursor,'moved to the bin'),
-        '!': () => unlessDraft('marked as spam'), a: () => openDialog('compose','reply-all'),
+        '!': () => { if (screenId() !== 'spam') unlessDraft('marked as spam'); }, a: () => openDialog('compose','reply-all'),
         Escape: () => $('.pane__back')?.click(),
         z: () => last ? undo() : $('.toast__action')?.click(),
         s: () => cursor?.querySelector('.row__star').click(), x: () => cursor?.querySelector('.row__pick').click(), u: () => toggleRead(cursor || $('.row--open'), cursor ? undefined : true),

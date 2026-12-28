@@ -7,10 +7,12 @@ A system folder collects mail in a particular state. Archive removes Inbox membe
 ## Description
 
 `LabelStore` loads folder counts and creates, edits and removes personal labels. `Mailbox.SaveLabel` checks the name and palette. Names occupy 1 to 60 characters after trimming and exclude control characters and double quotes. Duplicate and reserved names conflict regardless of case. Renaming preserves the ID. Deletion removes associations and preserves mail.
+Changing or deleting a label the account does not have returns 404.
 
 `LabelDialog` opens from the toolbar or with `l` and lists the personal labels for what is selected. A box is
 ticked when every selected conversation has the label, mixed when only some have it, and empty otherwise. Choosing
-a box applies `addLabel` or `removeLabel` at once, so there is nothing to submit. Manage labels opens the Labels
+a ticked box applies `removeLabel` to the
+whole selection, and a mixed or empty box applies `addLabel` to it, at once, so there is nothing to submit. Manage labels opens the Labels
 page, which creates, renames, recolours and deletes labels and asks before deleting one.
 
 `MailStore.act` updates visible rows immediately. The browser fixture allows 150 ms for archive feedback. `Mailbox.Apply` checks the action, label and targets in one write transaction. Each ID array allows up to 1,000 entries. An unknown action or a longer
@@ -59,7 +61,7 @@ The browser can show a tentative result while the service determines exactly whi
 
 ### Components
 
-`Mailbox` owns label and entry changes. Maintenance also removes expired entries.
+`Mailbox` owns label and entry changes. `Housekeeping` removes expired entries from the database itself.
 
 ![Components for organize and remove mail](diagrams/c4-component.png)
 

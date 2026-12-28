@@ -19,5 +19,5 @@ Rel(f, a, "Posts actions")
 Rel(g, a, "Saves label")
 Rel(a, b, "Runs account change")
 Rel(b, s, "Writes atomically")
-Rel(c, b, "Removes expired entries")
+Rel(c, s, "Removes expired entries")
 @enduml
