@@ -1,0 +1,4 @@
+{
+  "variants": ["query", "filter", "suggestions"],
+  "states": ["default", "open", "loading", "no-results", "disabled", "long"]
+}

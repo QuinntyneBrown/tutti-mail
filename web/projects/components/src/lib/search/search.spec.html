@@ -1,0 +1,5 @@
+<tm-search async [formControl]="control" [shortcuts]="shortcuts()" [suggestions]="items()" [loading]="loading()"
+  (searched)="runs.push($event)" (lookup)="requests.push($event)">
+  <span tmSearchFilters>Unread</span>
+</tm-search>
+<textarea></textarea>

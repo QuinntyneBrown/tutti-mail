@@ -44,3 +44,4 @@ export type { IconName } from './lib/icon/icons';
 export { ICON_NAMES } from './lib/icon/icons';
 export * from './lib/file-upload/file-upload';
 export * from './lib/combobox/combobox';
+export * from './lib/search/search';

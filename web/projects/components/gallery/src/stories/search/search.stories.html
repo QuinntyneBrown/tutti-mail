@@ -1,0 +1,6 @@
+<tm-search #search [(query)]="query" [open]="open()" [disabled]="story() === 'state-disabled'"
+  [loading]="story() === 'state-loading'" [suggestions]="open() ? items() : undefined" [async]="open()" (lookup)="lookup($event)">
+  @if (query() === 'from:sam') {
+    <button tmSearchFilters tmChipRemove="from:sam" [focusTo]="search.field" (removed)="query.set('')"></button>
+  }
+</tm-search>

@@ -1,0 +1,23 @@
+<div class="search" [class.search--open]="expanded()" [class.search--disabled]="inactive()">
+  <svg tmIcon="search"></svg>
+  <input #box class="search__input" type="search" [attr.role]="hasPopup() ? 'combobox' : null" autocomplete="off" spellcheck="false"
+    maxlength="500" [placeholder]="label()" [attr.aria-label]="label()" [attr.aria-autocomplete]="hasPopup() ? 'list' : null"
+    [attr.aria-keyshortcuts]="shortcuts() ? '/' : null" [attr.aria-controls]="hasPopup() ? listId : null"
+    [attr.aria-expanded]="hasPopup() ? expanded() : null" [attr.aria-activedescendant]="active() >= 0 ? listId + '-' + active() : null"
+    [value]="query()" [disabled]="inactive()" (focus)="show()" (click)="show()"
+    (blur)="close(); touch()" (input)="edit(box.value)" (keydown)="key($event)" />
+  @if (query()) {
+    <button tmButton="ghost" size="sm" aria-label="Clear search" [disabled]="inactive()"
+      (click)="run('')"><svg tmIcon="x"></svg></button>
+  }
+</div>
+<div class="search__filters"><ng-content select="[tmSearchFilters]" /></div>
+<div class="search__panel" [class.search__panel--visible]="results().length || status()">
+  <div role="status">{{ status() }}</div>
+  <div #list class="search__list" role="listbox" aria-label="Suggestions" [id]="listId" [hidden]="!expanded()" [attr.aria-busy]="busy()">
+    @for (item of results(); track $index) {
+      <div class="search__option" role="option" [id]="listId + '-' + $index" [attr.aria-selected]="active() === $index"
+        (mousedown)="$event.preventDefault()" (click)="choose(item)">{{ item.label || item.query }}</div>
+    }
+  </div>
+</div>

@@ -98,7 +98,7 @@ reached by hovering or tabbing.
 | message | Expanded, Collapsed, Automated | expanded | Enter expands the summary. Tab reaches attachments and Reply. | – | – | open |
 | composer | New, Reply, Forward, Minimised | saving, invalid, failed | Tab visits recipients, subject and body. Escape closes. Ctrl or Command and Enter sends. | – | – | open |
 | attachment | Document, Image, Spreadsheet | uploading, failed | Tab reaches the named file. Enter opens it when available. | – | – | open |
-| search | Query, Filter, Suggestions | open, loading, no results | Slash focuses the field. Enter runs a search. Escape closes suggestions. | – | – | open |
+| search | Query, Filter, Suggestions | open, loading, no results | Slash focuses the field. Enter runs a search. Escape closes suggestions. | `src/lib/search/search.spec.ts` (9) | [stories](gallery/src/stories/search/search.stories.html) | done |
 | setting | Switch, Select, Action | changed | Tab reaches the control after its explanation. Preserve focus after saving. | `src/lib/setting/setting.spec.ts` (10) | [stories](gallery/src/stories/setting/setting.stories.html) | done |
 | shortcut | Single, Sequence, Chord | – | Question mark shows shortcuts. Escape closes the sheet. The keys and the sheet are the host's (open question 12). | `src/lib/shortcut/shortcut.spec.ts` (7) | [stories](gallery/src/stories/shortcut/shortcut.stories.html) | done |
 
@@ -133,9 +133,8 @@ reached by hovering or tabbing.
   composer also listens for Ctrl or Command and Enter, it must leave a handled key alone.
 - `tm-container` offers only the gaps and alignment the catalog draws. `components.css` also has `.stack--sm` and
   `--lg` and `.cluster--between` and `--end`; the round that needs one adds it.
-- The composer's recipients in the app (`.person`, with a portrait and an outside-address warning) and the
-  search terms in the mocks that are links (`a.chip`) are not chip variants in the catalog. The composer and
-  search rounds decide whether `tmChipRemove` covers them.
+- The composer's recipients in the app (`.person`, with a portrait and an outside-address warning) are
+  not chip variants in the catalog. The composer round decides whether `tmChipRemove` covers them.
 - `components.css` also has `.code`, a filled row with an inline Copy button, which the mocks' connection pages
   use and the app copies for its one-time token. The catalog's code block does not draw it; the round that builds
   the connection or settings screens decides whether `tm-code-block` needs that form.
@@ -365,3 +364,11 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     selected background, and announces lookup and empty results through the form field. Multiple uses
     removable chips in place of the static example so both pointer and keyboard users can remove an
     entry (L2-042). The host supplies distinct names and owns async lookup and stale reply handling.
+49. **Search specimens omit Clear and show stale options.** The guide lists a clear action but hides
+    the native cancel button without replacing it. Suggestions keeps the sample list even during
+    loading and no results. The flex layout also shrinks the field below its declared height.
+    `tm-search` uses the token's 44 px height, a named Clear search button and the raised suggestion
+    panel from the design CSS. Query and Filter use native search semantics. With suggestions the
+    input controls a listbox and announces pending or empty results. Enter searches the typed text
+    until an arrow selects an option (L2-039). The host can project `tmChipRemove` below the field
+    for removable filters and retain them on empty results. Navigation links stay links.
