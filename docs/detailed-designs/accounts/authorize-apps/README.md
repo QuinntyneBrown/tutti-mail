@@ -14,13 +14,13 @@ name or no access shows a message in the dialog and creates nothing, and so does
 dialog shows the secret once, with a copy button. Revoke asks once, then removes the token from the list. A
 failed list load or revocation is reported in a toast. Connection help links to the page.
 
-`Authentication` resolves the token and checks `Access` metadata. Read covers messages and events. Send covers submission and undo. Modify covers labels, actions and drafts. Direct replies and forwards also require read access to the original. Uploading or removing an unused file takes send or modify, the directory takes read or send, and listing labels takes read or modify.
+`Authentication` resolves the token and checks `Access` metadata. Read covers messages, conversations, downloads, search suggestions and events. Send covers submission, sending a draft, checking a submission and undo. Modify covers labels, actions (read state among them) and drafts, but not sending one. Direct replies and forwards also require read access to the original. Uploading or removing an unused file takes send or modify, the directory takes read or send, and listing labels takes read or modify.
 
-`Caller.Id` limits lookup to one mailbox. A missing scope produces 403. A private entry from another account produces 404. Even a fully scoped token cannot administer accounts, settings, sessions or tokens, or delete mail permanently. A disabled account's tokens do not work. `GET /api/v1/me` tells a program its account, that it holds a token, its scopes and the token's name. A wrong token counts towards the shared sign-in limit, so `RateLimiter` can answer 429. Creating and revoking a token are both written to the audit history.
+`Caller.Id` limits lookup to one mailbox. A missing scope produces 403. Another account's private message, thread, draft or attachment produces 404, for the owner too. Even a fully scoped token cannot administer accounts, settings, sessions or tokens, or delete mail permanently. A disabled account's tokens do not work. `GET /api/v1/me` tells a program its account, that it holds a token, its scopes and the token's name. A wrong token is written to the audit history and counts towards the shared sign-in limit. Ten failures within 60 seconds from one address, over passwords, tokens and SMTP sign-in together, block it for 60 seconds: `RateLimiter` answers 429 `too_many_attempts` with `Retry-After`. Creating and revoking a token are both written to the audit history.
 
-`RevokeToken` sets a timestamp and signals the account. The next lookup excludes the token. An open stream rechecks it before sending more events.
+`RevokeToken` sets a timestamp and signals the account. Another account's token, an unknown one or one already revoked produces 404. The next lookup excludes the token, so the next request gets 401. The signal wakes an open event stream, which looks the token up again and closes.
 
-**Implementation** · [AccountStore.cs](../../../../server/src/TuttiMail.Server/Accounts/AccountStore.cs) · [apps-page.ts](../../../../web/src/app/apps-page/apps-page.ts) · [Access.cs](../../../../server/src/TuttiMail.Server/Api/Access.cs) · [MailEndpoints.cs](../../../../server/src/TuttiMail.Server/Api/MailEndpoints.cs) · [Sending.cs](../../../../server/src/TuttiMail.Server/Mail/Sending.cs)
+**Implementation** · [AccountStore.cs](../../../../server/src/TuttiMail.Server/Accounts/AccountStore.cs) · [apps-page.ts](../../../../web/src/app/apps-page/apps-page.ts) · [Access.cs](../../../../server/src/TuttiMail.Server/Api/Access.cs) · [EventStream.cs](../../../../server/src/TuttiMail.Server/Api/EventStream.cs) · [MailEndpoints.cs](../../../../server/src/TuttiMail.Server/Api/MailEndpoints.cs) · [Sending.cs](../../../../server/src/TuttiMail.Server/Mail/Sending.cs)
 
 **Related checks** · [settings.spec.ts](../../../../e2e/tests/settings.spec.ts) · [EventTests.cs](../../../../server/tests/TuttiMail.Server.Tests/EventTests.cs) · [journeys.spec.ts](../../../../e2e/system/tests/journeys.spec.ts) · [ContractTests.cs](../../../../server/tests/TuttiMail.Server.Tests/ContractTests.cs) · [MailTests.cs](../../../../server/tests/TuttiMail.Server.Tests/MailTests.cs)
 
@@ -54,7 +54,7 @@ The Apps page receives the secret once. Subsequent visits retrieve the grants an
 
 ### Components
 
-`AccountEndpoints` manages tokens through a session. `Authentication` checks the bearer credential on program requests.
+`AccountEndpoints` manages tokens through a session. `Authentication` checks the bearer credential on program requests, under `RateLimiter`. `EventStream` closes a revoked program's stream.
 
 ![Components for grant and revoke app access](diagrams/c4-component.png)
 
@@ -70,7 +70,7 @@ The stored token metadata and the resolved `Identity` serve different callers. `
 
 ### Behaviour — Issue and use a token
 
-The program gets the issued secret from its operator. Mail access depends on the requested operation.
+The list and both changes need a signed-in session. The program gets the issued secret from its operator. Mail access depends on the requested operation.
 
 ![Behaviour — Issue and use a token for grant and revoke app access](diagrams/sequence-issue-and-use-a-token.png)
 

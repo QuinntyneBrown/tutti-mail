@@ -27,13 +27,22 @@ box "Backend — Tutti Mail API" #D1FADF
   participant "Authentication" as h
 end box
 box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "RateLimiter" as r
   participant "AccountStore" as b
 end box
 box "Backend — Mail database" #FFF4E5
   database "mail.db" as s
 end box
 
+p -> f : Open Connected apps
+f -> a : GET /api/v1/tokens
+a -> b : Tokens
+b --> a : Active grants and last use, no secrets
+a --> f : 200
 p -> f : Choose name and grants
+alt Blank name or no access
+f --> p : Show the message in the dialog
+else Ready to send
 f -> a : POST /api/v1/tokens
 a -> b : CreateToken [L2-014]
 alt Name or access refused
@@ -49,20 +58,24 @@ b -> s : Insert audit record
 a --> f : 201
 f --> p : Show secret once
 end
+end
 p -> g : Configure program
 g -> h : Request protected route
+h -> r : Blocked?
 alt Too many failures from this address
-h --> g : 429 too_many_attempts [L2-013]
+h --> g : 429 too_many_attempts, Retry-After [L2-013]
 else Not blocked
 h -> b : FindToken
 b --> h : Identity or none
 alt No active token
-h --> g : 401, counted as a failure
-else Missing grant
+h -> r : Failed
+h -> b : Audit signin_failed
+h --> g : 401 unauthenticated
+else Missing grant, or a session-only route
 h --> g : 403 forbidden [L2-015]
 else Scope present
 h -> h : Restrict operation to account
-h --> g : Account-scoped response
+h --> g : This account's data, 404 for another's
 end
 end
 @enduml

@@ -25,6 +25,7 @@ end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "AccountEndpoints" as a
   participant "Authentication" as h
+  participant "EventStream" as e
 end box
 box "Backend — TuttiMail.Server logic" #ECFDF3
   participant "AccountStore" as b
@@ -34,19 +35,29 @@ box "Backend — Mail database" #FFF4E5
   database "mail.db" as s
 end box
 
+g -> e : GET /api/v1/events, held open
 p -> f : Confirm revocation
 f -> a : DELETE /api/v1/tokens/{id}
 a -> b : RevokeToken
+alt No active token of this account has the id
+b --> a : not_found
+a --> f : 404
+else Active
 b -> s : Record revocation time [L2-014]
 s --> b : Commit
-b -> c : Signal active streams
+b -> c : Signal the account
 b --> a : Token name for audit
 a -> b : Audit token_revoked
 b -> s : Insert audit record
 a --> f : 204
 f --> p : Remove from active list
+c --> e : Wake
+e -> b : FindToken
+b --> e : No active token
+e --> g : Close the stream
 g -> h : Retry with old credential
 h -> b : FindToken
 b --> h : No active token
 h --> g : 401
+end
 @enduml

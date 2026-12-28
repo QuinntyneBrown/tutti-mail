@@ -6,13 +6,13 @@ Simple Mail Transfer Protocol (SMTP) lets a program or appliance submit a messag
 
 ## Description
 
-`SmtpService` uses SmtpServer to run the listeners. The submission port defaults to 587. STARTTLS upgrades the connection to encrypted transport before the server advertises authentication. `AuthenticateAsync` accepts an account address and a matching app token with `mail.send` through PLAIN or LOGIN. A failed sign-in is written to the audit history and counted by `RateLimiter`; a blocked address is answered with 421 and disconnected.
+`SmtpService` uses SmtpServer to run the listeners. The submission port defaults to 587. STARTTLS upgrades the connection to encrypted transport before the server advertises authentication. Until then it offers no AUTH and takes no mail. `AuthenticateAsync` accepts an account address and a matching app token with `mail.send` through PLAIN or LOGIN; a password, another account's address or a token without that scope fails. A failed sign-in is written to the audit history and counted by `RateLimiter`. Ten failures within 60 seconds from one address block it for 60 seconds: it is answered with 421 and disconnected.
 
-`Current` checks the token again during submission. The envelope sender and the From, Sender and resent sender fields have to agree with the account. `CanDeliverToAsync` rejects invalid recipients. A refusal marks the transaction so that DATA cannot deliver to a subset.
+`Current` checks the token again for each message; a revoked one gets 530 and the connection closes. The envelope sender and the From, Sender and resent sender fields have to agree with the account, or the answer is 553. `CanDeliverToAsync` rejects invalid recipients with 550. A refusal marks the transaction so that DATA cannot deliver to a subset: it gets 554.
 
-`Save` checks size, line endings, one From address and local recipient headers. `Mime.Parse` reads the message. `Sending.LocalRecipients` resolves the envelope. `Save` removes blind-copy headers before `Outbox.Accept` stores the mail. A message over the size limit is refused with 552, and a storage failure with a temporary error. After a refused or malformed message the service still accepts the next one.
+`Save` checks size, line endings (bare CR or LF gets 554), exactly one From address (553) and local To, Cc and Bcc headers (another domain gets 550). More than 100 recipients by default gets 550. `Mime.Parse` reads the message. `Sending.LocalRecipients` resolves the envelope. `Save` removes blind-copy headers before `Outbox.Accept` stores the mail. A message over the size limit is refused with 552, when MAIL declares its size or after DATA, and a storage failure with the temporary 452. After a refused or malformed message the service still accepts the next one.
 
-The device listener defaults to off. It rejects a registered envelope sender or From address. The first local recipient holds the submission. The sender receives no Sent copy.
+The device listener defaults to off. It rejects an envelope sender or From address that belongs to an account (553) and a recipient outside the domain or without an account (550). The first local recipient holds the submission. The sender receives no Sent copy.
 
 **Implementation** · [Sending.cs](../../../../server/src/TuttiMail.Server/Mail/Sending.cs) · [SmtpService.cs](../../../../server/src/TuttiMail.Server/Smtp/SmtpService.cs) · [ServerOptions.cs](../../../../server/src/TuttiMail.Server/ServerOptions.cs) · [Mime.cs](../../../../server/src/TuttiMail.Server/Mail/Mime.cs) · [Outbox.cs](../../../../server/src/TuttiMail.Server/Mail/Outbox.cs)
 
@@ -51,7 +51,7 @@ The same service accepts both protocols for device access and stores accepted me
 
 ### Components
 
-`SmtpService` controls the conversation with the client. `Outbox` takes over after the final checks.
+`SmtpService` controls the conversation with the client and counts failed sign-ins with `RateLimiter`. `Outbox` takes over after the final checks.
 
 ![Components for submit mail over smtp](diagrams/c4-component.png)
 
@@ -67,7 +67,7 @@ The same service accepts both protocols for device access and stores accepted me
 
 ### Behaviour — Authenticate and submit
 
-Only the encrypted connection offers sign-in. A revoked credential stops the next transaction even on the same connection.
+Only the encrypted connection offers sign-in. A revoked credential stops the next transaction even on the same connection. A refused message leaves the service ready for the next one.
 
 ![Behaviour — Authenticate and submit for submit mail over smtp](diagrams/sequence-authenticate-and-submit.png)
 

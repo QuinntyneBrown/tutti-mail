@@ -35,9 +35,16 @@ end box
 
 p -> f : Submit message
 f -> a : POST /api/v1/send
+alt Token without mail.send
+a --> f : 403 forbidden [L2-015]
+else Allowed to send
 a -> b : Use authenticated sender [L2-017]
+alt Token replies or forwards without mail.read
+b --> a : Refused
+a --> f : 403 forbidden [L2-015]
+else Scopes cover the request
 b -> b : Check subject, parse and deduplicate recipients [L2-016]
-alt Bad header or address, or no recipient
+alt Undeclared field, bad header or address, or no recipient
 b --> a : Invalid
 a --> f : 400
 else Over 100 recipients
@@ -57,6 +64,8 @@ c -> t : Persist message
 c --> b : Submission
 b --> a : Submission
 a --> f : 202
+end
+end
 end
 end
 f --> p : Report outcome

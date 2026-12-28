@@ -303,3 +303,14 @@ test('every operation reserved for the owner is drawn in a sequence diagram', ()
   fails(drawn('PATCH account'), /no sequence diagram draws the owner operation DELETE \/api\/v1\/accounts\/\{id\}/);
   assert.doesNotMatch(run(drawn('DELETE /api/v1/accounts/{id}')).errors.join('\n'), /owner operation/);
 });
+
+test('every operation on app tokens is drawn in a sequence diagram', () => {
+  const contract = 'paths:\n  /api/v1/tokens:\n    get:\n      tags: [tokens]\n';
+  const drawn = (message) => ({
+    'docs/api/openapi.yaml': contract,
+    'docs/detailed-designs/mailbox/browse/diagrams/sequence-remove.puml': `f -> a : ${message}\n`,
+    'docs/detailed-designs/mailbox/browse/diagrams/sequence-remove.png': '',
+  });
+  fails(drawn('POST /api/v1/token'), /no sequence diagram draws the token operation GET \/api\/v1\/tokens/);
+  assert.doesNotMatch(run(drawn('GET /api/v1/tokens')).errors.join('\n'), /token operation/);
+});

@@ -30,8 +30,8 @@ f -> a : MAIL and first local RCPT
 a --> f : Accepted
 f -> a : RCPT outside domain
 a -> a : Mark transaction refused [L2-016]
-a --> f : Refused
+a --> f : 550
 f -> a : DATA for remaining recipient
-a --> f : Transaction failed
+a --> f : 554
 f --> p : Report no delivery
 @enduml

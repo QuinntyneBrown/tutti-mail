@@ -13,11 +13,13 @@ Container_Boundary(service, "TuttiMail.Server") {
   Component(b, "AccountStore", "C#", "Resolves identity")
   Component(c, "Sending", "C#", "Resolves recipients")
   Component(d, "Outbox", "C#", "Accepts checked content")
+  Component(r, "RateLimiter", "C#", "Blocks repeated failures")
 }
 ContainerDb(s, "accounts", "SQLite", "Accounts and tokens")
 ContainerDb(t, "Outbox storage", "SQLite and files", "Files and submissions")
 Rel(f, a, "SMTP commands")
 Rel(a, b, "Checks credentials")
+Rel(a, r, "Checks and counts sign-ins")
 Rel(b, s, "Looks up account")
 Rel(a, c, "Resolves addresses")
 Rel(a, d, "Accepts message")

@@ -14,6 +14,8 @@ Container_Boundary(service, "TuttiMail.Server") {
   Component(h, "Authentication", "C#", "Enforces endpoint grants")
   Component(b, "AccountStore", "C#", "Hashes and resolves tokens")
   Component(c, "EventHub", "C#", "Wakes active readers")
+  Component(e, "EventStream", "C#", "Closes a revoked stream")
+  Component(r, "RateLimiter", "C#", "Blocks repeated failures")
 }
 ContainerDb(s, "mail.db", "SQLite", "Token metadata")
 Rel(f, a, "Manages tokens")
@@ -22,4 +24,8 @@ Rel(a, b, "Changes grants and records the audit")
 Rel(h, b, "Resolves token")
 Rel(b, s, "Checks active grant")
 Rel(b, c, "Signals revocation")
+Rel(g, e, "Follows changes")
+Rel(e, c, "Waits for a signal")
+Rel(e, b, "Rechecks token")
+Rel(h, r, "Checks and counts")
 @enduml

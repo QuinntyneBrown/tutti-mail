@@ -106,15 +106,17 @@ export function checkAlignment(root) {
     }
   }
 
-  // Every operation the contract reserves for the owner is drawn, with its verb and path (L2-007, L2-009).
+  // Every operation the contract reserves for the owner, and every one on app tokens, is drawn with its verb and
+  // path (L2-007, L2-009, L2-014).
   const sequences = designFiles.filter((name) => /\/sequence[^/]*\.puml$/.test(name)).map(read).join('\n');
   let route = '';
   let verb = '';
   for (const line of read('docs/api/openapi.yaml').split('\n')) {
     route = line.match(/^  (\/\S+):$/)?.[1] ?? route;
     verb = line.match(/^    (get|post|put|patch|delete):$/)?.[1] ?? verb;
-    if (/^      x-owner: true$/.test(line) && !sequences.includes(`${verb.toUpperCase()} ${route}`)) {
-      errors.push(`docs/api/openapi.yaml: no sequence diagram draws the owner operation ${verb.toUpperCase()} ${route}`);
+    const kind = /^      x-owner: true$/.test(line) ? 'owner' : /^      tags: \[tokens\]$/.test(line) ? 'token' : '';
+    if (kind && !sequences.includes(`${verb.toUpperCase()} ${route}`)) {
+      errors.push(`docs/api/openapi.yaml: no sequence diagram draws the ${kind} operation ${verb.toUpperCase()} ${route}`);
     }
   }
 

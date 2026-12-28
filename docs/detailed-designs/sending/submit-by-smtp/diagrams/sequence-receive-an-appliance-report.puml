@@ -34,21 +34,32 @@ box "Backend — Mail storage" #FFF4E5
 end box
 
 p -> f : Use enabled device listener
-f -> a : MAIL FROM and local RCPT
+f -> a : MAIL FROM
 a -> b : Check sender against accounts [L2-019]
 b --> a : Registration status
 alt Registered sender
-a --> f : Refuse impersonation
+a --> f : 553, refuse impersonation
 else Unregistered sender
+f -> a : RCPT TO
+a -> c : Resolve local recipient
+alt Outside the domain or no such account
+a --> f : 550, DATA then delivers nothing
+else Local account
+a --> f : Accepted
 f -> a : DATA
-a -> b : Check From address
-b --> a : Unregistered From
+a -> b : Check From address [L2-019]
+b --> a : Registration status
+alt From claims an account
+a --> f : 553
+else Unregistered From
 a -> c : Resolve local recipients
 c --> a : Recipient list
 a -> d : Accept without sender copy
 d -> t : Store for first local recipient
 d --> a : Accepted
 a --> f : 250
+end
+end
 end
 f --> p : Record outcome
 @enduml

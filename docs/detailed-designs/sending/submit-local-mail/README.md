@@ -6,7 +6,7 @@ A submission is a request to deliver one message to a set of local accounts. The
 
 ## Description
 
-`MailEndpoints` requires a session or an app token with `mail.send` at `POST /api/v1/send`. A token that replies to or forwards a message also needs `mail.read`, and its name is kept with the mail it sends. `Sending.Send` takes the sender's address and display name from the authenticated account. A `from` field or any other undeclared field returns 400. So does a subject with CR, LF or NUL or over 998 characters, and a recipient with a control character. Nothing is queued.
+`MailEndpoints` requires a session or an app token with `mail.send` at `POST /api/v1/send`; a token without it gets 403. A token that replies to or forwards a message also needs `mail.read`, or gets 403, and its name is kept with the mail it sends. `Sending.Send` takes the sender's address and display name from the authenticated account. A `from` field or any other undeclared field returns 400. So does a subject with CR, LF or NUL or over 998 characters, and a recipient with a control character. Nothing is queued.
 
 `LocalRecipients` removes duplicates without regard to case, in To, Cc and Bcc order. No recipient returns 400. The default limit is 100 distinct recipients; more returns 422 `too_large`. An outside domain returns 422 `not_local_domain`, and a missing account returns 422 `unknown_recipient`. Each names the offending addresses, and nobody receives the message.
 

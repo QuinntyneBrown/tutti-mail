@@ -25,6 +25,7 @@ box "Backend — SMTP submission" #D1FADF
   participant "SmtpService" as a
 end box
 box "Backend — TuttiMail.Server logic" #ECFDF3
+  participant "RateLimiter" as r
   participant "AccountStore" as b
   participant "Sending" as c
   participant "Outbox" as d
@@ -40,38 +41,55 @@ a --> f : STARTTLS without AUTH
 f -> a : STARTTLS then EHLO
 a --> f : AUTH PLAIN or LOGIN
 f -> a : Account and send token
+a -> r : Attempt for this address [L2-013]
+alt Address already blocked
+a --> f : 421 and close
+else May try
 a -> b : Check address and scope [L2-018]
 b -> s : Find live token
 s --> b : Identity or none
 b --> a : Authentication result
-alt Too many failures from this address
-a --> f : 421 and close [L2-013]
-else Invalid
+alt Invalid
 a -> b : Audit signin_failed
-a --> f : Reject sign-in
+a --> f : Refuse sign-in, or 421 and close on the tenth failure
 else Authenticated
 a --> f : Signed in
-f -> a : MAIL FROM and RCPT TO
-a -> b : Recheck token and sender [L2-017]
-b --> a : Current identity or refusal
-alt Revoked or mismatched
-a --> f : Reject transaction
+f -> a : MAIL FROM
+a -> b : Recheck token [L2-018]
+b --> a : Current identity or none
+alt Token revoked
+a --> f : 530 and close
+else Declared size over the limit
+a --> f : 552 [L2-020]
+else Sender is not the account
+a --> f : 553 [L2-017]
 else Valid
-a --> f : Envelope accepted
+a --> f : Accepted
+f -> a : RCPT TO
+a -> c : Resolve recipient [L2-016]
+a --> f : Accepted
 f -> a : DATA
-a -> a : Check size and headers [L2-020]
 alt Over the size limit
 a --> f : 552
-else Within limit
+else Bare CR or LF, or unreadable
+a --> f : 554 [L2-017]
+else Token revoked meanwhile
+a --> f : 530 and close
+else From is not exactly this account
+a --> f : 553 [L2-017]
+else A header names another domain
+a --> f : 550 [L2-017]
+else Checked
 a -> c : Resolve local envelope [L2-016]
 c --> a : Recipients
 a -> d : Accept message
 d -> t : Commit
 alt Cannot be stored
-a --> f : Temporary failure
+a --> f : 452, try again later
 else Stored
 d --> a : Accepted
 a --> f : 250
+end
 end
 end
 end
