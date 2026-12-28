@@ -1,0 +1,16 @@
+.keys,
+.folders {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.keys tm-shortcut {
+  justify-content: space-between;
+  padding-block: var(--space-1);
+  border-bottom: var(--line) solid var(--color-border-default);
+}
+
+// Show three rows at a time, even on tall screens.
+tm-dialog:has(.folders) {
+  --dialog-body-max-height: calc(3lh + 2 * var(--space-4) + 2 * var(--space-1));
+}

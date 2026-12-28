@@ -1,0 +1,32 @@
+@let danger = variant() === 'destructive';
+<button tmButton aria-haspopup="dialog" (click)="shown.set(true)">{{ help() ? 'Keyboard shortcuts' : 'Open dialog' }}</button>
+<tm-dialog [(open)]="shown" [variant]="variant()"
+  [heading]="help() ? 'Keyboard shortcuts' : danger ? 'Revoke access?' : 'Mail settings'"
+  [cancelLabel]="help() ? 'Close' : 'Cancel'" [actionLabel]="help() ? '' : danger ? 'Revoke' : 'Save'"
+  [size]="story() === 'sm' ? 'sm' : story() === 'lg' ? 'lg' : 'md'"
+  [busy]="story() === 'state-busy'" [disabled]="story() === 'state-disabled' || hasError()"
+  [error]="story() === 'state-failed' ? 'Check the address and try again.' : ''"
+  (confirmed)="shown.set(false)">
+  @if (help()) {
+    <div class="keys">
+      <tm-shortcut [keys]="['E']">Archive</tm-shortcut>
+      <tm-shortcut [keys]="['G', 'I']">Inbox</tm-shortcut>
+      <tm-shortcut [keys]="['Ctrl', 'K']">Commands</tm-shortcut>
+      <tm-shortcut [keys]="['?']">All shortcuts</tm-shortcut>
+    </div>
+  } @else if (danger) {
+    This app will stop receiving mail.
+  } @else if (variant() === 'form') {
+    <tm-text-field label="Account" [error]="hasError() ? 'Check the address and try again.' : ''">
+      <input tmControl [formControl]="name" />
+    </tm-text-field>
+  } @else if (variant() === 'scrollable') {
+    <div class="folders">
+      @for (folder of folders; track folder) {
+        <a tmLink [href]="'#' + folder">{{ folder }}</a>
+      }
+    </div>
+  } @else {
+    Sam Okafor
+  }
+</tm-dialog>

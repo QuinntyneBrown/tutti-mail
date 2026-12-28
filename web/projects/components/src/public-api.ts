@@ -49,3 +49,4 @@ export * from './lib/form-layout/form-layout';
 export * from './lib/popover/popover';
 export * from './lib/tooltip/tooltip';
 export * from './lib/menu/menu';
+export * from './lib/dialog/dialog';

@@ -1,0 +1,14 @@
+<button (click)="shown.set(true)">Open</button>
+<tm-dialog [(open)]="shown" heading="Mail settings" [variant]="variant()" [busy]="busy()"
+  [disabled]="disabled()" [error]="error()" [actionLabel]="variant() === 'destructive' ? 'Revoke' : 'Save'"
+  (confirmed)="saved = name.value">
+  @if (variant() === 'form') {
+    <input aria-label="Account" [formControl]="name" />
+  } @else {
+    Sam Okafor
+  }
+  <button tmDialogAction>More</button>
+</tm-dialog>
+<tm-dialog heading="Keyboard shortcuts" [(open)]="help" cancelLabel="Close">
+  <tm-shortcut [keys]="['E']">Archive</tm-shortcut>
+</tm-dialog>

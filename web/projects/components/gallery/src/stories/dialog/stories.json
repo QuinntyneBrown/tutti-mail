@@ -1,0 +1,4 @@
+{
+  "variants": ["default", "destructive", "form", "scrollable", "full-screen", "sm", "md", "lg", "shortcuts"],
+  "states": ["default", "disabled", "busy", "invalid", "failed"]
+}

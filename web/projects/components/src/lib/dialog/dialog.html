@@ -1,0 +1,18 @@
+<dialog #panel [class]="'dialog dialog--' + size() + ' dialog--' + variant()"
+  [attr.aria-labelledby]="id" [attr.aria-describedby]="error() || busy() ? id + '-status' : null"
+  (cancel)="$event.preventDefault(); close()" (close)="!panel.open && close()"
+  (click)="backdrop($event)" (keydown)="cycle($event)">
+  <strong [id]="id">{{ heading() }}</strong>
+  <div class="dialog__body" [attr.tabindex]="variant() === 'scrollable' ? 0 : null">
+    <ng-content />
+    <small [tmInlineMessage]="busy() || !error() ? 'hint' : 'error'" [id]="id + '-status'">{{ busy() ? busyLabel() : error() }}</small>
+  </div>
+  <div class="dialog__actions">
+    <button #cancel tmButton="ghost" autofocus [size]="size()" (click)="close()">{{ cancelLabel() }}</button>
+    <ng-content select="[tmDialogAction]" />
+    @if (actionLabel()) {
+      <button [tmButton]="variant() === 'destructive' ? 'danger' : 'primary'" [size]="size()"
+        [disabled]="disabled()" [loading]="busy()" (click)="confirmed.emit()">{{ actionLabel() }}</button>
+    }
+  </div>
+</dialog>

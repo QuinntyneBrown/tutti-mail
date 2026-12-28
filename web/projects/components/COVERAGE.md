@@ -72,7 +72,7 @@ reached by hovering or tabbing.
 | command-palette | Commands | open, loading, no results | Ctrl or Command and K opens. Arrows choose. Enter runs. Escape returns. | – | – | open |
 | card | Default, Interactive, Header and footer, Media, Selected | selected | Tab reaches the action only. Enter follows its link. | `src/lib/card/card.spec.ts` (7) | [stories](gallery/src/stories/card/card.stories.html) | done |
 | accordion | Single, Multiple, Icon | expanded | Enter or Space on the summary toggles its details. | – | – | open |
-| dialog | Default, Destructive, Form, Scrollable, Full screen | busy, invalid, failed | Focus the safest action on open. Tab cycles inside. Escape closes and restores the opener. | – | – | open |
+| dialog | Default, Destructive, Form, Scrollable, Full screen | busy, invalid, failed | Focus the safest action on open. Tab cycles inside. Escape closes and restores the opener. | `src/lib/dialog/dialog.spec.ts` (9) | [stories](gallery/src/stories/dialog/dialog.stories.html) | done |
 | drawer | Left, Right, Bottom | open, busy | Move focus inside on open. Tab stays within the panel. Escape returns to Menu. | – | – | open |
 | popover | Title, Actions, Form | open | Enter opens. Escape dismisses and returns to the anchor. | `src/lib/popover/popover.spec.ts` (7) | [stories](gallery/src/stories/popover/popover.stories.html) | done |
 | tooltip | Text, Shortcut | visible | Focus reveals the hint. Escape dismisses it without leaving the control. | `src/lib/tooltip/tooltip.spec.ts` (6) | [stories](gallery/src/stories/tooltip/tooltip.stories.html) | done |
@@ -123,8 +123,6 @@ reached by hovering or tabbing.
   the original action width". Leave the label off and put it in the spinner until the button is revisited.
 - `tm-shortcut` draws the caps on the surface colour. The toast and compose button put caps on
   other surfaces; the round that builds each decides whether the cap needs an inherited-colour form.
-- The shortcut sheet is a dialog listing `tm-shortcut` rows (`.keys` in `components.css`). Story it, and test
-  that Escape closes it, when the dialog is built.
 - `tm-text-field` repeats the form field's label, message and counter markup around its own row, so change the
   two together. The form layout's error summary takes its links from `a[tmErrorLink]`. The inline message stories
   still style a native input of their own.
@@ -398,3 +396,11 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     `checked` on `chosen` and owns any global shortcut. The surface cap from `tm-shortcut` works in
     both themes. Disabled items remain reachable by arrow and type-ahead but cannot run. Escape
     returns to More. A short viewport flips or scrolls the list (TM-041, TM-042, L2-047, L2-048).
+54. **Dialog specimens show an inline panel even for Full screen and disable both actions while busy.**
+    The live native modal follows the catalog and the scrim styles. Below 640 px it becomes a bottom
+    sheet, except Full screen which fills the viewport at every width. Only the body scrolls. Cancel
+    receives focus first and remains available with Escape while confirmation is disabled or busy.
+    Busy announces progress and failed saves keep the body intact. The invalid story associates the
+    error with Account. Project body content and optional `[tmDialogAction]` controls, bind `[(open)]`
+    and close after a successful `confirmed` action. The shortcuts story shows `tm-shortcut` rows
+    and lets the host reopen help with `?` (TM-041, TM-042, L2-046, L2-047, L2-049).

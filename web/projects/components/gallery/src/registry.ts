@@ -20,6 +20,7 @@ export const registry: Readonly<Record<string, () => Promise<StoryModule>>> = {
   'combobox': () => import('./stories/combobox/combobox.stories'),
   'container': () => import('./stories/container/container.stories'),
   'description-list': () => import('./stories/description-list/description-list.stories'),
+  'dialog': () => import('./stories/dialog/dialog.stories'),
   'divider': () => import('./stories/divider/divider.stories'),
   'form-field': () => import('./stories/form-field/form-field.stories'),
   'form-layout': () => import('./stories/form-layout/form-layout.stories'),
