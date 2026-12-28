@@ -1,0 +1,68 @@
+<form class="column" (submit)="$event.preventDefault()">
+  @if (shows('label-left') || story() === 'state-default') {
+    <tm-switch>
+      Desktop alerts
+      <button tmSwitch [formControl]="leftAlerts"></button>
+    </tm-switch>
+  }
+  @if (shows('label-right')) {
+    <tm-switch labelPosition="right">
+      <button tmSwitch [formControl]="rightAlerts"></button>
+      Desktop alerts
+    </tm-switch>
+  }
+  @if (shows('description')) {
+    <tm-switch description="Only for new mail">
+      Desktop alerts
+      <button tmSwitch [formControl]="describedAlerts"></button>
+    </tm-switch>
+  }
+  @if (shows('long')) {
+    <tm-switch description="Your browser asks for permission when you turn this on. Notifications stay on your home network while this app is open.">
+      Tell me about new mail on this device
+      <button tmSwitch checked></button>
+    </tm-switch>
+    <tm-switch labelPosition="right" description="E archives, J and K move. Command+K and Escape always work.">
+      <button tmSwitch></button>
+      Single-key keyboard shortcuts across mailbox lists and threads
+    </tm-switch>
+  }
+  @if (shows('state-on')) {
+    <tm-switch>
+      Desktop alerts
+      <button tmSwitch [formControl]="onLeft"></button>
+    </tm-switch>
+    <tm-switch labelPosition="right">
+      <button tmSwitch [formControl]="onRight"></button>
+      Desktop alerts
+    </tm-switch>
+    <tm-switch description="Only for new mail">
+      Desktop alerts
+      <button tmSwitch [formControl]="onDescribed"></button>
+    </tm-switch>
+  }
+  @if (story() === 'state-off') {
+    <tm-switch>
+      Desktop alerts
+      <button tmSwitch [formControl]="offLeft"></button>
+    </tm-switch>
+    <tm-switch labelPosition="right">
+      <button tmSwitch [formControl]="offRight"></button>
+      Desktop alerts
+    </tm-switch>
+    <tm-switch description="Only for new mail">
+      Desktop alerts
+      <button tmSwitch [formControl]="offDescribed"></button>
+    </tm-switch>
+  }
+  @if (shows('state-disabled')) {
+    <tm-switch description="This browser cannot show notifications.">
+      Tell me about new mail
+      <button tmSwitch [formControl]="disabledOff"></button>
+    </tm-switch>
+    <tm-switch labelPosition="right">
+      <button tmSwitch [formControl]="disabledOn"></button>
+      Group replies into conversations
+    </tm-switch>
+  }
+</form>

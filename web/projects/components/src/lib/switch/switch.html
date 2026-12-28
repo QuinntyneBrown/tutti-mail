@@ -1,0 +1,17 @@
+<ng-template #body>
+  <div class="switch__body">
+    <label class="switch__label" [id]="labelId" [attr.for]="control()?.controlId()">
+      <ng-content />
+    </label>
+    @if (description()) {
+      <small class="switch__description" [id]="descriptionId">{{ description() }}</small>
+    }
+  </div>
+</ng-template>
+@if (labelPosition() === 'left') {
+  <ng-container [ngTemplateOutlet]="body" />
+}
+<ng-content select="button[tmSwitch]" />
+@if (labelPosition() === 'right') {
+  <ng-container [ngTemplateOutlet]="body" />
+}

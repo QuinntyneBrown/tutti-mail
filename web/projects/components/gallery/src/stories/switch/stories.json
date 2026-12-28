@@ -1,0 +1,4 @@
+{
+  "variants": ["label-left", "label-right", "description", "long", "all"],
+  "states": ["default", "on", "off", "disabled"]
+}

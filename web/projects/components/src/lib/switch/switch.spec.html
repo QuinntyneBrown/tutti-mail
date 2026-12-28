@@ -1,0 +1,49 @@
+<form (submit)="$event.preventDefault(); submitted = submitted + 1">
+  <fieldset [disabled]="fieldsetDisabled()">
+    <tm-switch id="row-left">
+      Desktop alerts
+      <button
+        tmSwitch
+        id="desktop-alerts"
+        aria-describedby="extra-note"
+        [formControl]="alerts"
+        (checkedChange)="seen = $event"
+      ></button>
+    </tm-switch>
+    <p id="extra-note">On this device.</p>
+
+    <tm-switch id="row-right" [labelPosition]="rightPosition()">
+      <button tmSwitch id="grouping" [(checked)]="grouping"></button>
+      Group replies into conversations
+    </tm-switch>
+
+    <tm-switch id="row-desc" [description]="shortcutsHelp()">
+      Single-key shortcuts
+      <button tmSwitch id="shortcuts" name="shortcuts" [(ngModel)]="shortcuts"></button>
+    </tm-switch>
+
+    <tm-switch id="row-disabled">
+      Sound alerts
+      <button tmSwitch [disabled]="soundDisabled()"></button>
+    </tm-switch>
+
+    <tm-switch id="row-generated">
+      Show previews
+      <button tmSwitch></button>
+    </tm-switch>
+
+    <button tmSwitch id="uncontrolled-on" aria-label="Show snippets" checked></button>
+  </fieldset>
+</form>
+
+<tm-switch id="row-permission" description="Your browser asks for permission when you turn this on.">
+  Tell me about new mail
+  <button
+    tmSwitch
+    id="permission-switch"
+    [checked]="notificationsOn()"
+    (click)="$event.preventDefault(); askNotifications()"
+  ></button>
+</tm-switch>
+
+<button tmSwitch id="bare-switch" aria-label="Compact density"></button>

@@ -1,0 +1,102 @@
+// .switch in components.css: a 44 x 24 px track with an 18 px thumb, extended with token hover, active,
+// disabled and forced-colours states so nested themes and unsupported preferences show clearly.
+:host {
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: none;
+  width: var(--target-comfortable);
+  height: var(--space-6);
+  margin: 0;
+  padding: var(--focus-ring-width);
+  border: var(--line) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-instant);
+}
+.switch-control__thumb {
+  display: block;
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  pointer-events: none;
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    background var(--duration-fast) var(--ease-standard);
+}
+:host(:hover:not(:disabled)) {
+  border-color: var(--color-fg-muted);
+  background: var(--color-bg-hover);
+}
+:host(:hover:not(:disabled)) .switch-control__thumb {
+  background: var(--color-fg-muted);
+}
+:host([aria-checked='true']) {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+:host([aria-checked='true']) .switch-control__thumb {
+  background: var(--color-fg-on-accent);
+  transform: translateX(var(--space-5));
+}
+:host([aria-checked='true']:hover:not(:disabled)) {
+  border-color: var(--color-accent-hover);
+  background: var(--color-accent-hover);
+}
+:host([aria-checked='true']:hover:not(:disabled)) .switch-control__thumb {
+  background: var(--color-fg-on-accent);
+}
+:host(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+:host(:active:not(:disabled)) {
+  border-color: var(--color-accent);
+  transform: scale(0.98);
+}
+:host([aria-checked='true']:active:not(:disabled)) {
+  border-color: var(--color-accent-active);
+  background: var(--color-accent-active);
+}
+:host(:disabled) {
+  opacity: 0.6;
+  cursor: default;
+}
+@media (forced-colors: active) {
+  :host {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background: Canvas;
+  }
+  .switch-control__thumb {
+    background: ButtonText;
+  }
+  :host([aria-checked='true']) {
+    border-color: Highlight;
+    background: Highlight;
+  }
+  :host([aria-checked='true']) .switch-control__thumb {
+    background: HighlightText;
+  }
+  :host(:disabled) {
+    opacity: 1;
+    border-color: GrayText;
+  }
+  :host(:disabled) .switch-control__thumb {
+    background: GrayText;
+  }
+  :host([aria-checked='true']:disabled) {
+    background: GrayText;
+  }
+  :host([aria-checked='true']:disabled) .switch-control__thumb {
+    background: Canvas;
+  }
+}

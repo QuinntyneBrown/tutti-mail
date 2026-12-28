@@ -1,0 +1,36 @@
+// A persistent preference switch beside its own label. Keeps the track and thumb intact on narrow screens
+// while wrapping the supporting description and label text first.
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.switch__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.switch__label {
+  display: block;
+  min-width: 0;
+  color: var(--color-fg-default);
+  cursor: pointer;
+}
+:host(.switch--disabled) .switch__label {
+  color: var(--color-fg-muted);
+  cursor: default;
+}
+.switch__description {
+  display: block;
+  min-width: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+}
+:host([hidden]) {
+  display: none;
+}

@@ -58,7 +58,7 @@ reached by hovering or tabbing.
 | combobox | Single, Multiple, Async | open, loading, no results | Arrows move the active option. Enter accepts. Escape closes suggestions without clearing the query. | – | – | open |
 | checkbox | Single, Group, Description | checked, indeterminate, invalid | Space changes one permission. Tab reaches the next one. | `src/lib/checkbox/checkbox.spec.ts` (12) | [stories](gallery/src/stories/checkbox/checkbox.stories.html) | done |
 | radio-group | Vertical, Horizontal, Cards | checked, invalid | Tab enters the checked option. Arrows move and select within the group. | `src/lib/radio-group/radio-group.spec.ts` (10) | [stories](gallery/src/stories/radio-group/radio-group.stories.html) | done |
-| switch | Label left, Label right, Description | on, off | Space changes the checked state. The accessible name stays constant. | – | – | open |
+| switch | Label left, Label right, Description | on, off | Space changes the checked state. The accessible name stays constant. | `src/lib/switch/switch.spec.ts` (10) | [stories](gallery/src/stories/switch/switch.stories.html) | done |
 | file-upload | Button, Drop zone, File list | dragging, uploading, failed | Tab reaches the chooser. Enter opens the native picker. Remove acts on one file. | – | – | open |
 | form-field | Help, Error, Counter | invalid, required | The label focuses its input. Tab skips the description. | `src/lib/form-field/form-field.spec.ts` (11) | [stories](gallery/src/stories/form-field/form-field.stories.html) | done |
 | form-layout | Single, Two columns, Inline, Actions, Error summary | submitting, invalid | Tab follows the reading order. Enter submits. Focus the error summary on failure. | – | – | open |
@@ -325,3 +325,16 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     stacks cards under 768 px; and `fieldset[tmRadioGroup]` (or a standalone `tm-radio`) announces `error` through
     `small[tmInlineMessage]`, linking it and marking the radios `aria-invalid="true"` without clearing the current
     choice (question 37).
+45. **The switch guide neither associates its label nor separates or links its description, wraps the switch under long text, and leaves a disabled switch undimmed.**
+    `specimens.mjs` sets `"Desktop alerts"` as bare unclickable text beside `<button role="switch" aria-label="Desktop alerts">`
+    inside `.cluster` (`flex-wrap: wrap`, which drops the switch below a multi-line label in the state matrix against
+    `"Keep the switch beside its own label. Wrap the supporting text first"`), concatenates
+    `"Desktop alertsOnly for new mail"` in Description without a space, muted `<small>` or `aria-describedby`, and in
+    `components.css` omits `:hover`, `:active`, `:disabled` and `forced-colors` rules on `.switch` (leaving
+    `notifications/unsupported.html` undimmed with `button:disabled { cursor: wait }`, like questions 6 and 23).
+    Reading: `button[tmSwitch]` stays a native `<button type="button" role="switch">` (44 × 24 px track, 18 px thumb)
+    drawn from the tokens across off, on, hover, focus-visible, active, disabled (`opacity: 0.6`, default cursor) and
+    forced-colours states, working with Angular forms and `[(checked)]` while leaving the state unchanged when `(click)`
+    calls `preventDefault` (for opt-in notification permission); and `tm-switch` keeps the switch beside its `<label>`
+    without wrapping onto a second row (`labelPosition` `'left'` or `'right'`, matching DOM and visual order) while
+    wrapping `description` outside `<label>` in muted `<small>` linked through `aria-describedby`.
