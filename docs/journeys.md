@@ -30,7 +30,7 @@
 | J28 Authorize an app | Create a scoped token, shown once, and revoke it anytime. | 100% | 3 |
 | J29 Connect Tutti | Follow connection help and test the tool server or address. | 100% | 3 |
 | J30 Use mail in Tutti jobs | Let jobs send, read and organize mail marked as untrusted. | 100% | 6 |
-| J31 Send Tutti alerts | Deliver workflow alerts over authenticated SMTP with STARTTLS. | 100% | 4 |
+| J31 Send Tutti alerts | Limit input before sign-in and deliver alerts over authenticated SMTP with STARTTLS. | 100% | 4 |
 | J32 Script mail from commands | Send, search, read, reply and wait for mail from scripts. | 100% | 4 |
 | J33 Accept device mail | Optionally let devices without sign-in deliver locally on port 25. | 100% | 2 |
 | J34 Change ports and limits | Configure ports, message size, recipients and automatic sign-in. | 100% | 2 |

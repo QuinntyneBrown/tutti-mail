@@ -6,6 +6,11 @@ Simple Mail Transfer Protocol (SMTP) lets a program or appliance submit a messag
 
 ## Description
 
+Before sign-in, the submission listener limits buffered input to 64 KiB. If an unfinished
+command exceeds that limit, the service closes the connection. The test client keeps the
+stream it used to write, since the connection can close before the write returns. It still
+requires an end of stream or a connection error within ten seconds. A timeout fails the check.
+
 `SmtpService` uses SmtpServer to run the listeners. The submission port defaults to 587. STARTTLS upgrades the connection to encrypted transport before the server advertises authentication. Until then it offers no AUTH and takes no mail. `AuthenticateAsync` accepts an account address and a matching app token with `mail.send` through PLAIN or LOGIN; a password, another account's address or a token without that scope fails. A failed sign-in is written to the audit history and counted by `RateLimiter`. Ten failures within 60 seconds from one address block it for 60 seconds: it is answered with 421 and disconnected.
 
 `Current` checks the token again for each message; a revoked one gets 530 and the connection closes. The envelope sender and the From, Sender and resent sender fields have to agree with the account, or the answer is 553. `CanDeliverToAsync` rejects invalid recipients with 550. A refusal marks the transaction so that DATA cannot deliver to a subset: it gets 554.
@@ -16,7 +21,7 @@ The device listener defaults to off. It rejects an envelope sender or From addre
 
 **Implementation** · [Sending.cs](../../../../server/src/TuttiMail.Server/Mail/Sending.cs) · [SmtpService.cs](../../../../server/src/TuttiMail.Server/Smtp/SmtpService.cs) · [ServerOptions.cs](../../../../server/src/TuttiMail.Server/ServerOptions.cs) · [Mime.cs](../../../../server/src/TuttiMail.Server/Mail/Mime.cs) · [Outbox.cs](../../../../server/src/TuttiMail.Server/Mail/Outbox.cs)
 
-**Related checks** · [MailTests.cs](../../../../server/tests/TuttiMail.Server.Tests/MailTests.cs) · [SmtpTests.cs](../../../../server/tests/TuttiMail.Server.Tests/SmtpTests.cs) · [journeys.spec.ts](../../../../e2e/system/tests/journeys.spec.ts) · [ContentTests.cs](../../../../server/tests/TuttiMail.Server.Tests/ContentTests.cs)
+**Related checks** · [MailTests.cs](../../../../server/tests/TuttiMail.Server.Tests/MailTests.cs) · [SmtpTests.cs](../../../../server/tests/TuttiMail.Server.Tests/SmtpTests.cs) · [SecurityTests.cs](../../../../server/tests/TuttiMail.Server.Tests/SecurityTests.cs) · [journeys.spec.ts](../../../../e2e/system/tests/journeys.spec.ts) · [ContentTests.cs](../../../../server/tests/TuttiMail.Server.Tests/ContentTests.cs)
 
 ## Requirements
 

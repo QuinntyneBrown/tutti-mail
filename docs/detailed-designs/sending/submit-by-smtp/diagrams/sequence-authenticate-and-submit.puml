@@ -36,6 +36,9 @@ box "Backend — Mail storage" #FFF4E5
 end box
 
 p -> f : Send report
+break Buffered input exceeds 64 KiB before sign-in [L2-018]
+a --> f : Close the connection, even during a write
+end
 f -> a : EHLO
 a --> f : STARTTLS without AUTH
 f -> a : STARTTLS then EHLO

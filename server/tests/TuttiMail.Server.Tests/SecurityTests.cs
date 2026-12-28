@@ -26,13 +26,13 @@ public sealed class SecurityTests
         catch (IOException) { return 0; }
     }
 
-    private static async Task<bool> ClosedByServerAsync(TcpClient client)
+    private static async Task<bool> ClosedByServerAsync(NetworkStream stream)
     {
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         var buffer = new byte[1024];
         try
         {
-            while (await client.GetStream().ReadAsync(buffer, limit.Token) > 0) { }
+            while (await stream.ReadAsync(buffer, limit.Token) > 0) { }
             return true;
         }
         catch (IOException) { return true; }
@@ -46,10 +46,12 @@ public sealed class SecurityTests
         using var client = await DialAsync(server);
         Assert.True(await ReadAsync(client) > 0);
 
-        try { await client.GetStream().WriteAsync(Enumerable.Repeat((byte)'A', 512 * 1024).ToArray()); }
+        // The server can close during the write. GetStream then rejects the disconnected client.
+        var stream = client.GetStream();
+        try { await stream.WriteAsync(Enumerable.Repeat((byte)'A', 512 * 1024).ToArray()); }
         catch (IOException) { }
 
-        Assert.True(await ClosedByServerAsync(client));
+        Assert.True(await ClosedByServerAsync(stream));
     }
 
     [Fact] // TM-006
