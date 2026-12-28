@@ -45,14 +45,19 @@ c --> b : Submission
 b --> a : Pending
 a --> g : 202 and ID
 g --> f : Show countdown
-loop Until terminal state
+loop While pending
 g -> a : GET submission
 a -> c : Get by account and ID
 c -> s : Read state
 s --> c : Current row
 c --> a : Submission
-a --> g : Pending or delivered
+a --> g : Current state
 end
+alt Delivered
 g --> f : Delivered with message ID
 f --> p : Confirm send
+else Failed (allowed by the API, not set today)
+g --> f : Error
+f --> p : Say it was not sent and is in Drafts
+end
 @enduml

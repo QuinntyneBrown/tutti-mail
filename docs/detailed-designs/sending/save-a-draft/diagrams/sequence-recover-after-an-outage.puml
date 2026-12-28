@@ -40,6 +40,12 @@ g -> a : Try saving
 a --> g : Network failure
 g --> f : Keep dirty state
 f --> p : Display local retention
+opt Tab closed or reloaded before reconnecting
+p -> f : Open the app again
+g -> t : Read recovery copy
+t --> g : Addresses, subject, text and reply reference
+g --> f : Reopen composer without unsaved uploads
+end
 opt Server reachable again
 g -> a : Retry draft save
 a -> b : Validate revision
@@ -48,4 +54,5 @@ b --> a : Saved draft
 a --> g : Confirm revision
 g -> t : Clear recovery copy
 end
+note over g, t : Sign-out also removes the copy
 @enduml

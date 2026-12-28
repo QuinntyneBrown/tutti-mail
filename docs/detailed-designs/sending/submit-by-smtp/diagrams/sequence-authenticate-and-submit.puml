@@ -60,12 +60,20 @@ else Valid
 a --> f : Envelope accepted
 f -> a : DATA
 a -> a : Check size and headers [L2-020]
+alt Over the size limit
+a --> f : 552
+else Within limit
 a -> c : Resolve local envelope [L2-016]
 c --> a : Recipients
 a -> d : Accept message
 d -> t : Commit
+alt Cannot be stored
+a --> f : Temporary failure
+else Stored
 d --> a : Accepted
 a --> f : 250
+end
+end
 end
 end
 f --> p : Record result

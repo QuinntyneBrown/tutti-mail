@@ -10,7 +10,7 @@ A draft is an unfinished message that follows its author across signed-in device
 
 `Compose.changed` keeps a browser copy when storage permits. A 600 ms pause schedules a save. `Compose.save` serializes requests. `Sending.Save` accepts incomplete addresses, cleans HTML and checks the ownership of referenced uploads and replies.
 
-`POST /api/v1/drafts` creates revision 1. A PUT compares the supplied revision in the write transaction. A 409 suspends autosave until the person keeps a separate copy or loads the other version.
+`POST /api/v1/drafts` creates revision 1. A PUT compares the supplied revision in the write transaction, and sending a draft compares it too. A stale revision returns 409, keeps the newer draft and sends nothing. The composer suspends autosave until the person keeps a separate copy or loads the other version. Drafts lists the most recently updated first. A discarded draft returns 404 to a later read.
 
 `Connection` triggers a retry when service resumes. `Compose.restore` recovers addresses, subject, body and reply reference after reload. The local copy excludes file contents. A completed save without further edits or sign-out clears the recovery data.
 

@@ -6,11 +6,11 @@ A submission is a request to deliver one message to a set of local accounts. The
 
 ## Description
 
-`MailEndpoints` requires a session or an app token with `mail.send` at `POST /api/v1/send`. A token that replies to or forwards a message also needs `mail.read`, and its name is kept with the mail it sends. `Sending.Send` takes the sender from the authenticated account. Unknown request fields fail binding. `CheckSubject` rejects CR, LF, NUL and subjects longer than 998 characters.
+`MailEndpoints` requires a session or an app token with `mail.send` at `POST /api/v1/send`. A token that replies to or forwards a message also needs `mail.read`, and its name is kept with the mail it sends. `Sending.Send` takes the sender's address and display name from the authenticated account. A `from` field or any other undeclared field returns 400. So does a subject with CR, LF or NUL or over 998 characters, and a recipient with a control character. Nothing is queued.
 
-`LocalRecipients` removes duplicates without regard to case, in To, Cc and Bcc order. The default limit is 100 distinct recipients. An outside domain or missing account rejects the whole message with 422 and the offending addresses.
+`LocalRecipients` removes duplicates without regard to case, in To, Cc and Bcc order. No recipient returns 400. The default limit is 100 distinct recipients; more returns 422 `too_large`. An outside domain returns 422 `not_local_domain`, and a missing account returns 422 `unknown_recipient`. Each names the offending addresses, and nobody receives the message.
 
-`Sending.Queue` builds MIME, the format for combining message text, markup and files. `Outbox.Accept` checks the encoded size before writing. The default ceiling is 25 MiB. The API returns 413 for oversize content.
+`Sending.Queue` builds MIME, the format for combining message text, markup and files. `Outbox.Accept` checks the encoded size before writing. The default ceiling is 25 MiB (26,214,400 bytes), set by `MaxMessageBytes`. Oversize content returns 413 `too_large`, and the message names the limit.
 
 `Mime` limits parsing to 30 MIME levels and three address-group levels. Part extraction visits at most 500 leaves. These limits also apply when the server reads SMTP mail.
 

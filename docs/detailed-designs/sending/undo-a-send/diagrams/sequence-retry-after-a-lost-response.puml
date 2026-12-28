@@ -17,10 +17,9 @@ skinparam package {
 skinparam maxMessageSize 225
 skinparam sequenceBoxPadding 8
 hide footbox
-actor "Writer" as p
-box "Frontend — Web app" #E0F2FE
-  participant "Composer" as f
-  participant "Compose" as g
+actor "Script operator" as p
+box "Frontend — Local program" #E0F2FE
+  participant "API client" as f
 end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "MailEndpoints" as a
@@ -33,15 +32,14 @@ box "Backend — Mail storage" #FFF4E5
   database "submissions" as s
 end box
 
-p -> f : Retry a send
-f -> g : Reuse key
-g -> a : Submit with same key
-a -> b : Check length and account [L2-029]
-alt Over 100 characters
+p -> f : Retry a send whose response was lost
+f -> a : POST draft send with the same key
+a -> b : Check key length [L2-029]
+alt Empty or over 100 characters
 b --> a : Invalid key
-a --> g : 400
+a --> f : 400
 else Valid key
-b -> s : Look up key within 24 hours
+b -> s : Look up this account's key within 24 hours
 alt Existing submission
 s --> b : Original submission
 else New key
@@ -49,9 +47,8 @@ s --> b : No match
 b -> c : Accept with transactional recheck
 c --> b : Submission
 end
-b --> a : Submission ID
-a --> g : 202 and ID
+b --> a : Submission
+a --> f : 202 and ID
 end
-g --> f : Update status
 f --> p : Show outcome
 @enduml

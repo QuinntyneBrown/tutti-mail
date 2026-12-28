@@ -25,6 +25,11 @@ class "SendRequest" as type_Request {
   +To: string[]?
   +Cc: string[]?
   +Bcc: string[]?
+  +Subject: string?
+  +Text: string?
+  +Html: string?
+  +AttachmentIds: string[]?
+  +ReplyToMessageId: string?
   +ReplyAll: bool?
   +ForwardMessageId: string?
   +UndoSeconds: int?
@@ -50,6 +55,7 @@ class "Submission" as type_Result {
   +SendAt: DateTimeOffset
   +MessageId: string?
   +DraftId: string?
+  +Error: string?
 }
 
 type_MailApiRoutes ..> type_Send : calls

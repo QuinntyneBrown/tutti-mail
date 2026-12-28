@@ -10,7 +10,7 @@ Simple Mail Transfer Protocol (SMTP) lets a program or appliance submit a messag
 
 `Current` checks the token again during submission. The envelope sender and the From, Sender and resent sender fields have to agree with the account. `CanDeliverToAsync` rejects invalid recipients. A refusal marks the transaction so that DATA cannot deliver to a subset.
 
-`Save` checks size, line endings, one From address and local recipient headers. `Mime.Parse` reads the message. `Sending.LocalRecipients` resolves the envelope. `Save` removes blind-copy headers before `Outbox.Accept` stores the mail.
+`Save` checks size, line endings, one From address and local recipient headers. `Mime.Parse` reads the message. `Sending.LocalRecipients` resolves the envelope. `Save` removes blind-copy headers before `Outbox.Accept` stores the mail. A message over the size limit is refused with 552, and a storage failure with a temporary error. After a refused or malformed message the service still accepts the next one.
 
 The device listener defaults to off. It rejects a registered envelope sender or From address. The first local recipient holds the submission. The sender receives no Sent copy.
 

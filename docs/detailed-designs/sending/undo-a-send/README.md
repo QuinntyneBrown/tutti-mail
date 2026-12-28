@@ -6,15 +6,15 @@ A submission is the server's record of a send. A pending submission holds mail u
 
 ## Description
 
-`Compose.send` submits a draft. `Sending.SendDraft` uses the account delay, initially ten seconds. Direct `Sending.Send` defaults to zero. An explicit delay from zero through 30 seconds overrides either default.
+`Compose.send` submits a draft. `Sending.SendDraft` uses the account delay, initially ten seconds. Direct `Sending.Send` defaults to zero. An explicit delay from zero through 30 seconds overrides either default; any other value returns 400. Sending a stale draft revision returns 409 and sends nothing.
 
-`Sending` checks the account's key before processing a retry. `Outbox.Accept` checks again inside the write transaction. A key of 1 to 100 characters identifies one submission for 24 hours. A repeated key can return the first result after delivery has removed the draft.
+A key of 1 to 100 characters identifies one submission for 24 hours; an empty or longer key returns 400. `SendDraft` looks up the key before it reads the draft, so a repeat returns the first result after delivery has removed the draft. `Outbox.Accept` checks every keyed send again inside the write transaction. Keys belong to one account. The web app makes a new key for each Send press; repeating a key is how a program retries safely.
 
 A pending draft stays hidden from lists, reads and edits. `Compose.follow` watches the submission and offers Undo during the countdown. A delivered result includes the sender's message ID.
 
 `Outbox.Undo` changes a pending submission to cancelled. It releases the original draft or creates one from saved direct-send content. Delivery and cancellation check the state under the database write lock. A late cancellation returns 409 and leaves delivered copies intact.
 
-Mail settings offer delays of 0, 5, 10, 20 and 30 seconds. The browser reports each outcome in a toast. A countdown carries Undo, and only a delivered submission reads as sent. After Undo the toast says the message is a draft again. A late Undo says it has already been sent. A failed submission says it was not sent and is in Drafts.
+Mail settings offer delays of 0, 5, 10, 20 and 30 seconds. The browser reports each outcome in a toast. A countdown carries Undo, and only a delivered submission reads as sent. After Undo the toast says the message is a draft again. A late Undo says it has already been sent. A failed submission says it was not sent and is in Drafts. The API allows the `failed` state, but the current server never sets it: a delivery that fails is tried again every 30 seconds.
 
 **Implementation** · [Sending.cs](../../../../server/src/TuttiMail.Server/Mail/Sending.cs) · [Outbox.cs](../../../../server/src/TuttiMail.Server/Mail/Outbox.cs) · [compose.ts](../../../../web/src/app/core/compose.ts)
 
@@ -82,7 +82,7 @@ The winner of the write transaction determines whether the browser reopens a dra
 
 ### Behaviour — Retry after a lost response
 
-A retry can recover the original ID without another delivery.
+A program that repeats its key recovers the original ID without another delivery.
 
 ![Behaviour — Retry after a lost response for delay or undo a send](diagrams/sequence-retry-after-a-lost-response.png)
 

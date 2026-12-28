@@ -36,7 +36,14 @@ end box
 p -> f : Submit message
 f -> a : POST /api/v1/send
 a -> b : Use authenticated sender [L2-017]
-b -> b : Parse and deduplicate recipients [L2-016]
+b -> b : Check subject, parse and deduplicate recipients [L2-016]
+alt Bad header or address, or no recipient
+b --> a : Invalid
+a --> f : 400
+else Over 100 recipients
+b --> a : Too many
+a --> f : 422 too_large
+else Accepted so far
 b -> s : Resolve local accounts
 s --> b : Accounts
 b -> b : Build MIME without Bcc header
@@ -50,6 +57,7 @@ c -> t : Persist message
 c --> b : Submission
 b --> a : Submission
 a --> f : 202
+end
 end
 f --> p : Report outcome
 @enduml

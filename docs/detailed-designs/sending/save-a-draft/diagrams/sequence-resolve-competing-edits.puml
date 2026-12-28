@@ -42,6 +42,7 @@ b --> a : Conflict [L2-025]
 a --> g : 409
 g --> f : Suspend autosave
 f --> p : Offer two versions
+note over g, b : Sending revision 1 is also refused with 409
 alt Keep local text separately
 p -> g : Keep as new
 g -> a : POST new draft

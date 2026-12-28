@@ -47,6 +47,7 @@ class "Submission" as type_Result {
   +SendAt: DateTimeOffset
   +MessageId: string?
   +DraftId: string?
+  +Error: string?
 }
 
 class "Outgoing" as type_Outgoing {

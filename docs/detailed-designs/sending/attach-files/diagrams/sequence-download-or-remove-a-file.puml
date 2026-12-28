@@ -47,9 +47,17 @@ b -> c : Decode part
 c --> b : Bytes
 b --> a : Name and content
 a --> f : Inert attachment download
+else Download unsent upload
+b -> t : Read the upload
+b --> a : Name and content
+a --> f : Inert attachment download
 else Delete referenced upload
 b --> a : In use
 a --> f : 409 in_use
+else Delete unused upload
+b -> s : Remove record
+b -> t : Delete file
+a --> f : 204
 end
 f --> p : Show result
 @enduml

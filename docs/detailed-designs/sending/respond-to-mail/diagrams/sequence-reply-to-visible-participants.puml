@@ -35,7 +35,7 @@ end box
 
 p -> f : Choose Reply all
 f -> g : Pass selected message
-g -> g : Remove self and duplicates [L2-044]
+g -> g : Remove self and duplicates, or keep only self [L2-044]
 g --> f : Focus reply body
 p -> g : Send edited reply
 g -> a : Save draft, send with chosen delay [L2-044]
