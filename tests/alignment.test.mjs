@@ -94,6 +94,22 @@ test('a mock page that the manifest does not list is an orphan', () => {
   fails({ 'docs/mocks/dialogs/inbox/default.html': '<h1>Inbox</h1>' }, /dialogs\/inbox.*not in the mock manifest/);
 });
 
+test('a composer notice sits under the message', () => {
+  const screens = [
+    { id: 'inbox', kind: 'page', requirements: ['L2-001'] },
+    { id: 'about', kind: 'page', requirements: ['L2-002'] },
+    { id: 'compose', kind: 'dialog', requirements: [] },
+  ];
+  const message = '<textarea class="composer__body"></textarea>';
+  const notice = '<div class="banner banner--danger"></div>';
+  const page = (html) => ({
+    'docs/mocks/manifest.json': JSON.stringify({ screens }),
+    'docs/mocks/dialogs/compose/default.html': html,
+  });
+  fails(page(notice + message), /compose\/default\.html: a composer notice belongs under the message/);
+  assert.doesNotMatch(run(page(message + notice)).errors.join('\n'), /composer notice/);
+});
+
 test('every link and requirement ID resolves', () => {
   fails(edit('pages/about/default.html', 'pages/gone/default.html'), /gone/);
   fails(edit('#l2-002-second', '#l2-002-gone'), /l2-002-gone/);

@@ -193,7 +193,8 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
   product code changes in this loop.
 - **O-21** The shipped app words and offers some compose outcomes differently from the mocks and Magic Patterns:
   “Add someone to send it to.” for an empty list, “Message sent.” on delivery, sizes written as MB, no explanation
-  of a running upload until Send is pressed, and no “Retry send”. The criteria are met either way, and no product
+  of a running upload until Send is pressed, and no “Retry send”. It also shows the outside-address notice above
+  To, where both designs show recipient problems above Send. The criteria are met either way, and no product
   code changes in this loop.
 - **O-22** The shipped label dialog closes after one tick and reports a refused change in a toast; the mocks and
   Magic Patterns stay open and show the failure inside. The shipped Labels page also has no loading, error,

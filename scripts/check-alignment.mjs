@@ -166,6 +166,14 @@ export function checkAlignment(root) {
     if (!screen || (screen.states && !screen.states.includes(state))) errors.push(`${file}: not in the mock manifest`);
   }
 
+  // The composer's notices sit by Send, under the message, as Magic Patterns draws them.
+  for (const file of list('docs/mocks/dialogs/compose').filter((name) => name.endsWith('.html')).sort()) {
+    const page = read(file);
+    const body = page.indexOf('class="composer__body"');
+    const banner = page.indexOf('class="banner ');
+    if (body >= 0 && banner >= 0 && banner < body) errors.push(`${file}: a composer notice belongs under the message, by Send`);
+  }
+
   // The mock's shortcut sheet lists what the app's sheet lists, key for key.
   const keys = (file, start) => [...(read(file).split(start)[1]?.split(/\]\]\];/)[0] ?? '').matchAll(/\['([^'\[\]]+)', \[('[^\]]*')\]\]/g)]
     .map(([, name, pressed]) => `${name} = ${pressed}`);

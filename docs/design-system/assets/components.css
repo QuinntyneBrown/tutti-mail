@@ -496,7 +496,7 @@ select { min-height: var(--control-height-md); padding: 0 var(--space-3); }
   .quick { position: sticky; bottom: 0; flex-wrap: nowrap; justify-content: space-between; margin-inline: calc(var(--space-4) * -1); padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom)); border-top: var(--line) solid var(--color-border-default); background: var(--color-bg-surface); }
   .quick .button { flex: 1; padding-inline: var(--space-2); }
   .composer, .composer--full { inset: 0; width: auto; height: auto; border-radius: 0; box-shadow: none; }
-  .composer__size, .composer__head [aria-label="Minimise"] { display: none; }
+  .composer__size, .composer__minimise, .composer__head [aria-label="Minimise"] { display: none; }
   .composer__foot [aria-label="Bold"], .composer__foot [aria-label="Italic"], .composer__foot [aria-label="List"] { display: none; }
   .toast { left: var(--space-3); right: var(--space-3); bottom: var(--size-84); min-width: 0; }
   .toast__action .kbd { display: none; }
@@ -615,12 +615,17 @@ h1, h2, p, code, .table__main, .dialog, .setting__text, .banner { overflow-wrap:
 }
 .field { grid-template-columns: minmax(0, 1fr); }
 .field__control { min-width: 0; }
-.recipient-error { margin: var(--space-2) var(--space-4); color: var(--color-danger-fg); font-size: var(--font-size-sm); }
+.composer .recipients { position: relative; }
+.person__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.person--outside { background: var(--color-danger-bg); color: var(--color-danger-fg); }
+.composer .person { max-width: 100%; }
+.composer .banner { flex: none; }
+.composer__head h2 a { color: inherit; text-decoration: none; }
+.recipients__suggest .suggest__item { color: inherit; text-decoration: none; }
 .composer__head .button { color: inherit; }
 .composer__field:has(#to) { flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-1); }
 .composer__field:has(#to) label { min-width: auto; }
-.composer__field #to { min-width: var(--size-80); }
-.composer__field #to[aria-invalid] { order: 1; flex-basis: 100%; padding: var(--space-2); }
+.composer__field #to { flex: 1 1 var(--size-36); min-width: var(--size-36); }
 .inline-picture { width: var(--space-16); margin: var(--space-4); }
 .composer__foot { gap: var(--space-0-5); }
 .composer__foot .icon-button { width: var(--control-height-sm); }

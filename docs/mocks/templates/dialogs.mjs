@@ -14,9 +14,10 @@ function compose(state) {
   const full = state === 'full';
   const busy = state === 'busy';
   const min = state === 'minimised';
-  const invalid = ['invalid','missing-recipient','unknown-recipient'].includes(state);
-  const error = state === 'missing-recipient' ? 'Enter at least one recipient.' :
-    state === 'unknown-recipient' ? 'No one on M5 uses casey@home.arpa. Check the spelling.' : 'friend@example.com is outside your home. Remove it to send within @home.arpa.';
+  const invalid = ['invalid','unknown-recipient','missing-recipient'].includes(state);
+  // A refused address stays in To as a chip; the banner above Send names it.
+  const refused = state === 'invalid' ? '<b>friend@example.com is outside your home.</b> This server only sends to addresses ending in @home.arpa. Remove it to send.' :
+    state === 'unknown-recipient' ? 'No one on M5 uses casey@home.arpa. Check the spelling.' : 'Enter at least one recipient.';
   const notices = {
     recovered: notice('info','Draft recovered on this device. Attach your files again before sending.'),
     'forward-failed': notice('warning','One attachment couldn’t be copied.',link('compose','Retry','forward')),
@@ -30,16 +31,26 @@ function compose(state) {
   const forwarding = state.startsWith('forward');
   const replying = state.startsWith('reply');
   const blank = state === 'new';
-  const recipient = {invalid:'friend@example.com','unknown-recipient':'casey@home.arpa',suggest:'sa'}[state] || '';
+  const person = (p, cls = '', name = p.name) => `<span class="person${cls}">${avatar(p, 'avatar--xs')}<span class="person__name">${name}</span>${btn('x', 'Remove ' + name.split(' ')[0])}</span>`;
+  const to = {
+    invalid: () => person({name:'friend@example.com', tone:'grey'}, ' person--outside'),
+    'unknown-recipient': () => person({name:'casey@home.arpa', tone:'grey'}),
+    'reply-all': () => person(D.people.sam) + person(D.people.avery),
+  }[state]?.() ?? (['forward','forward-failed','suggest','missing-recipient','new'].includes(state) ? '' : person(D.people.sam));
+  const copies = state === 'copies';
+  const recipient = state === 'suggest' ? 'sa' : '';
   const subject = blank ? '' : (replying ? 'Re: ' : forwarding ? 'Fwd: ' : '') +
     ((replying || forwarding) ? 'Furnace filter and the thermostat schedule' : 'Thermostat: weekends are perfect');
   const status = blank ? '' : {saving:'Saving…',offline:'Local draft',conflict:'Two versions',busy:'Sending…'}[state] || 'Draft saved';
-  const message = blank ? '\n\nQuinntyne' : forwarding ? `Can you check the schedule below?
+  const message = blank ? '\n\nQuinntyne' : forwarding ? `
 
-Forwarded message
-From Sam Okafor · 27 Dec 2026, 06:05
-To quinntyne@home.arpa
+Quinntyne
+
+---------- Forwarded message ----------
+From: Sam Okafor <sam@home.arpa>
+Date: 27 December 2026, 06:05
 Subject: Furnace filter and the thermostat schedule
+To: quinntyne@home.arpa
 
 I swapped the filter and attached the new schedule. Weekends start an hour later now.` : `Thank you for doing the filter.
 
@@ -49,32 +60,31 @@ Quinntyne`;
   const title = forwarding ? 'Forward' : { reply:'Reply', 'reply-all':'Reply all' }[state] || 'New message';
   const upload = forwarding || ['attach','attached','upload-failed','too-large'].includes(state);
   return `<section class="composer${full ? ' composer--full' : ''}${min ? ' composer--min' : ''}" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="description">
-    <header class="composer__head"><h2 id="dialog-title">${title}</h2><span class="composer__saved" id="description" role="status">${status}</span>
-    ${min ? link('compose','Restore') : btn('minus','Minimise')}
+    <header class="composer__head"><h2 id="dialog-title">${min ? `<a href="${href('compose')}">${title}</a>` : title}</h2><span class="composer__saved" id="description" role="status">${status === 'Draft saved' ? I('check','icon--sm') : ''}${status}</span>
+    ${min ? `<a class="icon-button composer__minimise" href="${href('compose')}" aria-label="Show" title="Show">${I('minus')}</a>` : btn('minus','Minimise')}
     <a class="icon-button composer__size" href="${href('compose',full ? 'default' : 'full')}" aria-label="${full ? 'Exit full screen' : 'Full screen'}">${I(full ? 'minimize-2' : 'maximize-2')}</a>
     ${close('inbox')}</header>
     ${min ? '' : `<form class="composer__sheet" action="${href('mail-toast','with-action')}" novalidate>
-      ${invalid ? summary('to',error) : notices[state] || ''}
-      <div class="composer__field"><label for="to">To <span class="sr-only">(required)</span></label>
-        ${['forward','forward-failed','suggest','missing-recipient','new'].includes(state) ? '' : `<span class="person">${avatar(D.people.sam, 'avatar--xs')}Sam Okafor ${btn('x','Remove Sam')}</span>`}
-        ${state === 'reply-all' ? `<span class="person">${avatar(D.people.avery, 'avatar--xs')}Avery Chen ${btn('x','Remove Avery')}</span>` : ''}
+      <div class="composer__field${state === 'suggest' ? ' recipients' : ''}"><label for="to">To <span class="sr-only">(required)</span></label>
+        ${to}
         <input id="to" value="${recipient}" aria-required="true"${invalid ? ' aria-invalid="true" aria-describedby="to-help"' : ''}>
-        <a class="link" href="${href('compose','copies')}">Cc Bcc</a></div>
-      ${invalid ? '<p class="recipient-error" id="to-help">Check the recipient before sending.</p>' : ''}
-      ${state === 'copies' ? '<div class="composer__field"><label for="cc">Cc</label><input id="cc" value="avery@home.arpa"></div><div class="composer__field"><label for="bcc">Bcc</label><input id="bcc"></div>' : ''}
-      ${state === 'suggest' ? `<a class="suggest__item" href="${href('compose')}">${avatar(D.people.sam)}Sam Okafor · sam@home.arpa</a>` : ''}
+        ${copies ? '' : `<a class="link" href="${href('compose','copies')}">Cc Bcc</a>`}
+        ${state === 'suggest' ? `<div class="suggest recipients__suggest" role="listbox" aria-label="Suggestions for To"><a class="suggest__item suggest__item--active" role="option" aria-selected="true" href="${href('compose')}">${avatar(D.people.sam, 'avatar--sm')}<span>Sam Okafor</span><small>sam@home.arpa</small></a></div>` : ''}</div>
+      ${copies ? `<div class="composer__field"><label for="cc">Cc</label>${person(D.people.avery)}<input id="cc"></div><div class="composer__field"><label for="bcc">Bcc</label><input id="bcc"></div>` : ''}
       <div class="composer__field"><label for="subject">Subject</label><input id="subject" maxlength="998" value="${subject}"></div>
       <textarea class="composer__body" aria-label="Message">${state === 'scroll' ? message + '\n\n' + D.mail.map((m) => m[2]+'\n'+m[3]).join('\n\n') : message}</textarea>
       ${state === 'inline-image' ? '<img class="inline-picture" src="../../../design/brand/mark.svg" alt="Tutti Mail envelope">' : ''}
-      ${upload ? files(true,state) : ''}
+      ${upload ? files(true,state, state === 'forward-failed' ? D.files.slice(0,-1) : D.files) : ''}
+      ${notices[state] || ''}
+      ${invalid ? `<div class="banner banner--danger" role="alert" id="to-help">${I('circle-alert')}<span>${refused}</span></div>` : ''}
       ${state === 'link' ? '<div class="composer__field"><label for="url">Link</label><input id="url" value="https://example.org/schedule"><button class="button button--secondary" type="button">Add link</button></div>' : ''}
       <footer class="composer__foot">
-        ${busy ? busyButton('Sending…') : ['offline','attach','conflict','upload-failed'].includes(state) ? button('Send','secondary','send','disabled') : submit(state === 'failed' ? 'Retry send' : 'Send')}
-        ${btn('bold','Bold')}${btn('italic','Italic')}${btn('underline','Underline')}${btn('list','List')}${btn('list-ordered','Numbered list')}${btn('image','Insert image')}${btn('link','Link')}${btn('paperclip','Attach files')}
+        ${busy ? busyButton('Sending…') : ['offline','attach','conflict','upload-failed'].includes(state) ? button('Send','primary','send','disabled') : `<button type="submit" class="button button--primary"><span>${state === 'failed' ? 'Retry send' : 'Send'}</span>${I('send')}</button>`}
+        ${btn('bold','Bold')}${btn('italic','Italic')}${btn('underline','Underline')}${btn('list','List')}${btn('list-ordered','Numbered list')}${btn('link','Link')}${btn('image','Insert image')}${btn('paperclip','Attach files')}
         <span class="toolbar__spacer"></span>${btn('trash-2','Discard draft')}
       </footer>
     </form>`}
-    ${state === 'drop' ? `<div class="drop">${I('upload','icon--lg')}<b>Drop to attach</b><small>Up to 25 MiB per message</small></div>` : ''}
+    ${state === 'drop' ? `<div class="drop">${I('upload','icon--lg')}<b>Drop to attach</b><small>Up to 25 MiB for each message</small></div>` : ''}
   </section>`;
 }
 
