@@ -232,3 +232,6 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
 - **O-31** With the long display name of the Profile `edge` state, Magic Patterns and (from its code) the app take
   the dash as a second initial and draw “Q—” in the avatar; the mock draws “Q”. No L2 criterion settles initials,
   and no product code changes in this loop.
+- **O-32** Avatar colours differ: the mocks draw Quinntyne orange, Priya Raman pink and Morgan Lee green (among
+  others), where Magic Patterns draws teal, blue and red. It covers every screen with a person on it. Magic
+  Patterns wins on look, but it was not compared with the design system or the app in this coverage round.

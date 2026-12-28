@@ -10,7 +10,12 @@ A health check tests whether the service answers. It reveals the running version
 
 `ServerOptions.From` reads the listening address and ports. `ServerApp.Build` starts HTTPS on 8443 and registers `SmtpService` for submission on 587 by default. Both support IPv4 and IPv6.
 
-`PrivateNetwork.Allows` checks the actual peer before HTTP processing or an SMTP greeting. It normalizes mapped IPv4 addresses. Forwarded headers have no effect. `IsOwnHost` checks the HTTP host separately and rejects unrelated names with 421.
+`PrivateNetwork.Allows` checks the actual peer before HTTP processing or an SMTP greeting. It normalizes mapped IPv4 addresses. Forwarded headers have no effect. `IsOwnHost` checks the HTTP host separately: it accepts `localhost`, the computer
+name, its `.local` name and admitted IP addresses, ignoring case and a trailing dot, and rejects other names with 421
+`wrong_host`.
+
+The HTTPS port serves no plain HTTP. The service reports no telemetry and calls no other computer; hosted MCP calls
+the API at `localhost`.
 
 `GET /api/v1/health` returns `status` and `version` without credentials. The API fallback returns a 404 problem document. Browser routes outside the API fall back to `index.html`.
 
@@ -19,7 +24,7 @@ Every response carries the content policy, `X-Content-Type-Options: nosniff` and
 a wrong field type is refused with 400 `invalid_request`. There is no listener on port 25.
 
 `ServerApp.Problem` maps exceptions to stable codes. A failure of 500 or above is logged with the exception type and
-stack, never its message. Request logging records the route pattern, status and elapsed time. Search terms, actual paths and exception messages stay out of these records.
+stack, never its message. Request logging records the method, route pattern, status and elapsed time. Search terms, actual paths and exception messages stay out of these records.
 
 **Implementation** · [ServerApp.cs](../../../../server/src/TuttiMail.Server/ServerApp.cs) · [ServerOptions.cs](../../../../server/src/TuttiMail.Server/ServerOptions.cs) · [PrivateNetwork.cs](../../../../server/src/TuttiMail.Server/Network/PrivateNetwork.cs)
 

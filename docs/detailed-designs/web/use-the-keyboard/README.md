@@ -6,9 +6,11 @@ A shortcut maps a key or short key sequence to an action. The command palette is
 
 ## Description
 
-`AppShell.key` handles Control or Command with K before the single-key preference check. The palette and help dialog retain focus until dismissal. Escape closes the active interaction. The shell leaves ordinary typing to inputs, editable content and the composer. The composer handles Control or Command with Enter for Send.
+`AppShell.key` handles Control or Command with K before the single-key preference check. The palette and help dialog retain focus until dismissal. Escape closes the active interaction. From the mail view it
+returns from an open conversation to the list, or clears the selection; from a settings page it opens Inbox. The shell leaves ordinary typing to inputs, editable content and the composer. The composer handles Control or Command with Enter for Send.
 
-`shortcut` maps J and K, and the Down and Up arrows, to cursor movement, X to selection and Enter to opening a row. G starts a 1.5-second window for I, S, T, D or A to open Inbox, Starred, Sent, Drafts or All mail. Slash focuses search, C starts a draft and the question mark opens help.
+`shortcut` maps J and K, and the Down and Up arrows (from the list or from nowhere, so that they still scroll
+elsewhere), to cursor movement, X to selection and Enter to opening a row. G starts a 1.5-second window for I, S, T, D or A to open Inbox, Starred, Sent, Drafts or All mail. Slash focuses search, C starts a draft and the question mark opens help.
 
 `Ui` resolves the current targets. E archives, the number sign bins, the exclamation mark reports spam, U toggles read, S toggles star, L opens labels and Z invokes Undo. With no row pointed at, an action key first points at one and acts when
 pressed again. In a conversation R, A and F open reply, reply all and forward.
