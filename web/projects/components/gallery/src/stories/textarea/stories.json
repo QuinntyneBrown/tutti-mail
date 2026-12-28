@@ -1,0 +1,4 @@
+{
+  "variants": ["grow", "counter", "all"],
+  "states": ["default", "invalid", "readonly", "disabled"]
+}

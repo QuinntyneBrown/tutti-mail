@@ -1,0 +1,11 @@
+// On top of .control: what only a textarea needs. Dragging it sideways would break the layout.
+:host {
+  overflow: auto;
+  resize: vertical;
+}
+// It follows its text, so there is nothing to drag. Past the limit it scrolls, and what follows it, such as
+// Send, stays on screen.
+:host(.textarea--grow) {
+  max-height: var(--textarea-max-height, 40dvh);
+  resize: none;
+}

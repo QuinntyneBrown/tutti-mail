@@ -83,9 +83,13 @@ export class FieldControl {
       const form = this.element.form;
       const hide = () => this.reveal(false);
       form?.addEventListener('submit', hide, true);
+      // A reset puts the first value back after its event, with no input event of its own.
+      const reset = () => setTimeout(() => this.measure());
+      form?.addEventListener('reset', reset);
       destroy.onDestroy(() => {
         attributes.disconnect();
         form?.removeEventListener('submit', hide, true);
+        form?.removeEventListener('reset', reset);
       });
     });
   }

@@ -1,0 +1,31 @@
+<form class="column" (submit)="$event.preventDefault()">
+  @if (shows('grow') || story() === 'state-default') {
+    <tm-form-field label="Message" help="Ctrl or Command and Enter sends.">
+      <textarea tmTextarea grow sendKey (send)="sent.set(sent() + 1)">Thank you.</textarea>
+    </tm-form-field>
+    <div>
+      <button tmButton="primary" (click)="sent.set(sent() + 1)">Send</button>
+      <output>Sent {{ sent() }} times</output>
+    </div>
+  }
+  @if (shows('counter')) {
+    <tm-form-field label="Message" limit="200">
+      <textarea tmTextarea maxlength="200">Thank you.</textarea>
+    </tm-form-field>
+  }
+  @if (shows('state-invalid')) {
+    <tm-form-field label="Message" [error]="correction()">
+      <textarea tmTextarea required #box (input)="typed.set(box.value)"></textarea>
+    </tm-form-field>
+  }
+  @if (shows('state-readonly')) {
+    <tm-form-field label="Message" help="This message has been sent.">
+      <textarea tmTextarea readonly>Thank you.</textarea>
+    </tm-form-field>
+  }
+  @if (shows('state-disabled')) {
+    <tm-form-field label="Message">
+      <textarea tmTextarea [formControl]="off"></textarea>
+    </tm-form-field>
+  }
+</form>

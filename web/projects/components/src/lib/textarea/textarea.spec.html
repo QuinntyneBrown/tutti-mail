@@ -1,0 +1,16 @@
+<form (submit)="$event.preventDefault()">
+  <tm-form-field label="Message" [error]="error()">
+    <textarea
+      tmTextarea
+      [grow]="grow()"
+      [formControl]="body"
+      [readonly]="readonly()"
+      [sendKey]="sendKey()"
+      (send)="sent = sent + 1"
+    ></textarea>
+  </tm-form-field>
+  <tm-form-field label="Note" limit="200">
+    <textarea tmTextarea rows="1" maxlength="200" (send)="sent = sent + 1">Thank you.</textarea>
+  </tm-form-field>
+  <textarea tmTextarea grow rows="5" aria-label="Signature"></textarea>
+</form>

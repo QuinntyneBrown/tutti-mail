@@ -53,7 +53,7 @@ reached by hovering or tabbing.
 | link | Inline, Standalone, External | visited | Enter follows the link. The browser owns history and visited styling. | `src/lib/link/link.spec.ts` (7) | [stories](gallery/src/stories/link/link.stories.html) | done |
 | menu | Icons, Shortcuts, Sections, Danger, Checkable | open, checked | Enter opens. Arrows and type-ahead move through items. Escape returns to More. | – | – | open |
 | text-field | Text, Email, Password, Number, Search, Prefix, Icon, Counter | required, invalid, readonly | Tab enters. Home and End move within text. Preserve paste and password managers. | `src/lib/text-field/text-field.spec.ts` (10) | [stories](gallery/src/stories/text-field/text-field.stories.html) | done |
-| textarea | Grow, Counter | invalid, readonly | Enter inserts a line. Tab leaves the editor. Ctrl or Command and Enter sends in the composer. | – | – | open |
+| textarea | Grow, Counter | invalid, readonly | Enter inserts a line. Tab leaves the editor. Ctrl or Command and Enter sends in the composer. With `sendKey` on, as `send` (open question 40). | `src/lib/textarea/textarea.spec.ts` (11) | [stories](gallery/src/stories/textarea/textarea.stories.html) | done |
 | select | Native, Placeholder | invalid | Type to match an option. Use arrows to change the native selection. | – | – | open |
 | combobox | Single, Multiple, Async | open, loading, no results | Arrows move the active option. Enter accepts. Escape closes suggestions without clearing the query. | – | – | open |
 | checkbox | Single, Group, Description | checked, indeterminate, invalid | Space changes one permission. Tab reaches the next one. | – | – | open |
@@ -125,11 +125,13 @@ reached by hovering or tabbing.
   other surfaces; the round that builds each decides whether the cap needs an inherited-colour form.
 - The shortcut sheet is a dialog listing `tm-shortcut` rows (`.keys` in `components.css`). Story it, and test
   that Escape closes it, when the dialog is built.
-- The textarea and select are to use `tm-form-field` and `tmControl` as `tm-text-field` does. `tmControl` has the
-  three sizes (`controlSize`) and the placeholder colour; their rounds add what is left (grow, the select's sizes
-  and placeholder). `tm-text-field` repeats the form field's label, message and counter markup around its own row,
-  so change the two together. The form layout's error summary takes its links from `a[tmErrorLink]`. The inline
+- The select is to use `tm-form-field` and `tmControl` as `tm-text-field` does; its round adds the sizes and
+  placeholder. `tm-text-field` repeats the form field's label, message and counter markup around its own row, so
+  change the two together. The form layout's error summary takes its links from `a[tmErrorLink]`. The inline
   message stories still style a native input of their own.
+- The composer's message is borderless and fills the sheet (`.composer__body`), which the catalog's textarea does
+  not draw. The composer round uses `textarea[tmTextarea]` with `sendKey` and decides that look; if the whole
+  composer also listens for Ctrl or Command and Enter, it must leave a handled key alone.
 - `tm-container` offers only the gaps and alignment the catalog draws. `components.css` also has `.stack--sm` and
   `--lg` and `.cluster--between` and `--end`; the round that needs one adds it.
 - The composer's recipients in the app (`.person`, with a portrait and an outside-address warning) and the
@@ -284,3 +286,10 @@ Where the design system disagrees with itself, the specs or WCAG 2.2 AA. Impleme
     password is in view. Reading: "Hide" while it is in view and "Show" while it is not ("Hide password" and "Show
     password" to assistive technology), and it is hidden again when its form is sent, so that a password manager
     still sees a password.
+40. **The textarea's keyboard rule is partly the composer's.** A signature or note must not send anything. Reading:
+    `textarea[tmTextarea]` hears Ctrl or Command and Enter only with `sendKey` on (not while readonly or composing
+    text), emits `send` once and marks the key with `preventDefault`. Plain Enter is always the browser's.
+41. **The guide's Grow does not grow.** Its `data-grow` has no style or script, and no limit is named. Reading: with
+    `grow` the textarea follows its text, without a resize handle, up to `--textarea-max-height` (40% of the
+    window's height unless the page says otherwise) and then scrolls, so that Send is not pushed off screen.
+    Without `grow` the reader can drag it taller. It is never fewer than two lines.
