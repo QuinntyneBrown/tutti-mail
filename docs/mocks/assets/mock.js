@@ -164,7 +164,7 @@
       if (/^Mark/.test(name)) return row?.classList.toggle('row--unread');
       if (/^Label/.test(name)) return openDialog('apply-label');
       if (/^More/.test(name)) return openDialog('more');
-      if (/^Rename,/.test(name)) return openDialog('account-menu');
+      if (/^Manage /.test(name)) return openDialog('account-menu', name === 'Manage Quinntyne' ? 'owner' : name === 'Manage Priya Raman' ? 'disabled' : 'default');
       if (/^Reply|^Forward/.test(name)) return openDialog('compose',name === 'Forward' ? 'forward' : 'reply');
       if (/^Edit /.test(name)) return openPage('labels','edit');
       if (/^Delete /.test(name)) return openPage('labels','confirm');

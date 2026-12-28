@@ -8,11 +8,15 @@ The owner can reset access without gaining a route to read another person's entr
 
 ## Description
 
-`PeoplePage` requests accounts and the latest 30 audit entries together. The route guard redirects members to Inbox. `Access.Administrator` independently checks the session and owner role on the server.
+`PeoplePage` requests accounts and the latest 30 audit entries together. People shows no pager. The route guard redirects members to Inbox. `Access.Administrator` independently checks the session and owner role on the server.
 
 `AccountStore.Create` checks the lowercase local part and display name, then enforces unique addresses. `Mailbox.Directory` returns at most 20 enabled matches in address order. Renaming changes only the display name.
 
 `Administer` deletes sessions on disable or password reset. `Delete` removes the account's search rows and events along with its data. Both operations protect the owner from losing the administrative account.
+
+Each person has a Manage menu. A member's offers Rename, Reset password, Disable and Delete account. A disabled member's offers Enable in place of Disable. The owner's offers Rename only: the owner cannot be disabled or deleted, and changes their own password in Profile. Disabling and enabling apply at once. Deleting asks once.
+
+Add a person, Rename, Reset password and Delete are dialogs. A refused request stays in its dialog with the server's message. A password shorter than 10 characters is refused before sending. A successful change closes the dialog, reports it in a toast and reloads People. A failed load is reported in a toast.
 
 `AccountStore.Audit` records actions separately after the change. `ReadAudit` pages backwards by sequence. Maintenance retains the latest 10,000 records.
 

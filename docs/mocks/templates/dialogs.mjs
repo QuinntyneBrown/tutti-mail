@@ -80,32 +80,45 @@ Quinntyne`;
 
 const decisions = {
   revoke: ['Revoke tutti-jobs?', 'Programs using this token lose access immediately. Sent mail stays.', 'Revoke token','apps','revoked'],
-  'delete-account': ['Delete Morgan Lee?', 'The account and all its mail will be removed permanently. This cannot be undone.', 'Delete account and mail','people'],
-  disable: ['Disable Morgan Lee?', 'Morgan will be signed out. Mail stays on M5 until you enable the account again.', 'Disable account','people'],
+    disable: ['Disable Morgan Lee?', 'Morgan will be signed out. Mail stays on M5 until you enable the account again.', 'Disable account','people'],
   signout: ['Sign out here?', 'You will need your password to open mail on this device.', 'Sign out','signin','signed-out'],
 };
 
 // The server answers 422 and ends no session (L2-012).
+// The owner cannot be disabled or deleted, and resets only other people's passwords (L2-007).
+const menus = {
+  default: ['Morgan Lee', ['rename','reset-password','disable','delete-account']],
+  owner: ['Quinntyne', ['rename']],
+  disabled: ['Priya Raman', ['rename','reset-password','enable','delete-account']],
+};
+const entries = {
+  rename: ['rename','pencil','Rename'], 'reset-password': ['reset-password','key-round','Reset password'],
+  // Disabling and enabling happen at once.
+  disable: ['people','ban','Disable'], enable: ['people','check','Enable'],
+  'delete-account': ['delete-account','trash-2','Delete account'],
+};
+
 const WRONG_PASSWORD = 'The current password is not right.';
 
 const edits = {
   'add-person': ['Add person','Create a local account for Casey.','address','This address is in use. Choose another one.'],
-  rename: ['Save name','Change how Morgan appears in the household.','name','Enter a display name.'],
+  rename: ['Rename','Change how Morgan appears in the household.','name','Enter a display name.'],
   'change-password': ['Change password','Changing your password signs out other devices.','new-password','Use at least 10 characters.'],
-  'reset-password': ['Reset password','Give Morgan the new password in person.','new-password','Use at least 10 characters.'],
+  'reset-password': ['Reset password','Give Morgan the new password in person.','password','Use at least 10 characters.'],
   'new-token': ['Create token','Choose the access this program needs.','name','Enter a name for this program.'],
 };
 
 function fields(id, state, error) {
   const invalid = state === 'invalid';
   const password = field('New password','',{type:'password',help:'At least 10 characters.',error});
+  const told = (label) => field(label,'',{type:'password',help:'At least 10 characters. Tell them, and they can change it.',error: label === 'Password' && id === 'reset-password' ? error : ''});
   switch (id) {
     case 'add-person':
-      return field('Name','Casey Park') + field('Address',invalid ? 'avery' : 'casey',{suffix:'@home.arpa',error}) +
-        field('Password','',{type:'password',help:'At least 10 characters.'});
+      return field('Name','Casey Park') + field('Address',invalid ? 'avery' : 'casey',{suffix:'@home.arpa',help:'Letters, digits, dot, dash, underscore.',error}) +
+        told('Password');
     case 'rename': return field('Name',invalid ? '' : 'Morgan Lee',{error});
     case 'change-password': return field('Current password','',{type:'password', error: state === 'wrong-password' ? WRONG_PASSWORD : ''}) + password;
-    case 'reset-password': return password;
+    case 'reset-password': return told('Password');
     case 'new-token':
       return field('Name',invalid ? '' : 'tutti-jobs',{error,help:'Shown on mail this program sends.'}) +
         `<fieldset class="checks"><legend>Access</legend>${[['Read','mail.read','List and read this account’s mail'],['Send','mail.send','Send mail as this account'],['Organise','mail.modify','Label, archive and manage drafts']].map(([name,scope,help],i) =>
@@ -139,7 +152,7 @@ function panel(id,state) {
         <a class="suggest__item" href="${href('archive')}">${I('archive')}Go to All mail ${kbd('G')}${kbd('A')}</a>
         <a class="suggest__item" href="${href('search')}">${I('search')}Search all mail for “arch”</a>`}`;
   }
-  if (id === 'account-menu') return link('rename','Rename Morgan') + link('reset-password','Reset password') + link('disable','Disable account') + link('delete-account','Delete account','default','quiet-danger');
+  if (id === 'account-menu') return `<div class="menu__list">${menus[state][1].map((key) => item(...entries[key])).join('')}</div>`;
   if (id === 'more') return `<div class="menu__list">${item('compose','reply','Reply','reply')}${item('compose','reply-all','Reply all','reply-all')}${item('compose','forward','Forward','forward')}${action('star','Star')}${item('apply-label','tag','Label')}${item('spam','shield-alert','Report spam')}${action('download','Download original')}</div>`;
 }
 
@@ -148,7 +161,15 @@ export function dialog({ id, title, state, opens_from: parent }) {
   let description = 'Press Escape to return to mail.';
   let content = '', actions = '', destination = href(parent);
   const busy = state === 'busy';
-  if (id === 'new-token' && state === 'success') {
+  if (id === 'account-menu') title = 'Manage ' + menus[state][0];
+  if (id === 'rename') title = 'Rename Morgan Lee';
+  if (id === 'reset-password') title = 'Reset password';
+  if (id === 'delete-account') {
+    title = 'Delete Morgan Lee?';
+    description = 'Their account and all of their mail are removed for good. This cannot be undone.';
+    destination = href('people');
+    actions = link(parent,'Cancel','default','ghost') + (busy ? busyButton('Working…') : submit('Delete account and mail', true));
+  } else if (id === 'new-token' && state === 'success') {
     title = 'Copy your token now';
     description = 'It is shown only once. If you lose it, create a new one.';
     content = `<pre class="code code--secret"><code>tmail_••••••••••••-example-only</code>${btn('copy','Copy token')}</pre>`;
@@ -178,7 +199,7 @@ export function dialog({ id, title, state, opens_from: parent }) {
   return `<div class="scrim"><form class="dialog ${variant}" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="description" action="${destination}" novalidate>
     <header class="dialog__head"><h2 id="dialog-title">${title}</h2>${close(parent)}</header>
     <div class="dialog__body stack"${id === 'shortcuts' ? ' tabindex="0" role="region" aria-label="Key bindings"' : ''}>
-      <p class="${edits[id] || decisions[id] ? 'help' : 'sr-only'}" id="description">${description}</p>
+      <p class="${id === 'delete-account' || decisions[id] || (edits[id] && !['add-person','rename','reset-password'].includes(id)) ? 'help' : 'sr-only'}" id="description">${description}</p>
       ${content}
     </div>
     ${actions ? `<footer class="dialog__actions">${actions}</footer>` : ''}

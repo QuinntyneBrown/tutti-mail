@@ -165,8 +165,9 @@
       "title": "People and activity",
       "route": "/people",
       "requirements": ["L2-006", "L2-007", "L2-009", "TM-011", "TM-012", "TM-015"],
-      "states": ["default", "loading", "error", "forbidden", "partial", "long", "edge", "owner-only"],
+      "states": ["default", "loading", "error", "partial", "long", "edge", "owner-only"],
       "not_applicable": {
+        "forbidden": "A member who opens People is sent to Inbox (L2-007), so there is no refused view.",
         "empty": "The owner cannot remove their own account."
       }
     },
@@ -283,7 +284,7 @@
       "title": "Manage a person",
       "opens_from": "people",
       "requirements": ["L2-007", "TM-011"],
-      "states": ["default"],
+      "states": ["default", "owner", "disabled"],
       "not_applicable": {
         "busy": "This panel only offers local navigation.",
         "invalid": "No editable fields."
@@ -354,7 +355,7 @@
       "title": "Delete account",
       "opens_from": "people",
       "requirements": ["L2-007", "TM-011"],
-      "states": ["default", "confirm", "busy", "failed"],
+      "states": ["default", "busy", "failed"],
       "not_applicable": {
         "invalid": "Only a choice between keeping and confirming is offered."
       }

@@ -170,3 +170,21 @@ test('banner and permission rows list their states under banner= and permission=
     fails(row(`\`${argument}=default\``), /inbox.*missing state danger/);
   }
 });
+
+test('account dialog rows list their states under the People arguments, and an unbuilt exploration names none', () => {
+  const screens = [
+    { id: 'inbox', kind: 'page', requirements: ['L2-001'], states: ['default', 'busy'] },
+    { id: 'about', kind: 'page', requirements: ['L2-002'] },
+  ];
+  const manifest = { 'docs/mocks/manifest.json': JSON.stringify({ screens }), 'docs/mocks/pages/inbox/busy.html': '<h1>Busy</h1>' };
+  const row = (cell, name = '`inbox` Inbox') => ({
+    ...manifest,
+    'docs/alignment.md': matrix.replace('`inbox` Inbox', name).replace(`| \`${frame}\` | [mock]`, `| \`${frame}\` ${cell} | [mock]`),
+  });
+  for (const argument of ['manage', 'add', 'rename', 'reset', 'remove']) {
+    assert.deepEqual(run(row(`\`${argument}=default,busy\``)).errors, []);
+    fails(row(`\`${argument}=default\``), /inbox: missing state busy/);
+  }
+  fails(row('no confirmation dialog'), /inbox: missing state busy/);
+  assert.deepEqual(run(row('no confirmation dialog', '`inbox` Inbox (exploration)')).errors, []);
+});
