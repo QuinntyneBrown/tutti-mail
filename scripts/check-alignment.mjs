@@ -207,6 +207,14 @@ export function checkAlignment(root) {
       if (design && !design.Mock?.includes(`mocks/${screen.kind}s/${id}/`)) errors.push(`${id}: ${link} does not list its mock`);
     }
   }
+  // And the other way: a screen row links every design that lists its mock.
+  for (const design of designRows) {
+    const link = design.Design?.match(/\((detailed-designs\/[^)]+)\)/)?.[1];
+    for (const [, id] of (design.Mock ?? '').matchAll(/mocks\/(?:page|dialog|notification)s\/([^/]+)\//g)) {
+      const row = table('Screens').find((entry) => entry.Screen?.includes(`\`${id}\``));
+      if (link && row && !row['Detailed design']?.includes(`(${link})`)) errors.push(`${id}: the row does not link ${link}, which lists its mock`);
+    }
+  }
   const excused = new Map(table('Requirements without a detailed design').map((row) => [row.L2?.match(l2)?.[0], row.Reason]));
   for (const id of [...defined].filter((name) => name.startsWith('L2-'))) {
     if (covered.has(id)) {

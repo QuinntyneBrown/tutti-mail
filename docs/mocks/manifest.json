@@ -271,7 +271,7 @@
       "kind": "dialog",
       "title": "More actions",
       "opens_from": "conversation",
-      "requirements": ["L2-040", "L2-044", "TM-025", "TM-041"],
+      "requirements": ["L2-040", "L2-044", "L2-032", "L2-033", "L2-034", "TM-025", "TM-041"],
       "states": ["default"],
       "not_applicable": {
         "busy": "This panel only offers local navigation.",
