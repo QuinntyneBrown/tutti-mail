@@ -25,6 +25,7 @@ end box
 box "Backend — Tutti Mail API" #D1FADF
   participant "AccountEndpoints" as a
   participant "Authentication" as h
+  participant "MailEndpoints" as m
 end box
 box "Backend — TuttiMail.Server logic" #ECFDF3
   participant "RateLimiter" as r
@@ -35,47 +36,58 @@ box "Backend — Mail database" #FFF4E5
 end box
 
 p -> f : Open Connected apps
-f -> a : GET /api/v1/tokens
+f -> h : GET /api/v1/tokens
+break Missing session or valid bearer instead
+h --> f : 401 unauthenticated or 403 forbidden for bearer
+end
+h -> a : Session verified
 a -> b : Tokens
 b --> a : Active grants and last use, no secrets
 a --> f : 200
 p -> f : Choose name and grants
-alt Blank name or no access
+break Blank name or no access
 f --> p : Show the message in the dialog
-else Ready to send
-f -> a : POST /api/v1/tokens
+end
+f -> h : POST /api/v1/tokens with session and X-CSRF-Token
+break Invalid CSRF token
+h --> f : 403 csrf
+end
+h -> a : Create for this account
 a -> b : CreateToken [L2-014]
-alt Name or access refused
+break Blank, control character or over 60 characters, or empty, repeated or unknown scopes
 b --> a : invalid_request
 a --> f : 400
 f --> p : Show the message in the dialog
-else Valid
+end
 b -> s : Insert hash and grants
 s --> b : Commit
 b --> a : Secret and metadata
 a -> b : Audit token_created
 b -> s : Insert audit record
 a --> f : 201
-f --> p : Show secret once
-end
-end
+f --> p : Show tmail_ secret once and offer Copy
+f -> a : GET /api/v1/tokens with session
+a --> f : 200 newest first, no secrets
 p -> g : Configure program
-g -> h : Request protected route
+g -> h : GET /api/v1/me or protected mail request
 h -> r : Blocked?
 alt Too many failures from this address
 h --> g : 429 too_many_attempts, Retry-After [L2-013]
 else Not blocked
-h -> b : FindToken
+h -> b : FindToken (active token and enabled account)
 b --> h : Identity or none
 alt No active token
 h -> r : Failed
 h -> b : Audit signin_failed
 h --> g : 401 unauthenticated
+else GET /api/v1/me
+h -> a : Identify caller [L2-015]
+a --> g : 200 account, kind, scopes and tokenName
 else Missing grant, or a session-only route
 h --> g : 403 forbidden [L2-015]
 else Scope present
-h -> h : Restrict operation to account
-h --> g : This account's data, 404 for another's
+h -> m : Pass authenticated caller
+m --> g : Own data or 404 not_found for another mailbox
 end
 end
 @enduml

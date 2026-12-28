@@ -340,6 +340,11 @@ export function checkAlignment(root) {
     const link = `(${file.slice('docs/'.length)})`;
     const own = ids(section(read(file), 'Requirements'), l2);
     own.forEach((id) => covered.add(id));
+    const folder = path.posix.dirname(file);
+    if (!own.includes('L2-015') && designFiles.some(name =>
+      name.startsWith(`${folder}/diagrams/sequence`) && name.endsWith('.puml') && read(name).includes('[L2-015]'))) {
+      errors.push(`${file}: checks app scopes but omits L2-015`);
+    }
     const found = designRows.filter((row) => row.Design?.includes(link));
     if (found.length !== 1) {
       errors.push(`${file}: ${found.length ? 'more than one row' : 'no row'} in docs/alignment.md`);

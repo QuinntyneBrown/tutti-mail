@@ -32,7 +32,7 @@ box "Backend — Mail storage" #FFF4E5
 end box
 
 p -> f : Include a local recipient and an invalid one
-f -> a : Send message
+f -> a : POST /api/v1/send (session or mail.send)
 a -> b : Resolve recipients
 alt Outside domain
 b --> a : not_local_domain [L2-016]
@@ -41,6 +41,6 @@ b -> s : Look up recipients
 s --> b : Missing address
 b --> a : unknown_recipient [L2-016]
 end
-a --> f : 422 with refused addresses
+a --> f : 422 with domain and refused addresses
 f --> p : Report no delivery
 @enduml

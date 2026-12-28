@@ -17,7 +17,7 @@ info:
     `401 unauthenticated`, `403 forbidden` (scope, owner or CSRF), `404 not_found` (also for another
     account's things), `421 wrong_host`, `429 too_many_attempts` (with `Retry-After`), all as `Problem`.
 
-    **Times** are RFC 3339 in UTC. **Ids** are opaque strings. **Lists** take `cursor` and `limit` and
+    **Times** are RFC 3339 in UTC. **Ids** are opaque strings. **Paged lists** take `cursor` and `limit` and
     answer `nextCursor` (null at the end). Unknown fields in a request are refused; clients ignore unknown
     fields in an answer.
 
@@ -319,7 +319,7 @@ paths:
       security: [{ session: [] }]
       responses:
         "200":
-          description: This account's app tokens, without their secrets.
+          description: All active tokens for this account, newest first, without secrets or pagination.
           content:
             application/json:
               schema:
@@ -330,6 +330,7 @@ paths:
     post:
       tags: [tokens]
       operationId: createToken
+      description: The name must be nonblank and on one line, without control characters. Choose one or more scopes without duplicates. Invalid names or grants return 400.
       security: [{ session: [] }]
       requestBody:
         required: true
@@ -361,7 +362,7 @@ paths:
       operationId: revokeToken
       security: [{ session: [] }]
       responses:
-        "204": { description: Revoked. It stops working at once. }
+        "204": { description: Revoked immediately. Open event streams close and subsequent requests with this token fail authentication. }
         "404": { $ref: "#/components/responses/Problem" }
 
   /api/v1/messages:

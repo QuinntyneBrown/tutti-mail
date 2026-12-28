@@ -11,11 +11,13 @@ command exceeds that limit, the service closes the connection. The test client k
 stream it used to write, since the connection can close before the write returns. It still
 requires an end of stream or a connection error within ten seconds. A timeout fails the check.
 
-`SmtpService` uses SmtpServer to run the listeners. The submission port defaults to 587. STARTTLS upgrades the connection to encrypted transport before the server advertises authentication. Until then it offers no AUTH and takes no mail. `AuthenticateAsync` accepts an account address and a matching app token with `mail.send` through PLAIN or LOGIN; a password, another account's address or a token without that scope fails. A failed sign-in is written to the audit history and counted by `RateLimiter`. Ten failures within 60 seconds from one address block it for 60 seconds: it is answered with 421 and disconnected.
+`SmtpService` uses SmtpServer to run the listeners. The submission port defaults to 587. STARTTLS upgrades the connection to encrypted transport before the server advertises authentication. Until then it offers no AUTH and takes no mail. `AuthenticateAsync` accepts an account address and a matching app token with `mail.send` through PLAIN or LOGIN, including .NET `SmtpClient` with `EnableSsl`. A password, another account’s address or a token without that scope fails. A failed sign-in is written to the audit history and counted by `RateLimiter`. The [shared limit](../../accounts/authorize-apps/README.md#description) counts failures across password, bearer and SMTP authentication, grouping IPv6 by /64. The tenth failure in 60 seconds triggers 421 and disconnect. Blocked SMTP attempts get 421 until the 60-second block expires.
 
-`Current` checks the token again for each message; a revoked one gets 530 and the connection closes. The envelope sender and the From, Sender and resent sender fields have to agree with the account, or the answer is 553. `CanDeliverToAsync` rejects invalid recipients with 550. A refusal marks the transaction so that DATA cannot deliver to a subset: it gets 554.
+MAIL checks declared size before `Current` rechecks the token. A revoked token at MAIL gets 530 and disconnects. DATA rechecks after the size and line-ending checks. A revoked token there also gets 530. `SaveAsync` returns the reply from the exception, so this path does not rely on disconnect to prevent delivery. The envelope sender and the From, Sender, Resent-From and Resent-Sender mailboxes have to agree with the account, or the answer is 553. `CanDeliverToAsync` rejects invalid recipients with 550. A refusal marks the transaction so that DATA cannot deliver to a subset: it gets 554.
 
-`Save` checks size, line endings (bare CR or LF gets 554), exactly one From address (553) and local To, Cc and Bcc headers (another domain gets 550). More than 100 recipients by default gets 550. `Mime.Parse` reads the message. `Sending.LocalRecipients` resolves the envelope. `Save` removes blind-copy headers before `Outbox.Accept` stores the mail. A message over the size limit is refused with 552, when MAIL declares its size or after DATA, and a storage failure with the temporary 452. After a refused or malformed message the service still accepts the next one.
+After ruling out a refused recipient, `Save` checks size and line endings (bare CR or LF gets 554), then the submission credential. `Mime.Parse` limits nesting to 30 MIME levels and three address-group levels. Extraction visits at most 500 leaf parts. The message needs exactly one From mailbox (553). To, Cc and Bcc must be local (550). `Sending.LocalRecipients` resolves the full envelope. More than the configured number of distinct recipients (default 100) gets 550.
+
+`Save` clears Bcc and Resent-Bcc. `Outbox.Accept` checks the re-encoded message, including attachments, before storage. It records the signed-in token name and keeps a Sent copy for that account. `MaxMessageBytes` defaults to 25 MiB (26,214,400 bytes). Oversize declarations, DATA or encoded mail get 552. The service’s size diagnostic names the configured limit. Storage failure gets temporary 452. After malformed or deeply nested mail the service remains available to the next client.
 
 The device listener defaults to off. It rejects an envelope sender or From address that belongs to an account (553) and a recipient outside the domain or without an account (550). The first local recipient holds the submission. The sender receives no Sent copy.
 
@@ -48,7 +50,7 @@ The operator configures the device with a submission address and, on the normal 
 
 ### Containers
 
-The same service accepts both protocols for device access and stores accepted messages locally.
+The same service accepts both SMTP listeners and stores accepted messages locally.
 
 ![Containers for submit mail over smtp](diagrams/c4-container.png)
 

@@ -27,11 +27,13 @@ class "AccountStore" as type_Tokens {
 
 class "Identity" as type_Ident {
   +Account: Account
+  +TokenName: string?
   +TokenId: string?
   +Scopes: string[]
 }
 
 class "Sending" as type_Send {
+  +LocalRecipients(addresses: IEnumerable<(string, string)>): List<Recipient>
   +Send(caller: Identity, request: SendRequest, idempotencyKey: string?): Submission
   +SendDraft(caller: Identity, draftId: string, revision: int?, undoSeconds: int?, idempotencyKey: string?): Submission
 }
@@ -48,6 +50,7 @@ class "Outgoing" as type_Outgoing {
   +Recipients: List<Recipient>
   +SendAfter: DateTimeOffset
   +AppName: string?
+  +SenderKeepsCopy: bool
 }
 
 type_Smtp --> type_Tokens : checks credentials with

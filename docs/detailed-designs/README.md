@@ -17,7 +17,7 @@ Each feature links [requirements](../specs/L2.md) to the implementation and show
 | Accounts | [Change profile and mail preferences](accounts/change-preferences/README.md) | L2-008, L2-047 |
 | Sending | [Write and recover a draft](sending/save-a-draft/README.md) | L2-024, L2-025, L2-042, L2-051 |
 | Sending | [Attach and download files](sending/attach-files/README.md) | L2-026, L2-043 |
-| Sending | [Submit a local message](sending/submit-local-mail/README.md) | L2-016, L2-017, L2-020 |
+| Sending | [Submit a local message](sending/submit-local-mail/README.md) | L2-015, L2-016, L2-017, L2-020 |
 | Sending | [Reply or forward a message](sending/respond-to-mail/README.md) | L2-023, L2-044 |
 | Sending | [Submit mail over SMTP](sending/submit-by-smtp/README.md) | L2-013, L2-016, L2-017, L2-018, L2-019, L2-020 |
 | Sending | [Delay or undo a send](sending/undo-a-send/README.md) | L2-027, L2-028, L2-029 |

@@ -17,7 +17,7 @@ skinparam package {
 skinparam maxMessageSize 225
 skinparam sequenceBoxPadding 8
 hide footbox
-actor "Device operator" as p
+actor "Program operator" as p
 box "Frontend — Mail client" #E0F2FE
   participant "SMTP client" as f
 end box
@@ -40,7 +40,7 @@ break Buffered input exceeds 64 KiB before sign-in [L2-018]
 a --> f : Close the connection, even during a write
 end
 f -> a : EHLO
-a --> f : STARTTLS without AUTH
+a --> f : STARTTLS without AUTH, refuse mail before sign-in
 f -> a : STARTTLS then EHLO
 a --> f : AUTH PLAIN or LOGIN
 f -> a : Account and send token
@@ -48,21 +48,24 @@ a -> r : Attempt for this address [L2-013]
 alt Address already blocked
 a --> f : 421 and close
 else May try
-a -> b : Check address and scope [L2-018]
+a -> b : FindToken [L2-018]
 b -> s : Find live token
 s --> b : Identity or none
-b --> a : Authentication result
+b --> a : Identity or none
+a -> a : Match address and require mail.send
 alt Invalid
+a -> r : Count shared failure
 a -> b : Audit signin_failed
 a --> f : Refuse sign-in, or 421 and close on the tenth failure
 else Authenticated
 a --> f : Signed in
 f -> a : MAIL FROM
-a -> b : Check declared size, then recheck token [L2-018]
-b --> a : Current identity or none
-alt Declared size over the limit
+break Declared size over MaxMessageBytes
 a --> f : 552 [L2-020]
-else Token revoked
+end
+a -> b : Recheck token [L2-018]
+b --> a : Current identity or none
+alt Token revoked
 a --> f : 530 and close
 else Sender is not the account
 a --> f : 553 [L2-017]
@@ -72,20 +75,34 @@ f -> a : RCPT TO
 a -> c : Resolve recipient [L2-016]
 a --> f : Accepted
 f -> a : DATA
-alt Over the size limit
+break Over the size limit
 a --> f : 552
-else Bare CR or LF, or unreadable
+end
+break Bare CR or LF
 a --> f : 554 [L2-017]
-else Token revoked meanwhile
-a --> f : 530 and close
-else From is not exactly this account
+end
+a -> b : Recheck token before parsing
+break Token revoked meanwhile
+a --> f : 530, no delivery
+end
+a -> a : Parse MIME, depth 30 and group depth 3
+alt Unreadable MIME
+a --> f : 554
+else Not one From mailbox or mismatched From, Sender, Resent-From or Resent-Sender
 a --> f : 553 [L2-017]
-else A header names another domain
+else To, Cc or Bcc names another domain
 a --> f : 550 [L2-017]
 else Checked
 a -> c : Resolve local envelope [L2-016]
+break Too many distinct recipients (default limit 100)
+a --> f : 550
+end
 c --> a : Recipients
-a -> d : Accept message
+a -> a : Remove Bcc and Resent-Bcc
+a -> d : Accept with token name and Sent copy
+break Encoded size exceeds configured limit
+a --> f : 552 with byte limit
+end
 d -> t : Commit
 alt Cannot be stored
 a --> f : 452, try again later

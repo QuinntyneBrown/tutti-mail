@@ -14,6 +14,12 @@ hide empty members
 title Class structure — Grant and revoke app access
 
 class "AppsPage" as type_Apps {
+  +tokens: WritableSignal<AppToken[] | null>
+  +chosen: WritableSignal<ReadonlySet<Scope>>
+  +revoking: WritableSignal<AppToken | null>
+  +secret: WritableSignal<string>
+  +copy(): void
+  -load(): Promise<void>
   +name: WritableSignal<string>
   +create(): Promise<void>
   +revoke(): Promise<void>
@@ -33,14 +39,15 @@ class "AccountEndpoints" as type_Endpoints {
 
 class "AccountStore" as type_Tokens {
   +FindToken(secret: string): Identity?
-  +CreateToken(accountId: string, name: string, scopes: string[]): (string, AppToken)
+  +CreateToken(accountId: string, name: string?, scopes: string[]?): (string, AppToken)
   +RevokeToken(accountId: string, id: string): string
-  +Audit(action: string, address: string, remote: IPAddress, detail: string)
+  +Audit(action: string, accountAddress: string?, remote: IPAddress?, detail: string?)
   +Tokens(accountId: string): List<AppToken>
 }
 
 class "Identity" as type_Ident {
   +Account: Account
+  +SessionId: string?
   +TokenId: string?
   +TokenName: string?
   +Scopes: string[]
@@ -48,6 +55,8 @@ class "Identity" as type_Ident {
 
 class "Caller" as type_Caller {
   +Identity: Identity
+  +Id: string
+  +IsSession: bool
   +Has(scope: string): bool
 }
 

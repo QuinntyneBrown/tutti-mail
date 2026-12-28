@@ -37,30 +37,36 @@ p -> f : Submit message
 f -> a : POST /api/v1/send
 alt Token without mail.send
 a --> f : 403 forbidden [L2-015]
+else Undeclared field such as from
+a --> f : 400 invalid_request before calling Sending
 else Allowed to send
 a -> b : Use authenticated sender [L2-017]
 alt Token replies or forwards without mail.read
 b --> a : Refused
 a --> f : 403 forbidden [L2-015]
-else Scopes cover the request
-b -> b : Check subject, parse and deduplicate recipients [L2-016]
-alt Undeclared field, bad header or address, or no recipient
+else Original missing from this account
+b --> a : Original not found
+a --> f : 404 not_found [L2-015]
+else New mail or accessible original
+b -> b : Check subject, deduplicate To then Cc then Bcc ignoring case [L2-016]
+alt Bad header or address, or no recipient
 b --> a : Invalid
 a --> f : 400
-else Over 100 recipients
+else Over configured distinct limit (default 100)
 b --> a : Too many
 a --> f : 422 too_large
 else Accepted so far
 b -> s : Resolve local accounts
 s --> b : Accounts
-b -> b : Build MIME without Bcc header
-b -> c : Accept outgoing mail
+b -> b : Build MIME with account name and address, no Bcc header
+b -> c : Accept outgoing mail with token name for apps
 alt Encoded bytes exceed limit
 c --> b : Too large [L2-020]
 b --> a : Reject
-a --> f : 413 too_large
+a --> f : 413 too_large with configured byte limit
 else Within limit
 c -> t : Persist message
+c -> c : Record submission after writing file
 c --> b : Submission
 b --> a : Submission
 a --> f : 202

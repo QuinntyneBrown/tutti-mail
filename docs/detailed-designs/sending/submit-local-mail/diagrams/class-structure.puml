@@ -21,6 +21,14 @@ class "Sending" as type_Send {
   +Send(caller: Identity, request: SendRequest, idempotencyKey: string?): Submission
 }
 
+class "Identity" as type_Identity {
+  +Account: Account
+  +SessionId: string?
+  +Scopes: string[]
+  +TokenName: string?
+}
+type_Send ..> type_Identity : checks original access and derives sender
+
 class "SendRequest" as type_Request {
   +To: string[]?
   +Cc: string[]?

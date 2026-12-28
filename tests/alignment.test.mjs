@@ -416,3 +416,9 @@ test('TM-014: only successful creation shows a token example', () => {
   fails({ 'docs/mocks/dialogs/new-token/success.html': '<p>Created</p>' }, /missing token example/);
   assert.doesNotMatch(run({ 'docs/mocks/dialogs/new-token/success.html': secret }).errors.join('\n'), /token example/);
 });
+
+test('TM-014: a sequence that checks app scopes traces L2-015 in its design', () => {
+  fails({
+    'docs/detailed-designs/mailbox/browse/diagrams/sequence-send.puml': 'a --> b : 403 forbidden [L2-015]',
+  }, /checks app scopes but omits L2-015/);
+});

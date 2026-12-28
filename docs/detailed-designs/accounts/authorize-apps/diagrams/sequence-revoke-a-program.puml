@@ -35,29 +35,40 @@ box "Backend — Mail database" #FFF4E5
   database "mail.db" as s
 end box
 
-g -> e : GET /api/v1/events, held open
+g -> h : GET /api/v1/events
+h -> e : mail.read verified, hold stream open
 p -> f : Confirm revocation
-f -> a : DELETE /api/v1/tokens/{id}
+f -> h : DELETE /api/v1/tokens/{id} with session and X-CSRF-Token
+h -> a : Session and CSRF verified
 a -> b : RevokeToken
 alt No active token of this account has the id
 b --> a : not_found
 a --> f : 404
+f --> p : Error toast
+f -> a : GET /api/v1/tokens with session
+a --> f : Current grants
 else Active
 b -> s : Record revocation time [L2-014]
 s --> b : Commit
 b -> c : Signal the account
+par Finish HTTP request
 b --> a : Token name for audit
 a -> b : Audit token_revoked
 b -> s : Insert audit record
 a --> f : 204
-f --> p : Remove from active list
+f --> p : Revocation toast
+f -> a : GET /api/v1/tokens with session
+a --> f : 200 without revoked grant
+else Recheck waiting reader
 c --> e : Wake
 e -> b : FindToken
 b --> e : No active token
 e --> g : Close the stream
+end
 g -> h : Retry with old credential
 h -> b : FindToken
 b --> h : No active token
-h --> g : 401
+h -> b : Audit signin_failed after counting failure
+h --> g : 401 unauthenticated
 end
 @enduml

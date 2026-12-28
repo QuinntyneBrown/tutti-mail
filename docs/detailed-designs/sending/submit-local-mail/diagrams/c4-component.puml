@@ -9,13 +9,13 @@ Container_Boundary(client, "Local program") {
   Component(f, "API client", "API client", "Submits JSON")
 }
 Container_Boundary(service, "TuttiMail.Server") {
-  Component(a, "MailEndpoints", "C#", "Requires send permission")
-  Component(b, "Sending", "C#", "Validates recipients and headers")
+  Component(a, "MailEndpoints", "C#", "Session or mail.send")
+  Component(b, "Sending", "C#", "Validates recipients and headers. Direct replies and forwards by token also need mail.read.")
   Component(c, "Outbox", "C#", "Checks final size")
 }
 ContainerDb(s, "accounts", "SQLite and files", "Resolves local recipients")
 ContainerDb(t, "Message files", "Disk", "Stores encoded mail")
-Rel(f, a, "POST send")
+Rel(f, a, "POST /api/v1/send")
 Rel(a, b, "Calls Send")
 Rel(b, s, "Resolves recipients")
 Rel(b, c, "Passes Outgoing")
