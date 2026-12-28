@@ -212,5 +212,6 @@ Remove an item, and its number from the rows, once it is settled. Do not reuse a
   submitting or success view. No L2 criterion settles these, and no product code changes in this loop.
 - **O-23** The shipped settings pages have no loading, error, submitting or success view. They report a saved or
   refused change in a toast (Appearance reports only a refusal), and a failed device list leaves that list empty
-  with no Retry. A sign-out that fails shows nothing. No L2 criterion settles these, and no product code changes
+  with no Retry. A sign-out that fails shows nothing. The password dialog shows “The current password is not right.”
+  under New password, where both designs mark Current password. No L2 criterion settles these, and no product code changes
   in this loop.
