@@ -92,7 +92,7 @@ export class Topbar {
     this.found.set([]);
     this.typed.set(query);
     this.box().nativeElement.blur();
-    this.ui.search(query);
+    this.ui.search(query, true);
   }
 
   clear(): void {

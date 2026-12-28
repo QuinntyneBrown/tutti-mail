@@ -1,6 +1,7 @@
 import { afterRenderEffect, Component, computed, ElementRef, inject, signal, untracked, viewChild, ViewEncapsulation } from '@angular/core';
 import { Compose, type FileItem } from '../core/compose';
 import { fileIcon, size as bytes } from '../core/format';
+import { Ui } from '../core/ui';
 import { Icon } from '../icon/icon';
 import { RecipientField } from '../recipient-field/recipient-field';
 import { fromEditor, toEditor } from './editor-html';
@@ -22,6 +23,9 @@ export class Composer {
   readonly copies = signal(false);
   readonly dragging = signal(false);
   private readonly narrow = signal(matchMedia('(max-width: 47.99rem)').matches);
+  private readonly ui = inject(Ui);
+  /** Where the keyboard was before writing began. */
+  private from: HTMLElement | null = null;
   private shown = 0;
   private opened = 0;
   private depth = 0;
@@ -43,9 +47,13 @@ export class Composer {
     afterRenderEffect(() => {
       const frame = this.frame()?.nativeElement;
       const modal = this.modal();
-      if (!frame) return void (this.opened = 0);
+      if (!frame) {
+        if (this.opened) untracked(() => this.giveBack());
+        return void (this.opened = 0);
+      }
       const session = this.state()!.session;
       untracked(() => {
+        if (!this.opened) this.from = document.activeElement instanceof HTMLElement && !frame.contains(document.activeElement) ? document.activeElement : null;
         const was = frame.open ? (frame.matches(':modal') ? 'modal' : 'shown') : 'closed';
         if (was === (modal ? 'modal' : 'shown') && this.opened === session) return;
         const focused = frame.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
@@ -68,6 +76,12 @@ export class Composer {
       this.shown = state.session;
       editor.innerHTML = toEditor(state.html, (contentId) => untracked(() => state.attachments.find((a) => a.contentId === contentId)?.url));
     });
+  }
+
+  private giveBack(): void {
+    if (document.activeElement && document.activeElement !== document.body) return;
+    if (this.from?.isConnected && this.from !== document.body) this.from.focus();
+    else if (this.ui.cursor()) this.ui.moved.update((n) => n + 1);
   }
 
   measure(): void {

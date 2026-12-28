@@ -93,3 +93,85 @@ test('the list is dense, and the row the keyboard is on keeps its sender and tim
   }
   await context.close();
 });
+
+test('triage by keyboard never leaves you wondering where you are', async ({ browser }) => {
+  const person = await member(browser, 'Triage');
+  const sender = await Client.signIn(browser, owner());
+  for (let i = 20; i; i--) await sender.send([person.address], `Item ${String(i).padStart(2, '0')}`, `Number ${i}`);
+  const { context, page } = await signedIn(browser, person);
+  const mail = new MailPage(page);
+  await mail.open();
+  await expect(mail.rows().first()).toContainText('Item 01');
+  const cursor = page.locator('.row--cursor');
+
+  // With nothing pointed at, an action key points first, and acts when pressed again.
+  await page.keyboard.press('e');
+  await expect(cursor).toContainText('Item 01');
+  await expect(mail.row('Item 01')).toHaveCount(1);
+
+  await page.keyboard.press('ArrowDown');
+  await expect(cursor).toContainText('Item 02');
+  await page.keyboard.press('ArrowUp');
+  await expect(cursor).toContainText('Item 01');
+
+  // Undo goes back to what came back.
+  await page.keyboard.press('e');
+  await expect(cursor).toContainText('Item 02');
+  await page.keyboard.press('z');
+  await expect(cursor).toContainText('Item 01');
+  await expect(cursor.locator('.row__link')).toBeFocused();
+
+  // The same while reading: the pane moves on, and undo brings it back.
+  await page.keyboard.press('Enter');
+  const thread = mail.thread();
+  await expect(thread.getByRole('heading', { name: 'Item 01' })).toBeVisible();
+  await page.keyboard.press('e');
+  await expect(thread.getByRole('heading', { name: 'Item 02' })).toBeVisible();
+  await page.keyboard.press('z');
+  await expect(thread.getByRole('heading', { name: 'Item 01' })).toBeVisible();
+
+  // All twenty, one key each.
+  for (let i = 1; i <= 20; i++) {
+    await expect(cursor).toContainText(`Item ${String(i).padStart(2, '0')}`);
+    await page.keyboard.press(i % 4 ? 'e' : '#');
+  }
+  await expect(mail.rows()).toHaveCount(0);
+  await context.close();
+});
+
+test('finding, labelling and writing hand the keyboard back where it was', async ({ browser }) => {
+  const person = await member(browser, 'Finder');
+  const me = await Client.signIn(browser, person);
+  await me.call('post', '/api/v1/labels', { name: 'House', colour: 'green' });
+  const sender = await Client.signIn(browser, owner());
+  await sender.send([person.address], 'Boiler certificate', 'Keep this.');
+  await sender.send([person.address], 'Lunch', 'Soup.');
+  const { context, page } = await signedIn(browser, person);
+  const mail = new MailPage(page);
+  await mail.open();
+  await expect(mail.rows()).toHaveCount(2);
+
+  // Find an old message: slash, words, Enter, Enter.
+  await page.keyboard.press('/');
+  await page.keyboard.type('boiler');
+  await page.keyboard.press('Enter');
+  await expect(mail.rows().first().locator('.row__link')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(mail.thread().getByRole('heading', { name: 'Boiler certificate' })).toBeVisible();
+
+  // Label it without reaching for the pointer.
+  await page.keyboard.press('l');
+  await expect(page.getByRole('checkbox', { name: 'House' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(mail.thread().locator('.tag', { hasText: 'House' })).toBeVisible();
+
+  // Writing gives focus back to the row it came from.
+  const link = mail.rows().first().locator('.row__link');
+  await link.focus();
+  await page.keyboard.press('c');
+  await expect(mail.composer()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(mail.composer()).toBeHidden();
+  await expect(link).toBeFocused();
+  await context.close();
+});

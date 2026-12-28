@@ -17,7 +17,7 @@ export interface Command {
 }
 
 export const KEY_SHEET: [string, [string, string[]][]][] = [
-  ['Move', [['Next / previous', ['J', 'K']], ['Open', ['↵']], ['Back to list', ['Esc']], ['Go to inbox', ['G', 'I']], ['Go to starred', ['G', 'S']], ['Go to sent', ['G', 'T']], ['Go to drafts', ['G', 'D']], ['Go to all mail', ['G', 'A']]]],
+  ['Move', [['Next / previous', ['J', 'K', '↓', '↑']], ['Open', ['↵']], ['Back to list', ['Esc']], ['Go to inbox', ['G', 'I']], ['Go to starred', ['G', 'S']], ['Go to sent', ['G', 'T']], ['Go to drafts', ['G', 'D']], ['Go to all mail', ['G', 'A']]]],
   ['Act', [['Archive', ['E']], ['Bin', ['#']], ['Report spam', ['!']], ['Read / unread', ['U']], ['Star', ['S']], ['Label', ['L']], ['Select', ['X']], ['Undo', ['Z']]]],
   ['Write and find', [['Write', ['C']], ['Reply', ['R']], ['Reply all', ['A']], ['Forward', ['F']], ['Send', ['⌘', '↵']], ['Attach a file', ['⇧', '⌘', 'A']], ['Search', ['/']], ['Command palette', ['⌘', 'K']], ['This sheet', ['?']]]],
 ];

@@ -123,6 +123,8 @@ export class MailStore {
   readonly loaded = signal(false);
   readonly failed = signal<string | null>(null);
   readonly leaving = signal<ReadonlySet<string>>(new Set());
+  /** What undo has just put back into the view being looked at. */
+  readonly restored = signal<{ ids: ReadonlySet<string> } | null>(null);
   /** Rows that came in by themselves since the list was shown, to slide them in. */
   readonly arrived = signal<ReadonlySet<string>>(new Set());
   /** Set when something left the inbox and left it empty. */
@@ -369,6 +371,7 @@ export class MailStore {
     }
     this.forgetOthers();
     await this.refresh();
+    if (this.view() === view) this.restored.set({ ids });
   }
 
   private remove(ids: Set<string>): void {

@@ -84,6 +84,9 @@ export class AppShell {
     if (mod || event.altKey || !this.session.settings().keyboardShortcuts) return;
     if (target.closest('input, textarea, select, [contenteditable="true"], .composer, [popover]')) return;
 
+    // Arrows belong to the list only from the list itself, or from nowhere; elsewhere they scroll.
+    if (event.key.startsWith('Arrow') && (event.shiftKey || !(target === document.body || target.closest('.row__link')))) return;
+
     const leader = this.leader;
     this.leader = '';
     clearTimeout(this.leaderTimer);

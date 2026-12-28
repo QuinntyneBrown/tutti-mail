@@ -34,5 +34,10 @@ export function shortcut(leader: string, key: string, ui: Ui, toasts: Toasts, pa
     a: () => ui.reply(true),
     f: () => ui.forward(),
   };
-  return everywhere[key] ?? inMail[key];
+  inMail['ArrowDown'] = inMail['j'];
+  inMail['ArrowUp'] = inMail['k'];
+  const run = everywhere[key] ?? inMail[key];
+  // With nothing pointed at, a key that acts on a conversation points first: you see what it will act on.
+  if (['e', '#', '!', 'u', 's', 'l', 'x'].includes(key) && !ui.targets().length) return () => ui.move(1);
+  return run;
 }

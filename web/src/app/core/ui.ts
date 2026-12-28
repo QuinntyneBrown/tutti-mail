@@ -55,6 +55,31 @@ export class Ui {
         void this.api.post('/actions', { action: 'markRead', messageIds: unread.map((m) => m.id) }).catch(() => {});
       });
     });
+    // Undo goes back to what came back, in the list and in the pane that had moved on from it.
+    effect(() => {
+      const restored = this.mail.restored();
+      if (!restored) return;
+      untracked(() => {
+        const row = this.mail.rows().find((r) => restored.ids.has(r.id));
+        if (!row || !this.cursor()) return;
+        this.cursor.set(row.id);
+        this.moved.update((n) => n + 1);
+        if (this.threads.openId() && row.kind !== 'drafts') this.open(row);
+      });
+    });
+    // A search typed into the box lands on its first result, so that Enter opens it.
+    effect(() => {
+      const wanted = this.sought();
+      const view = this.mail.view();
+      if (wanted === null || view.query !== wanted || !this.mail.loaded()) return;
+      untracked(() => {
+        this.sought.set(null);
+        const row = this.mail.rows()[0];
+        if (!row || !matchMedia('(hover: hover)').matches) return;
+        this.cursor.set(row.id);
+        this.moved.update((n) => n + 1);
+      });
+    });
     // A message just sent shows in the conversation it belongs to.
     this.compose.onDelivered(() => {
       void this.mail.refresh();
@@ -189,7 +214,11 @@ export class Ui {
     this.toasts.undo();
   }
 
-  search(query: string): void {
+  /** The query of a search typed into the box, until its results are in. */
+  private readonly sought = signal<string | null>(null);
+
+  search(query: string, typed = false): void {
+    this.sought.set(typed ? query.trim() : null);
     if (query.trim()) void this.router.navigate(['/search'], { queryParams: { q: query.trim() } });
     else void this.router.navigate(['/inbox']);
   }
