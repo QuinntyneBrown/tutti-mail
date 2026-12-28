@@ -19,7 +19,7 @@ The second tab missed a delivery in [CI](https://github.com/QuinntyneBrown/tutti
 ## Definition of done
 
 - [x] 1. Cover delivery during the initial connection in L1 and L2.
-- [x] 2. Record [J02](../journeys.md#j02-receive-mail-while-opening-the-inbox).
+- [x] 2. Record [J02](../journeys.md).
 - [x] 3. Magic Patterns — N/A. The change concerns when the app reads mail.
 - [x] 4. HTML mocks — N/A. Inbox states stay the same.
 - [x] 5. Design system — N/A. No visual or component changes.

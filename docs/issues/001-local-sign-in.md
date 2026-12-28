@@ -20,7 +20,7 @@ Keep password sign-in available for other accounts and devices.
 ## Definition of done
 
 - [x] 1. Record requirements and acceptance criteria.
-- [x] 2. Describe [J01](../journeys.md#j01-open-mail-on-the-server-computer).
+- [x] 2. Describe [J01](../journeys.md).
 - [x] 3. Magic Patterns — N/A. Only the startup routing decision changes.
 - [x] 4. HTML mocks — N/A. Setup, sign-in and inbox keep their existing states.
 - [x] 5. Design system — N/A. No component or token changes.

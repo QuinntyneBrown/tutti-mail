@@ -18,7 +18,7 @@ Detect a misplaced recipient chip even while the phone composer moves into view.
 ## Definition of done
 
 - [x] 1. Clarify the existing phone check under L1-008 and L2-046.
-- [x] 2. Record [J03](../journeys.md#j03-address-a-message-on-a-phone).
+- [x] 2. Record [J03](../journeys.md).
 - [x] 3–5. Magic Patterns, mocks and design system — N/A. Only the test changes.
 - [x] 6. Describe how to compare positions during motion.
 - [x] 7. Reproduce the timing failure and retain the original threshold.
