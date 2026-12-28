@@ -91,7 +91,7 @@
 
     // Keyboard movement, undo and touch gestures from the interactive mail examples.
     const visible = () => [...document.querySelectorAll('.rows .row:not(.row--gone)')];
-    let cursor = null, last = null, pending = '';
+    let cursor = null, last = null, pending = '', forget = 0;
     const showToast = (text, action) => {
       const feedback = $('#feedback').content.firstElementChild.cloneNode(true);
       feedback.firstElementChild.textContent = text;
@@ -201,7 +201,7 @@
         }
         return;
       }
-      if (key === 't' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
+      if (key === 't' && pending !== 'g' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
       if (key.startsWith('Arrow') && !e.target.matches('textarea')) {
         const group = e.target.closest('[role="radiogroup"],[role="tablist"],.dialog__body,.search--open');
         if (group) {
@@ -230,13 +230,14 @@
       }
       const act = {
         j: () => move(1), k: () => move(-1), ArrowDown: () => { e.preventDefault(); move(1); }, ArrowUp: () => { e.preventDefault(); move(-1); }, e: () => leave(cursor,'archived'), '#': () => leave(cursor,'moved to the bin'),
-        '!': () => leave(cursor,'marked as spam'), a: () => openDialog('compose','reply'),
+        '!': () => leave(cursor,'marked as spam'), a: () => openDialog('compose','reply-all'),
         Escape: () => $('.pane__back')?.click(),
         z: () => last ? undo() : $('.toast__action')?.click(),
         s: () => cursor?.querySelector('.row__star').click(), x: () => cursor?.querySelector('.row__pick').click(), u: () => cursor?.classList.toggle('row--unread'),
         c: () => openDialog('compose'), r: () => openDialog('compose','reply'), f: () => openDialog('compose','forward'),
         l: () => openDialog('apply-label'), '/': () => { e.preventDefault(); $('.search__input')?.focus(); },
-        '?': () => openDialog('shortcuts'), g: () => (pending = 'g'),
+        '?': () => openDialog('shortcuts'),
+        g: () => { pending = 'g'; clearTimeout(forget); forget = setTimeout(() => (pending = ''), 1500); },
       }[key];
       act?.();
     });

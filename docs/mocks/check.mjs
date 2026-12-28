@@ -54,6 +54,28 @@ await step('G then S goes to starred', async (page) => {
   await page.keyboard.press('s');
   await page.waitForURL(/\/starred\/default\.html/);
 });
+await step('L2-048: A replies to all, and R replies', async (page) => {
+  for (const [key, state] of [['a', 'reply-all'], ['r', 'reply']]) {
+    await page.goto(at('conversation'));
+    await page.keyboard.press(key);
+    await page.waitForURL(new RegExp(`/compose/${state}\\.html`));
+  }
+});
+await step('L2-048: G then T opens Sent and keeps the theme', async (page) => {
+  await page.goto(at('inbox'));
+  await page.keyboard.press('g');
+  await page.keyboard.press('t');
+  await page.waitForURL(/\/sent\/default\.html\?.*theme=light/);
+});
+await step('L2-048: G is forgotten after 1.5 seconds', async (page) => {
+  await page.clock.install();
+  await page.goto(at('inbox'));
+  await page.keyboard.press('g');
+  await page.clock.runFor(1600);
+  await page.keyboard.press('s');
+  await page.clock.runFor(100);
+  assert.match(page.url(), /\/inbox\/default\.html/);
+});
 await step('swipe right archives, a short swipe does nothing', async (page, context) => {
   await page.goto(at('inbox'));
   const touch = await context.newCDPSession(page);
